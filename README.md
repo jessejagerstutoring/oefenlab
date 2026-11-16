@@ -40,6 +40,10 @@ website/
 - **Inhoud en app zijn gescheiden.** Een onderdeel levert alleen generators aan via `maakOnderdeel()`. De trainer weet niets van wiskunde.
 - **Nieuwe tentamens of Wiskunde B:** zet de teksten in `analyse/<vak>/teksten`, draai `bouw_databank.py`, vul `vak.js` aan en voeg generators toe.
 
+## Stijl
+
+De stijl (kleuren, letters, knoppen, toon) en een startprompt voor nieuwe apps in dezelfde stijl staan in `STIJLGIDS.md`.
+
 ## Testen
 
 Vanuit de map `website`:
