@@ -189,5 +189,8 @@ ONDERDEEL['kans'] = maakOnderdeel({
     kDobbel: { topic: 'kans-dobbel', rand: randDobbel, build: buildDobbel, w: 1 },
     kTellen: { topic: 'kans-tellen', rand: randTellen, build: buildTellen, w: 0.8 },
     kKruis: { topic: 'kans-kruistabel', rand: randKruis, build: buildKruis, w: 0.8 },
+    kBinomT: toonAan({ topic: 'kans-binom', rand: randBinom, build: buildBinom }),
+    kVerwachtT: toonAan({ topic: 'kans-verwachting', rand: randVerwacht, build: buildVerwacht }),
+    kTellenT: toonAan({ topic: 'kans-tellen', rand: randTellen, build: buildTellen }, 0.3),
   },
 });

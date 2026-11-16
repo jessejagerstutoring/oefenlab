@@ -268,6 +268,50 @@ function buildMeetkunde({ L, Z, h, D }) {
   };
 }
 
+/* ---------- formules in een context: invullen met eenheden, en tot waar een formule zinvol is ---------- */
+function randInvullen(lvl) {
+  return { vorm: lvl === 1 ? 'invullen' : pick(['invullen', 'invullen', 'domein']), a: pick([0.02, 0.05, 0.1, 0.2]), b: pick([20, 25, 30, 40]), k: pick([200, 300, 500]), v: pick([3, 4, 5, 6]), c: ri(0, 2) };
+}
+function buildInvullen({ vorm, a, b, k, v, c }) {
+  const ctx = [['Een kaasboer', 'kazen', 'kaas'], ['Een bakker', 'taarten', 'taart'], ['Een ontwerper', 'jurken', 'jurk']][c];
+  const prijs = q => b - a * q, qmax = b / a;
+  if (vorm === 'domein') {
+    return {
+      type: 'opt', pts: 3, prompt: `${ctx[0]} verkoopt \\(q\\) ${ctx[1]}. De prijs per ${ctx[2]} is \\(p = ${b} - ${td(a)}q\\) euro. Leg uit wat het grootste aantal ${ctx[1]} is waarvoor deze formule zinvol is.`,
+      steps: [
+        mc('Grens', 'Wanneer is de formule niet meer zinvol?', [
+          opt('Als de prijs negatief wordt', true, `Klopt. Een negatieve prijs kan niet: je zou geld toe moeten geven bij elke ${ctx[2]}.`),
+          opt('Als de winst kleiner wordt', false, 'De formule kan dan nog prima kloppen; alleen is het dan niet slim om zoveel te maken.'),
+          opt('Als q groter is dan 100', false, 'Er staat nergens een grens van 100. Kijk naar wat de formule zelf toelaat.'),
+        ], { keepOrder: true, th: ['opt-formule'] }),
+        num('Prijs nul', 'Bij welke q is de prijs precies 0?', [qmax], { dp: 0, hint: `Los op: ${b} − ${nl(a)}q = 0.`, write: [`${b} - ${td(a)}q = 0`, `q = \\dfrac{${b}}{${td(a)}} = ${td(qmax, 0)}`] }),
+        mc('Conclusie', 'Wat schrijf je op?', [
+          opt(`De formule is zinvol tot ${nl(qmax, 0)} ${ctx[1]}: daarboven wordt de prijs negatief.`, true, 'Klopt. Een redenering met de berekening erbij.'),
+          opt(`Bij ${nl(qmax, 0)} ${ctx[1]} is de winst maximaal.`, false, 'De prijs is daar 0, dus er is dan juist geen opbrengst meer.'),
+        ], { keepOrder: true }),
+      ],
+      final: [{ label: 'q', answers: [qmax], dp: 0 }],
+      verify: () => near(prijs(qmax), 0, 1e-9),
+    };
+  }
+  const q = Math.round(qmax * pick([0.2, 0.3, 0.4]) / 10) * 10, P = prijs(q), R = P * q, K = k + v * q, W = R - K;
+  return {
+    type: 'opt', pts: 3, prompt: `${ctx[0]} verkoopt \\(q\\) ${ctx[1]} per week. De prijs per ${ctx[2]} is \\(p = ${b} - ${td(a)}q\\) euro en de kosten zijn \\(K = ${k} + ${v}q\\) euro. Bereken de winst in een week waarin ${q} ${ctx[1]} verkocht worden.`,
+    steps: [
+      num('Prijs', `Bereken de prijs per ${ctx[2]} bij q = ${q}.`, [P], { dp: 2, write: [`p = ${b} - ${td(a)} \\cdot ${q} = ${td(P, 2)}`], th: ['opt-formule'] }),
+      mc('Opbrengst', 'Hoe bereken je de opbrengst?', [
+        opt('prijs · aantal', true, 'Klopt: elke verkochte ' + ctx[2] + ' levert de prijs op.'),
+        opt('prijs − kosten', false, 'Dat is (bijna) de winst per stuk, niet de opbrengst.'),
+        opt('alleen de prijs', false, 'De prijs geldt per stuk; je verkoopt er ' + q + '.'),
+      ], { keepOrder: true }),
+      num('Opbrengst', 'Bereken de opbrengst.', [R], { dp: 2, write: [`R = ${td(P, 2)} \\cdot ${q} = ${td(R, 2)}`] }),
+      num('Winst', 'Bereken de winst: opbrengst − kosten.', [W], { dp: 2, write: [`K = ${k} + ${v} \\cdot ${q} = ${K}`, `W = ${td(R, 2)} - ${K} = ${td(W, 2)} \\text{ euro}`] }),
+    ],
+    final: [{ label: 'W', answers: [W], dp: 2 }],
+    verify: () => near(W, (b - a * q) * q - k - v * q, 1e-9),
+  };
+}
+
 ONDERDEEL['opt'] = maakOnderdeel({
   onderdeel: 'opt',
   home: { titel: 'Differentiëren en optimaliseren', tekst: 'Begin met wat het vaakst gevraagd wordt.' },
@@ -276,6 +320,8 @@ ONDERDEEL['opt'] = maakOnderdeel({
     oVergelijking: { topic: 'opt-vergelijking', rand: randVergelijking, build: buildVergelijking, w: 2 },
     oFormule: { topic: 'opt-formule', rand: randFormule, build: buildFormule, w: 1 },
     oHelling: { topic: 'opt-helling', rand: randHelling, build: buildHelling, w: 1 },
+    oExtreemT: toonAan({ topic: 'opt-extreem', rand: randExtreem, build: buildExtreem }, 0.8),
+    oInvullen: { topic: 'opt-formule', rand: randInvullen, build: buildInvullen, w: 0.7 },
     oAfgeleide: { topic: 'opt-afgeleide', rand: randAfgeleide, build: buildAfgeleide, w: 1 },
     oMeetkunde: { topic: 'opt-meetkunde', rand: randMeetkunde, build: buildMeetkunde, w: 0.7 },
   },

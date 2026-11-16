@@ -249,3 +249,30 @@ function maakTentamen() {
     checkAns, ansText: ansDec, plotSpec: () => null,
   };
 }
+
+/* "Toon aan"-variant van een bouwer: dezelfde som, maar de uitkomst staat al in de vraag, zoals de CCVX vaak vraagt
+ * ("Toon aan dat de kans afgerond 0,2702 is"). De stappen blijven gelijk; de laatste stap laat zien waar je op uit moet komen. */
+function toonAan(G, w = 0.4) {
+  return {
+    topic: G.topic, rand: G.rand, w,
+    build(prm) {
+      const p = G.build(prm), f = p.final[0], v = f.answers[0], dp = f.dp ?? 3;
+      const waarde = Number.isInteger(v) && dp === 0 ? String(v) : nl(v, dp), af = Number.isInteger(v) ? '' : 'afgerond ';
+      const zinnen = p.prompt.split(/(?<=[.?])\s+(?=[A-Z])/);
+      let wat = null;
+      const rest = zinnen.filter(z => {
+        let m = z.match(/^Bereken (?:algebraïsch )?(.+?)\.$/);
+        if (m) { wat = m[1]; return false; }
+        m = z.match(/^Gebruik de afgeleide om (?:algebraïsch )?(.+?) te berekenen\.$/);
+        if (m) { wat = m[1]; return false; }
+        return !/^Rond af/.test(z);
+      });
+      p.prompt = wat ? `${rest.join(' ')} Toon met een berekening aan dat ${wat} ${af}gelijk is aan ${waarde}.`
+        : `${rest.join(' ')} Toon met een berekening aan dat het antwoord ${af}${waarde} is.`;
+      const laatste = [...p.steps].reverse().find(s => s.kind === 'num');
+      if (laatste) laatste.q = `${laatste.q} Je moet uitkomen op ${waarde}.`;
+      p.pts = Math.max(2, p.pts - 1);
+      return p;
+    },
+  };
+}

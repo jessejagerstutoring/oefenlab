@@ -109,11 +109,32 @@ function buildTop(q) {
   };
 }
 
+/* ---------- laat zien dat het getal c in de formule bij de periode past ---------- */
+function randCToon(lvl) { return { c: ri(0, 2), P: pick([12, 24, 365, 6, 10]) }; }
+function buildCToon({ c, P }) {
+  const ctx = [['de waterstand H in meter', 'uur'], ['de temperatuur T in °C', 'uur'], ['het aantal zonuren Z per dag', 'dagen']][c];
+  const per = c === 2 ? 365 : P === 365 ? 24 : P, cc = 2 * Math.PI / per, ctex = dec(cc, cc < 0.1 ? 6 : 3);
+  return {
+    type: 'sinus', pts: 2, prompt: `Voor ${ctx[0]} geldt een formule van de vorm \\(y = a + b \\sin(${ctex.replace(',', '{,}')}(t - d))\\), met t in ${ctx[1]}. De periode is ${per} ${ctx[1]}. Laat met een berekening zien dat het getal ${ctex} in de formule bij deze periode past.`,
+    steps: [
+      mc('Verband', 'Hoe hangt het getal c voor de haakjes samen met de periode?', [
+        opt(M('c = \\dfrac{2\\pi}{\\text{periode}}'), true, 'Klopt. In één periode moet het stuk binnen de sinus precies 2π groter worden.'),
+        opt(M('c = \\text{periode}'), false, 'Dan zou de grafiek veel te snel heen en weer gaan. Je deelt 2π door de periode.'),
+        opt(M('c = \\dfrac{\\text{periode}}{2\\pi}'), false, 'Andersom: 2π gedeeld door de periode.'),
+      ], { th: ['sin-abcd'] }),
+      num('Berekening', `Bereken \\(\\dfrac{2\\pi}{${per}}\\). Rond af op ${cc < 0.1 ? 6 : 3} decimalen.`, [cc], { dp: cc < 0.1 ? 6 : 3, write: [`c = \\dfrac{2\\pi}{${per}} \\approx ${ctex.replace(',', '{,}')}`] }),
+    ],
+    final: [{ label: 'c', answers: [cc], dp: cc < 0.1 ? 6 : 3 }],
+    verify: () => near(cc * per, 2 * Math.PI, 1e-9),
+  };
+}
+
 ONDERDEEL['sinus'] = maakOnderdeel({
   onderdeel: 'sinus',
   home: { titel: 'Periodieke functies', tekst: 'Begin met wat het vaakst gevraagd wordt.' },
   gens: {
     sAbcd: { topic: 'sin-abcd', rand: randAbcd, build: buildAbcd, w: 3 },
+    sCToon: { topic: 'sin-abcd', rand: randCToon, build: buildCToon, w: 0.5 },
     sTijdstip: { topic: 'sin-tijdstip', rand: randTijdstippen, build: buildTijdstippen, w: 2 },
     sMinmax: { topic: 'sin-minmax', rand: randMinmax, build: buildMinmax, w: 1 },
     sTop: { topic: 'sin-top', rand: randTop, build: buildTop, w: 1 },
