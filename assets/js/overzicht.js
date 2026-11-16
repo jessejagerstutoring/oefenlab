@@ -7,6 +7,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const courseId = o => `${VAK.id}-${o.id}`;
+  const lessenGevolgd = () => Object.keys(Voortgang.cursus(`${VAK.id}-lessen`).prefs.klaar || {}).length;
   const S = Voortgang.STATUS;
   const skills = o => Object.entries(VAK.vaardigheden).filter(([, v]) => v.onderdeel === o.id).map(([id, v]) => ({ id, ...v }));
   const rec = (o, id) => Voortgang.cursus(courseId(o)).topic(id);
@@ -41,6 +42,8 @@
           <span><b>Mijn voortgang</b><span class="sub">onderwerpen onder de knie</span></span>
         </a>
       </section>
+
+      <a class="card dark les-banner" href="leren.html" style="--i:2"><span><span class="eyebrow" style="color:#9fe0b8">Nieuw · eerst snappen, dan oefenen</span><b>Leren: korte lessen met grafieken</b><span>Per vaardigheid een paar minuten uitleg, een grafiek om mee te spelen en een voorbeeld stap voor stap.${lessenGevolgd() ? ` Je hebt er ${lessenGevolgd()} gevolgd.` : ''}</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="24" height="24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 
       <section class="onderdelen">${VAK.onderdelen.map((o, i) => {
         const sk = skills(o), k = sk.filter(x => stOf(o, x.id) === 'kan').length, info = EXAMENANALYSE.onderdelen[o.id] || {};

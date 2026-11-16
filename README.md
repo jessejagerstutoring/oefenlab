@@ -1,7 +1,7 @@
 # Oefenlab · CCVX Oefenen
 
-Oefenplatform voor de tentamens van de CCVX. Klaar: Wiskunde A, met alle zes onderdelen, naslag en een volledig
-oefententamen. De werkwijze en de begrippen staan in `docs/methode.md` en `GLOSSARY.md` in de privé-repo.
+Oefenplatform voor de tentamens van de CCVX. Klaar: Wiskunde A, met alle zes onderdelen, korte interactieve lessen,
+naslag en een volledig oefententamen. De werkwijze en de begrippen staan in `docs/methode.md` en `GLOSSARY.md` in de privé-repo.
 
 ## Openen
 
@@ -25,6 +25,7 @@ website/
   <vak>/oefenen.html?o=<id>       de trainer voor één onderdeel; ?o=tentamen geeft een oefententamen
   <vak>/voortgang.html            mijn voortgang per vaardigheid
   <vak>/naslag.html               uitleg om terug te lezen, één artikel per vaardigheid
+  <vak>/leren.html                korte interactieve lessen per vaardigheid (grafieken, controlevragen, voorbeelden)
   begeleider.html                 overzicht van alle leerlingen (alleen voor begeleiders)
   content/gedeeld.js              rekenhulpjes, stappen, antwoordcontrole, maakOnderdeel, maakTentamen, toonAan
   content/<vak>/vak.js            onderdelen en vaardigheden met uitleg
@@ -32,6 +33,8 @@ website/
   content/<vak>/<onderdeel>.js    de bouwers per onderdeel; meldt zich aan als ONDERDEEL['<id>']
   content/<vak>/tentamenopgaven.js  hele opgaven met een verhaal en deelvragen
   content/<vak>/naslag.js         de naslagartikelen
+  content/lessen.js               bouwt per vaardigheid een les; LES_SPEEL: welke grafiek en welke opdracht
+  assets/js/les.js                de lesspeler en de 15 interactieve grafieken
   assets/js/kies.js               kiest op de oefenpagina welk onderdeel (of oefententamen) draait
   assets/js/trainer.js            de trainer: menu, uitleg, stappen, feedback, tentamenopgaven en oefententamen
   assets/js/overzicht.js          het vakoverzicht en mijn voortgang
@@ -62,6 +65,7 @@ Vanuit de map `website`:
 node tests/algebra.test.mjs
 node tests/onderdelen.test.mjs
 node tests/dekking.test.mjs
+node tests/lessen.test.mjs
 ```
 
 De eerste twee maken samen ruim 27.000 sommen en deelvragen op alle niveaus. Ze controleren:
@@ -73,8 +77,9 @@ De eerste twee maken samen ruim 27.000 sommen en deelvragen op alle niveaus. Ze 
 - bij elke som met een eigen controle (`verify`) dat het antwoord op een andere manier narekent.
 
 `dekking.test.mjs` legt alle vraagsoorten uit de inventarisatie naast de bouwers en tentamenopgaven, en meldt
-vaardigheden zonder bouwer of naslag (alleen in de privé-repo, waar `analyse/` staat). Draai alle drie na elke
-wijziging aan de inhoud.
+vaardigheden zonder bouwer of naslag (alleen in de privé-repo, waar `analyse/` staat). `lessen.test.mjs` loopt alle lessen na: elke controlevraag precies één goed antwoord, elke grafiek-opdracht oplosbaar
+met de schuifjes, en geen NaN in de grafieken. `browser_lessen.py` klikt in een echte browser alle lessen door.
+Draai ze na elke wijziging aan de inhoud.
 
 ## Voortgang en accounts
 

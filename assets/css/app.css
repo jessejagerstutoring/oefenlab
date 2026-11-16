@@ -794,3 +794,82 @@ dialog::backdrop { background: rgba(20, 22, 40, .35); }
 .fig-tabel thead th, .fig-tabel tbody th { background: var(--soft); font-weight: 800; }
 .fig-tabel tbody th { text-align: left; }
 .fig-tabel .leeg { color: var(--muted); font-weight: 800; }
+
+/* ---------- Leren: interactieve lessen (wiskunde-a/leren.html) ---------- */
+.les-wrap { max-width: 800px; padding-top: var(--space-lg); padding-bottom: 140px; }
+.les-kaart h1 { font-family: var(--display); font-weight: 700; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.15; letter-spacing: -.01em; margin: 6px 0 var(--space-md); text-wrap: balance; }
+.les-tekst, .les-lead { font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+.les-tekst p { margin: 0 0 14px; }
+.les-tekst .nb, .les-tekst p.nb { background: var(--s, var(--soft)); border-radius: 14px; padding: 14px 18px; font-weight: 700; color: var(--ink); }
+.les-tekst ul { padding-left: 20px; margin: 0 0 14px; } .les-tekst li { margin: 6px 0; }
+.les-lead { font-size: 20px; color: var(--ink); font-weight: 600; margin: 0 0 var(--space-md); }
+.les-herken { border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 18px; padding: 16px 20px; background: var(--bg); }
+.les-herken b { font-family: var(--display); font-weight: 600; font-size: 17px; color: var(--c, var(--ink)); }
+.les-herken p { margin: 6px 0 0; color: var(--ink-2); }
+.les-opdracht { font-size: 18px; background: var(--s, var(--soft)); border-radius: 16px; padding: 14px 18px; margin: 0 0 var(--space-md); }
+.les-widget { border: 2px solid var(--line); border-bottom-width: 6px; border-radius: 20px; padding: 14px 16px 18px; background: var(--bg); }
+.les-svg { display: block; width: 100%; height: auto; }
+.les-svg .grid { stroke: #eceef4; stroke-width: 1; } .les-svg .axis { stroke: #b9bdcc; stroke-width: 1.5; }
+.les-svg .tick { fill: var(--muted); font-size: 12px; font-weight: 700; font-family: var(--body); }
+.les-svg .c1 { fill: none; stroke: var(--c, #2563eb); stroke-width: 3.5; stroke-linecap: round; }
+.les-svg .c2 { fill: none; stroke: var(--green); stroke-width: 3; }
+.les-svg .dash { stroke-dasharray: 7 6; } .les-svg .hl { stroke: var(--ink-2); stroke-width: 2; } .les-svg .hl.dash { stroke: var(--muted); }
+.les-svg .hl.faint { stroke: #d3d6e2; stroke-dasharray: 4 5; }
+.les-svg .tan { stroke: var(--amber); stroke-width: 3; stroke-linecap: round; }
+.les-svg .pt { fill: var(--c, #2563eb); stroke: #fff; stroke-width: 3; } .les-svg .pt.res { fill: var(--green); } .les-svg .pt.ghost { fill: #fff; stroke: var(--muted); stroke-width: 2.5; }
+.les-svg .shade { fill: var(--s, #e6f0ff); opacity: .9; } .les-svg .shade.bad { fill: var(--red-soft); }
+.les-svg .bar { fill: var(--s, #e6f0ff); stroke: var(--c, #2563eb); stroke-width: 2; } .les-svg .bar.goed { fill: var(--green-soft); stroke: var(--green); } .les-svg .bar.fout { fill: var(--red-soft); stroke: var(--red); }
+.les-svg .lab { fill: var(--ink); font-size: 14px; font-weight: 800; font-family: var(--body); } .les-svg .lab.small { font-size: 12px; fill: var(--ink-2); }
+.les-svg .tak { stroke: #c9cdda; stroke-width: 2.5; } .les-svg .tak.geen { stroke: var(--red); stroke-width: 3.5; }
+.les-svg .cel { fill: var(--soft); stroke: var(--line); } .les-svg .cel.aan { fill: var(--s, #e6f0ff); stroke: var(--c, #2563eb); stroke-width: 2.5; }
+.les-svg .kt-bg { fill: var(--soft); } .les-svg .kt { font-family: var(--body); font-size: 19px; font-weight: 700; fill: var(--ink-2); } .les-svg .kt.h { font-weight: 800; fill: var(--ink); }
+.les-svg .kt.goed { fill: var(--green-ink); font-weight: 800; } .les-svg .kt.fout { fill: var(--red-ink); font-weight: 800; }
+.les-lees { display: grid; gap: 2px; margin: 8px 2px 14px; } .les-lees b { font-size: 17px; } .les-lees span { color: var(--muted); font-weight: 700; font-size: 14px; }
+.les-sliders { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.les-sl { display: grid; gap: 6px; } .les-sl .lab { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; } .les-sl .lab b { color: var(--ink); text-transform: none; letter-spacing: 0; font-size: 15px; margin-left: 4px; }
+.les-sl input[type=range] { width: 100%; accent-color: var(--c, var(--green)); height: 28px; }
+.les-check { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: var(--space-md); }
+.les-fb { font-weight: 700; margin: 12px 0 0; display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+.les-fb svg { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+.les-fb.ok { color: var(--green-ink); } .les-fb.no { color: var(--red-ink); }
+.les-check .les-fb { margin: 0; flex: 1; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--ink-2); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.les-vraag { font-size: 19px; font-weight: 700; margin: 0 0 var(--space-md); }
+.les-opties { display: grid; gap: 10px; }
+.les-regels { list-style: none; padding: 0; margin: 0 0 var(--space-md); display: grid; gap: 10px; counter-reset: r; }
+.les-regels li { counter-increment: r; background: var(--soft); border-radius: 14px; padding: 12px 16px 12px 52px; position: relative; font-size: 18px; overflow-x: auto; }
+.les-regels li::before { content: counter(r); position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 8px; background: var(--c, var(--green)); color: #fff; font-weight: 800; font-size: 14px; display: grid; place-items: center; }
+.les-regels li.pop { animation: rise .35s var(--ease); }
+.les-stappen { font-size: 18px; line-height: 1.55; padding-left: 22px; } .les-stappen li { margin: 10px 0; padding-left: 4px; }
+.les-klaar { display: grid; gap: var(--space-md); justify-items: start; }
+.les-klaar .row { display: flex; flex-wrap: wrap; gap: 10px; }
+.les-nav { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .96); border-top: 2px solid var(--line); padding: 12px var(--gut-r) calc(12px + env(safe-area-inset-bottom)) var(--gut-l); z-index: 20; }
+.les-nav-in { max-width: 800px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.les-nav #les-verder { margin-left: auto; } .les-nav #les-verder:disabled { opacity: .55; cursor: not-allowed; }
+.les-groep { margin-top: var(--space-xl); }
+.les-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.les-card { display: grid; gap: 8px; align-content: start; padding: 16px; text-decoration: none; color: inherit; animation: rise .45s var(--ease) backwards; animation-delay: calc(var(--i) * 40ms); }
+.les-card .les-ic { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: var(--s); color: var(--c); font-family: var(--display); font-weight: 700; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .06); }
+.les-card .les-ic svg { width: 24px; height: 24px; }
+.les-card.af .les-ic { background: var(--green); color: #fff; }
+.les-card b { font-family: var(--display); font-weight: 600; font-size: 17px; line-height: 1.2; } .les-card .meta { color: var(--muted); font-size: 13px; font-weight: 700; }
+.les-keuze { display: grid; gap: 10px; margin-top: var(--space-md); }
+.les-keuze .card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 16px; text-align: left; cursor: pointer; font: inherit; color: inherit; width: 100%; text-decoration: none; }
+.les-keuze .card b { display: block; font-family: var(--display); font-weight: 600; font-size: 18px; } .les-keuze .card span span { color: var(--muted); font-weight: 700; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .les-card, .les-regels li.pop { animation: none; } }
+.les-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 22px; margin: var(--space-md) 0 0; text-decoration: none; }
+.les-banner > span { display: grid; gap: 4px; } .les-banner b { font-family: var(--display); font-weight: 600; font-size: 20px; } .les-banner > span > span:last-child { color: #c9ccd8; font-weight: 600; }
+.les-banner svg { flex: none; }
+.les-keuze .art { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; background: var(--s, var(--soft)); overflow: hidden; flex: none; }
+.les-keuze .art svg { width: 100%; height: 100%; }
+.les-keuze .art.ic { color: var(--green); } .les-keuze .art.ic svg { width: 28px; height: 28px; }
+.les-keuze .card > svg { width: 22px; height: 22px; color: var(--muted); }
+@media (max-width: 560px) {
+  .les-nav-in { gap: 8px; }
+  .les-nav .btn.big { min-height: 48px; padding: 8px 14px; font-size: 15px; }
+  .les-nav #les-verder { flex: 1 1 auto; min-width: 0; white-space: normal; justify-content: center; }
+  .les-nav #les-skip { font-size: 13px; max-width: 90px; text-align: left; }
+  .les-kaart h1 { font-size: 1.6rem; }
+  .les-tekst, .les-lead { font-size: 17px; }
+  .les-widget { padding: 10px 10px 14px; }
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/gate.js" data-root="../"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<title>Leren · Wiskunde A</title>
+<meta name="description" content="Korte, interactieve lessen voor het CCVX-tentamen Wiskunde A: eerst snappen, dan oefenen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/css/app.css">
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' }, startup: { typeset: false } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body data-vak="wiskunde-a">
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Naar het overzicht van Wiskunde A">
+      <span class="logo" aria-hidden="true">O</span>
+      <span class="brand-t"><b>Leren</b><small>Wiskunde A · Oefenlab</small></span>
+    </a>
+    <div class="pbar" id="les-top" hidden><i></i></div>
+    <span class="pcount" id="les-count"></span>
+    <div class="top-act"><a class="btn" href="naslag.html" aria-label="Naslag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 11 5.5v14C8 18 4.5 18 2 19.5z"/><path d="M22 5.5C19.5 4 16 4 13 5.5v14c3-1.5 6.5-1.5 9 0z"/></svg><span class="lbl">Naslag</span></a><div id="account-slot"></div></div>
+  </div>
+</header>
+<main class="wrap les-wrap" id="les"><p class="note">Laden…</p></main>
+<nav class="les-nav" id="les-nav" hidden aria-label="Door de les">
+  <div class="les-nav-in">
+    <button class="btn big ghost" id="les-terug">Terug</button>
+    <button class="linkbtn" id="les-skip" hidden>Sla de opdracht over</button>
+    <button class="btn primary big" id="les-verder">Verder</button>
+  </div>
+</nav>
+<script src="../content/gedeeld.js"></script>
+<script src="../content/wiskunde-a/vak.js"></script>
+<script src="../content/wiskunde-a/naslag.js"></script>
+<script src="../content/lessen.js"></script>
+<script src="../assets/js/progress.js"></script>
+<script src="../assets/js/account.js"></script>
+<script src="../assets/js/les.js"></script>
+</body>
+</html>

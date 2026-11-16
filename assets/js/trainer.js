@@ -192,7 +192,7 @@
       <section class="extras">
         <a class="card dark extra" href="oefenen.html?o=tentamen" style="--i:2"><span><b>Oefententamen</b><span>Alle onderdelen achter elkaar, zoals op het echte tentamen, met een cijfer</span></span>${ICON.arrow}</a>
       </section>`;
-    el.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => startPractice({ source: 'new', topic: b.dataset.topic }));
+    el.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => kiesStart(b.dataset.topic));
     el.querySelectorAll('[data-learn]').forEach(b => b.onclick = () => openLearn(b.dataset.learn));
     el.querySelectorAll('[data-opg]').forEach(b => b.onclick = () => startPractice({ source: 'opg', opg: b.dataset.opg }));
     el.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { st.mode = b.dataset.mode; V.setPrefs({ mode: st.mode }); renderHome(); });
@@ -200,6 +200,28 @@
     if ($('b-resume')) $('b-resume').onclick = resume;
     renderStreak();
   }
+  /* ---------- les of meteen oefenen ----------
+   * Bij een vaardigheid die je nog nooit geoefend hebt en waarvan je de les nog niet volgde, mag je kiezen:
+   * eerst de korte les (leren.html), of meteen aan de slag. Je keuze 'meteen' onthouden we per vaardigheid. */
+  const LV = VK ? Voortgang.cursus(`${VK.id}-lessen`) : null;
+  const lesGevolgd = id => !!(LV && (LV.prefs.klaar || {})[id]);
+  function kiesStart(id) {
+    const overslaan = (V.prefs.zonderLes || {})[id];
+    if (id === 'mix' || !skillInfo(id) || V.topic(id).n || lesGevolgd(id) || overslaan) return startPractice({ source: 'new', topic: id });
+    let d = $('les-keuze');
+    if (!d) { d = document.createElement('dialog'); d.id = 'les-keuze'; d.setAttribute('aria-labelledby', 'lk-h'); document.body.appendChild(d); d.addEventListener('click', e => { if (e.target === d) d.close(); }); }
+    const v = skillInfo(id), t = topicOf(id);
+    d.innerHTML = `<div class="dlg-h"><h2 id="lk-h">${v.titel}</h2><button class="btn iconbtn" id="lk-x" aria-label="Sluiten">${ICON.cross}</button></div>
+      <p class="dlg-intro">Je hebt deze vaardigheid nog niet geoefend. Hoe wil je beginnen?</p>
+      <div class="les-keuze">
+        <a class="card" href="leren.html?v=${id}" style="--c:${t.color};--s:${t.soft}"><span class="art" style="--s:${t.soft}">${artFor(t)}</span><span><b>Eerst de les</b><span>Een paar minuten: het idee, een grafiek om mee te spelen en een voorbeeld</span></span>${ICON.arrow}</a>
+        <button class="card" id="lk-go" type="button"><span class="art ic" style="--s:#e8f8ef">${ICON.check}</span><span><b>Meteen oefenen</b><span>Ik weet hoe het werkt; geef me een som</span></span>${ICON.arrow}</button>
+      </div>`;
+    $('lk-x').onclick = () => d.close();
+    $('lk-go').onclick = () => { V.setPrefs({ zonderLes: { ...(V.prefs.zonderLes || {}), [id]: 1 } }); d.close(); startPractice({ source: 'new', topic: id }); };
+    d.showModal();
+  }
+
   /* ---------- uitleg bij een vaardigheid ---------- */
   function openLearn(id) { st.learn = id; setView('learn'); }
   function renderLearn() {
@@ -222,7 +244,7 @@
           ${v.voorbeeld.regels.length > 1 ? `<button class="btn" id="l-more">Volgende regel ${ICON.arrow}</button>` : ''}</section>
         <section class="lcard lwarn"><h2>Let op</h2><p>${v.valkuil}</p></section>
       </div>
-      <div class="learn-act">${t ? `<button class="btn primary big" id="l-go">Oefen deze vaardigheid ${ICON.arrow}</button>` : ''}<a class="btn big" href="naslag.html#${id}">${ICON.book}Lees alles over dit onderwerp</a></div>`;
+      <div class="learn-act">${t ? `<button class="btn primary big" id="l-go">Oefen deze vaardigheid ${ICON.arrow}</button>` : ''}<a class="btn big" href="leren.html?v=${id}">${lesGevolgd(id) ? 'Les nog eens volgen' : 'Volg de les'}</a><a class="btn big ghost" href="naslag.html#${id}">${ICON.book}Lees alles over dit onderwerp</a></div>`;
     $('l-back').onclick = () => $('h-close').onclick();
     if ($('l-go')) $('l-go').onclick = () => startPractice({ source: 'new', topic: id });
     if ($('l-more')) $('l-more').onclick = () => {
@@ -721,5 +743,5 @@
   try { if (location.hash) history.replaceState(null, '', HIER); } catch (e) {}
   setView('home', false);
   if (deep && topicOf(deep[2])) { deep[1] === 'leer' && skillInfo(deep[2]) ? openLearn(deep[2]) : startPractice({ source: 'new', topic: deep[2] }); }
-  Account.init({ courses: [C.id], root: '../', require: true });
+  Account.init({ courses: [C.id, ...(VK ? [`${VK.id}-lessen`] : [])], root: '../', require: true });
 })();
