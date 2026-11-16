@@ -1405,6 +1405,32 @@ function plotSpec(p) {
   return null;
 }
 
+/* ---------- tentamenopgave: opgave 1, losse algebrasommen zoals op het tentamen ----------
+ * Blauwdruk (analyse/wiskunde-a/RAPPORT.md): mediaan 3 deelvragen, ±17 punten; eerst een vergelijking
+ * (veelterm of breuk), dan de afgeleide (helling, raaklijn, top), dan exponentieel, een formule of een rij. */
+const OPGAVEN_ALGEBRA = {
+  opgave1: {
+    titel: 'Algebraïsche vaardigheden', soort: 'Opgave 1',
+    rand: lvl => {
+      const a = pick(['kubisch', 'snij', 'kwadr', 'gebroken', 'kubisch', 'snij']);
+      const b = pick(['hwc', 'quot', 'par', 'min', 'hor', 'he', 'hwc', 'quot']);
+      const c = pick(['e3', 'e1', 'e4', 'logf', 'rij', 'e3', 'logf']);
+      const keys = Math.random() < 0.4 ? [a, b, c, pick(['wortel', 'min', 'hw', 'lijn'].filter(k => k !== b))] : [a, b, c];
+      return { delen: keys.map(k => [k, GENS[k].rand(lvl)]) };
+    },
+    build: ({ delen }) => ({
+      intro: '<p>Bij algebraïsch uitwerken moet de hele berekening op papier staan. Een functiewaarde aflezen uit een tabel op de rekenmachine telt niet als algebraïsche berekening. De rekenmachine mag je wel gebruiken voor eenvoudige berekeningen en om getallen zoals √2 en log(3) te benaderen.</p>',
+      figuur: null,
+      delen: delen.map(([k, prm], i) => {
+        const p = GENS[k].build(JSON.parse(JSON.stringify(prm)));
+        p.key = k; p.params = prm; p.topic = GENS[k].topic;
+        if (p.plot === undefined) { try { p.plot = plotSpec(p); } catch (e) { p.plot = null; } }
+        return { ...p, pt: 'abcd'[i] };
+      }),
+    }),
+  },
+};
+
 /* ---------- stappenplannen (knop rechtsboven) ---------- */
 const PLANNEN_ALGEBRA = {
   intro: 'Bijna elke deelvraag van opgave 1 (algebra) is een van deze soorten. Weet je welke soort het is, dan weet je ook welke route je neemt.',
@@ -1429,5 +1455,6 @@ ONDERDEEL['algebra'] = maakOnderdeel({
   theorie: THEORY,
   plotSpec,
   plannen: PLANNEN_ALGEBRA,
+  opgaven: OPGAVEN_ALGEBRA,
   antwoordTekst: ansText,
 });
