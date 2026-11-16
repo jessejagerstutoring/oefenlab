@@ -1,44 +1,54 @@
-# Oefenlab
+# Oefenlab · CCVX Oefenen
 
-Gratis oefenplatform voor CCVX-tentamens. Eerste concept: Wiskunde A, opgave 1.
+Oefenplatform voor de tentamens van de CCVX. Klaar: Wiskunde A, met alle zes onderdelen, naslag en een volledig
+oefententamen. De werkwijze en de begrippen staan in `docs/methode.md` en `GLOSSARY.md` in de privé-repo.
 
 ## Openen
 
-- **Online:** https://jessejagerstutoring.github.io/oefenlab/
-- **Lokaal:** open `index.html` in je browser. Er is geen server of installatie nodig.
+- **Online:** https://jessejagerstutoring.github.io/oefenlab/ (inloggen nodig)
+- **Lokaal:** start een webserver in deze map (`python3 -m http.server`) en open `index.html`. Laat je in
+  `assets/js/config.js` de Supabase-sleutels leeg, dan werkt alles zonder account.
 
 ## Hoe het in elkaar zit
 
-Alles volgt dezelfde lijn: **examen bekijken → vragen indelen → vaardigheden begrijpen → uitleg → oefenen → controleren of het aansluit op het examen.**
+Alles volgt dezelfde lijn: **voorbeeldtentamens opknippen → elke deelvraag labelen → vaardigheden en vraagsoorten →
+bouwers per vraagsoort → tentamenopgaven en oefententamen → dekking controleren** (zie `docs/methode.md`).
 
 ```
-analyse/wiskunde-a/              (in de privé-repo, niet online)
-  bouw_databank.py               leest alle voorbeeldtentamens en deelt elke deelvraag in per vaardigheid
-  databank.json                  alle 462 deelvragen met tekst en vaardigheid
-  RAPPORT.md                     wat komt hoe vaak terug, met hoeveel punten
+analyse/<vak>/                    (privé, niet online: tentamenteksten en de inventarisatie)
+  labels/, inventarisatie.json    elke deelvraag van elk voorbeeldtentamen, met de hand gelabeld
+  vaardigheden.json, RAPPORT.md   eindterm → leerstofonderwerp → vaardigheid; tellingen en blauwdruk
 
 website/
-  index.html                     startpagina van het platform
-  wiskunde-a/index.html          overzicht van Wiskunde A: zes onderdelen, "werk hier eerst aan"
-  wiskunde-a/voortgang.html      mijn voortgang per vaardigheid
-  wiskunde-a/<onderdeel>.html    één trainer per onderdeel (opgave-1, optimaliseren, kansrekening,
-                                 normaal-en-toetsen, periodiek, groeimodellen)
-  begeleider.html                overzicht van alle leerlingen (alleen voor begeleiders)
-  content/gedeeld.js             rekenhulpjes, stappen, antwoordcontrole
-  content/wiskunde-a/vak.js      de zes onderdelen en 37 vaardigheden, met uitleg per vaardigheid
-  content/wiskunde-a/examenanalyse.js   tellingen uit de databank (gegenereerd, geen vraagteksten)
-  content/wiskunde-a/<onderdeel>.js     de sommen-generators per onderdeel
-  assets/js/trainer.js           de trainer: menu, uitleg, stappen, feedback
-  assets/js/overzicht.js         het vakoverzicht en mijn voortgang
-  assets/js/progress.js          voortgang (browser, en account als je bent ingelogd)
-  assets/js/account.js           inloggen, account maken, uitloggen
-  supabase/schema.sql            database en beveiligingsregels voor Supabase
-  tests/                         controleren alle sommen
+  index.html, over.html, ...      openbare pagina's
+  <vak>/index.html                overzicht van het vak: onderdelen en "werk hier eerst aan"
+  <vak>/oefenen.html?o=<id>       de trainer voor één onderdeel; ?o=tentamen geeft een oefententamen
+  <vak>/voortgang.html            mijn voortgang per vaardigheid
+  <vak>/naslag.html               uitleg om terug te lezen, één artikel per vaardigheid
+  begeleider.html                 overzicht van alle leerlingen (alleen voor begeleiders)
+  content/gedeeld.js              rekenhulpjes, stappen, antwoordcontrole, maakOnderdeel, maakTentamen, toonAan
+  content/<vak>/vak.js            onderdelen en vaardigheden met uitleg
+  content/<vak>/examenanalyse.js  tellingen uit de inventarisatie (gegenereerd, geen tentamentekst)
+  content/<vak>/<onderdeel>.js    de bouwers per onderdeel; meldt zich aan als ONDERDEEL['<id>']
+  content/<vak>/tentamenopgaven.js  hele opgaven met een verhaal en deelvragen
+  content/<vak>/naslag.js         de naslagartikelen
+  assets/js/kies.js               kiest op de oefenpagina welk onderdeel (of oefententamen) draait
+  assets/js/trainer.js            de trainer: menu, uitleg, stappen, feedback, tentamenopgaven en oefententamen
+  assets/js/overzicht.js          het vakoverzicht en mijn voortgang
+  assets/js/progress.js           voortgang (browser, en account als je bent ingelogd)
+  assets/js/account.js            inloggen, account maken, uitloggen
+  supabase/schema.sql             database en beveiligingsregels voor Supabase
+  tests/                          rekenen alle sommen na en controleren de dekking
 ```
 
-- **Vaardigheden zijn de kern.** Elke som hoort bij precies één vaardigheid uit `vak.js`. Daaraan hangen de uitleg, de voortgang ("kan ik", "bijna", "lastig") en de tellingen uit de examens.
-- **Inhoud en app zijn gescheiden.** Een onderdeel levert alleen generators aan via `maakOnderdeel()`. De trainer weet niets van wiskunde.
-- **Nieuwe tentamens of Wiskunde B:** zet de teksten in `analyse/<vak>/teksten`, draai `bouw_databank.py`, vul `vak.js` aan en voeg generators toe.
+- **Vaardigheden zijn de kern.** Elke oefensom hoort bij precies één vaardigheid uit `vak.js`. Daaraan hangen de
+  uitleg, de naslag, de voortgang ("kan ik", "bijna", "lastig") en de tellingen uit de inventarisatie.
+- **Inhoud en app zijn gescheiden.** Een onderdeel levert bouwers aan via `maakOnderdeel()`; de trainer weet niets van
+  wiskunde. Alle inhoudsbestanden van een vak staan samen op `oefenen.html`.
+- **Geen tentamentekst online.** Alle sommen en opgaven zijn eigen werk met dezelfde opbouw als de tentamenvragen
+  (docs/adr/0001 in de privé-repo).
+- **Nieuw vak:** volg de checklist in `docs/methode.md`; zet het vak in `assets/js/config.js` (OEFENLAB_VAKKEN) en maak
+  een map `<vak>/` met dezelfde vier pagina's.
 
 ## Stijl
 
@@ -49,11 +59,12 @@ De stijl (kleuren, letters, knoppen, toon) en een startprompt voor nieuwe apps i
 Vanuit de map `website`:
 
 ```
-node tests/opgave-1.test.mjs
+node tests/algebra.test.mjs
 node tests/onderdelen.test.mjs
+node tests/dekking.test.mjs
 ```
 
-De tests maken samen ruim 17.000 sommen op alle niveaus, plus alle echte opgave 1-vragen. Ze controleren:
+De eerste twee maken samen ruim 27.000 sommen en deelvragen op alle niveaus. Ze controleren:
 
 - dat elke meerkeuzestap precies één goed antwoord heeft;
 - dat de eindantwoorden de vergelijking echt oplossen;
@@ -61,11 +72,13 @@ De tests maken samen ruim 17.000 sommen op alle niveaus, plus alle echte opgave 
 - dat de app het juiste antwoord ook goedkeurt, als breuk én netjes afgerond;
 - bij elke som met een eigen controle (`verify`) dat het antwoord op een andere manier narekent.
 
-Draai hem na elke wijziging aan de inhoud.
+`dekking.test.mjs` legt alle vraagsoorten uit de inventarisatie naast de bouwers en tentamenopgaven, en meldt
+vaardigheden zonder bouwer of naslag (alleen in de privé-repo, waar `analyse/` staat). Draai alle drie na elke
+wijziging aan de inhoud.
 
 ## Voortgang en accounts
 
-Alle voortgang loopt via `Voortgang` in `progress.js`: per onderwerp, per tentamen, en waar de leerling was gebleven.
+Alle voortgang loopt via `Voortgang` in `progress.js`: per vaardigheid, de beste score per oefententamen, en waar de leerling was gebleven.
 
 - **Zonder account:** de voortgang blijft in de browser van de leerling.
 - **Met account:** de voortgang staat in Supabase en is op elk apparaat hetzelfde.

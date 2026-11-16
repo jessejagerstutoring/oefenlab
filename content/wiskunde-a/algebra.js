@@ -1121,8 +1121,12 @@ function randGebroken(lvl) {
 function buildGebroken({ vorm, r1, r2, c, m }) {
   if (vorm === 'lijn') {
     // k / (x + m) = x + n met oplossingen x = -r1 en x = r2 (één negatief, één positief)
-    const a = -r1, b = r2, n = -(a + b) - m, k = m * n - a * b;
-    if (k === 0 || a + m === 0 || b + m === 0) return buildGebroken({ vorm: 'getal', r1, r2, c, m });
+    // kies m zo dat de teller k positief is en de noemer bij de oplossingen niet 0 wordt
+    const a = -r1, b = r2;
+    const mm = [m, 1, 2, 3, 4, 5, 6, 7, 8].find(x => x * (-(a + b) - x) - a * b > 0 && a + x !== 0 && b + x !== 0);
+    if (mm === undefined) return buildGebroken({ vorm: 'getal', r1, r2, c, m });
+    m = mm;
+    const n = -(a + b) - m, k = m * n - a * b;
     const lin = `x ${n >= 0 ? '+' : '-'} ${Math.abs(n)}`.replace(/ [+-] 0$/, '');
     const B = m + n, Cc = m * n - k;
     const eq = `x^2 ${B >= 0 ? '+' : '-'} ${Math.abs(B)}x ${Cc >= 0 ? '+' : '-'} ${Math.abs(Cc)} = 0`.replace(/ [+-] 0x/, '').replace(/ 1x/, ' x');
