@@ -1112,6 +1112,172 @@ function buildRij(P) {
 }
 
 /* ---------- registratie ---------- */
+
+/* ---------- vergelijkingen met breuken ---------- */
+function randGebroken(lvl) {
+  const r1 = ri(1, lvl === 1 ? 4 : 6); let r2 = ri(1, lvl === 1 ? 5 : 9); if (r2 === r1) r2 += 2;
+  return { vorm: lvl === 1 ? 'getal' : pick(['getal', 'getal', 'lijn']), r1: Math.min(r1, r2), r2: Math.max(r1, r2), c: ri(1, 3), m: ri(1, 5) };
+}
+function buildGebroken({ vorm, r1, r2, c, m }) {
+  if (vorm === 'lijn') {
+    // k / (x + m) = x + n met oplossingen x = -r1 en x = r2 (één negatief, één positief)
+    const a = -r1, b = r2, n = -(a + b) - m, k = m * n - a * b;
+    if (k === 0 || a + m === 0 || b + m === 0) return buildGebroken({ vorm: 'getal', r1, r2, c, m });
+    const lin = `x ${n >= 0 ? '+' : '-'} ${Math.abs(n)}`.replace(/ [+-] 0$/, '');
+    const B = m + n, Cc = m * n - k;
+    const eq = `x^2 ${B >= 0 ? '+' : '-'} ${Math.abs(B)}x ${Cc >= 0 ? '+' : '-'} ${Math.abs(Cc)} = 0`.replace(/ [+-] 0x/, '').replace(/ 1x/, ' x');
+    return {
+      type: 'gebroken', pts: 5, prompt: `Bereken algebraïsch de x-coördinaten van de snijpunten van de grafiek van \\(f(x) = \\dfrac{${k}}{x + ${m}}\\) en de lijn \\(y = ${lin}\\).`,
+      steps: [
+        mc('Vergelijking', 'Welke vergelijking los je op?', [
+          opt(M(`\\dfrac{${k}}{x + ${m}} = ${lin}`), true, 'Klopt. Snijpunten: stel de twee formules aan elkaar gelijk.'),
+          opt(M(`\\dfrac{${k}}{x + ${m}} = 0`), false, 'Dat geeft de snijpunten met de x-as. Je wilt waar de grafiek de lijn snijdt.'),
+          opt(M(`${k} = ${lin}`), false, 'De noemer mag je niet zomaar weglaten. Vermenigvuldig beide kanten met de noemer.'),
+        ], { th: ['gebroken'] }),
+        mc('Breuk weg', 'Vermenigvuldig beide kanten met de noemer. Wat krijg je?', [
+          opt(M(`${k} = (${lin})(x + ${m})`), true, `Klopt. De héle rechterkant gaat keer \\(x + ${m}\\).`),
+          opt(M(`${k} = ${lin} \\cdot x + ${m}`), false, 'Vergeet de haakjes niet: de hele rechterkant gaat keer de hele noemer.'),
+          opt(M(`${k}(x + ${m}) = ${lin}`), false, 'Andersom: links valt de noemer weg, rechts komt hij erbij.'),
+        ], { write: [`${k} = (${lin})(x + ${m})`] }),
+        mc('Op nul', 'Werk de haakjes uit en zet alles op nul.', [
+          opt(M(eq), true, 'Klopt. Nu heb je een gewone tweedegraadsvergelijking.'),
+          opt(M(`x^2 ${B >= 0 ? '+' : '-'} ${Math.abs(B)}x ${m * n >= 0 ? '+' : '-'} ${Math.abs(m * n)} = 0`), false, `Je bent de ${k} vergeten naar links te halen.`),
+          opt(M(`x^2 ${m + n + 1 >= 0 ? '+' : '-'} ${Math.abs(m + n + 1)}x ${Cc >= 0 ? '+' : '-'} ${Math.abs(Cc)} = 0`), false, 'Kijk nog eens naar de x-termen: x · m en n · x.'),
+        ], { write: [eq] }),
+        num('Oplossingen', 'Los de vergelijking op (abc-formule of ontbinden). Geef beide oplossingen, gescheiden door een puntkomma.', [a, b], { dp: 3, hint: `De oplossingen zijn hele getallen. Probeer te ontbinden: (x − ...)(x − ...) = 0.`, write: [`x = ${a} \\vee x = ${b}`], th: ['abc'] }),
+        mc('Controle', `Mag je beide oplossingen houden?`, [
+          opt('Ja, voor geen van beide wordt de noemer 0', true, `Klopt. Alleen x = ${-m} zou niet mogen.`),
+          opt('Nee, de negatieve oplossing vervalt', false, 'Een negatieve x is hier gewoon toegestaan. Alleen waar de noemer 0 wordt, mag het niet.'),
+        ], { keepOrder: true }),
+      ],
+      final: [{ label: 'x', answers: [a, b], dp: 3 }],
+      verify: () => [a, b].every(x => near(k / (x + m), x + n, 1e-9)),
+    };
+  }
+  // c = a·x / (x² + b) met oplossingen r1 en r2
+  const a = c * (r1 + r2), b = r1 * r2;
+  const eq = `${c === 1 ? '' : c}x^2 - ${a}x + ${c * b} = 0`;
+  return {
+    type: 'gebroken', pts: 5, prompt: `Los algebraïsch op: \\(\\dfrac{${a}x}{x^2 + ${b}} = ${c}\\).`,
+    steps: [
+      mc('Breuk weg', 'Hoe raak je de breuk kwijt?', [
+        opt('Beide kanten keer de noemer', true, `Klopt. Dan staat er \\(${a}x = ${c}(x^2 + ${b})\\).`),
+        opt('Teller en noemer apart gelijk stellen', false, 'Een breuk is geen paar losse getallen. Vermenigvuldig met de noemer.'),
+        opt('Beide kanten delen door x', false, 'Dan verlies je mogelijk oplossingen. Vermenigvuldig met de noemer.'),
+      ], { keepOrder: true, th: ['gebroken'], write: [`${a}x = ${c}(x^2 + ${b})`] }),
+      mc('Op nul', 'Werk de haakjes uit en zet alles op nul.', [
+        opt(M(eq), true, 'Klopt. Alles naar één kant, dan rechts 0.'),
+        opt(M(`${c === 1 ? '' : c}x^2 - ${a}x + ${b} = 0`), false, `Ook de ${b} gaat keer ${c}.`),
+        opt(M(`${c === 1 ? '' : c}x^2 + ${a}x + ${c * b} = 0`), false, `Als ${a}x naar de andere kant gaat, wordt het −${a}x.`),
+      ], { write: [eq] }),
+      num('Oplossingen', 'Los de vergelijking op. Geef beide oplossingen, gescheiden door een puntkomma.', [r1, r2], { dp: 3, hint: c > 1 ? `Deel eerst alles door ${c}. Daarna kun je ontbinden of de abc-formule gebruiken.` : 'Ontbind: zoek twee getallen met product ' + b + ' en som ' + (r1 + r2) + '.', write: [`x = ${r1} \\vee x = ${r2}`], th: ['abc'] }),
+    ],
+    final: [{ label: 'x', answers: [r1, r2], dp: 3 }],
+    verify: () => [r1, r2].every(x => near(a * x / (x * x + b), c, 1e-9)),
+  };
+}
+
+/* ---------- machten en wortels ---------- */
+function randMachten(lvl) {
+  return { vorm: pick(lvl === 1 ? ['derde', 'bol'] : ['derde', 'bol', 'gebroken']), x: pick([1.5, 2, 2.4, 3, 3.2, 4, 5, 6.5]), a: ri(2, 6), b: ri(1, 30), q: pick([[2, 3], [3, 2], [3, 4]]) };
+}
+function buildMachten({ vorm, x, a, b, q }) {
+  if (vorm === 'bol') {
+    const r = x, V = 4 / 3 * Math.PI * r ** 3, Vt = Number(dec(V, 1).replace(',', '.')), rr = Math.cbrt(Vt * 3 / (4 * Math.PI));
+    return {
+      type: 'machten', pts: 4, prompt: `Een bal heeft een volume van ${nl(Vt, 1)} cm³. Voor het volume van een bol geldt \\(V = \\tfrac{4}{3}\\pi r^3\\). Bereken algebraïsch de straal r van de bal. Rond af op twee decimalen.`,
+      steps: [
+        num('r³ vrijmaken', 'Bereken eerst \\(r^3\\). Rond af op 2 decimalen.', [Vt * 3 / (4 * Math.PI)], { dp: 2, hint: `Deel ${nl(Vt, 1)} door 4/3 · π, oftewel keer 3 en gedeeld door 4π.`, write: [`r^3 = \\dfrac{3 \\cdot ${td(Vt, 1)}}{4\\pi} \\approx ${td(Vt * 3 / (4 * Math.PI), 2)}`], th: ['machten'] }),
+        mc('Omgekeerde macht', 'Hoe kom je van \\(r^3\\) naar r?', [
+          opt(M('r = (r^3)^{1/3} = \\sqrt[3]{r^3}'), true, 'Klopt. De derdemachtswortel maakt de derde macht ongedaan.'),
+          opt(M('r = r^3 / 3'), false, 'Delen door 3 maakt een macht niet ongedaan. Neem de derdemachtswortel.'),
+          opt(M('r = \\sqrt{r^3}'), false, 'Een gewone wortel hoort bij een kwadraat. Hier is het een derde macht.'),
+        ]),
+        num('Straal', 'Bereken r. Rond af op 2 decimalen.', [rr], { dp: 2, write: [`r = \\sqrt[3]{${td(Vt * 3 / (4 * Math.PI), 2)}} \\approx ${td(rr, 2)}`] }),
+      ],
+      final: [{ label: 'r', answers: [rr], dp: 2 }],
+      verify: () => near(4 / 3 * Math.PI * rr ** 3, Vt, 1e-6),
+    };
+  }
+  if (vorm === 'gebroken') {
+    const [t, n] = q, rhs = Number(dec(x ** (t / n), 3).replace(',', '.')), sol = rhs ** (n / t);
+    return {
+      type: 'machten', pts: 4, prompt: `Los algebraïsch op: \\(${a} \\cdot x^{${t}/${n}} = ${td(a * rhs, 3)}\\). Rond af op twee decimalen.`,
+      steps: [
+        num('Macht alleen', `Deel door ${a}. Waar is \\(x^{${t}/${n}}\\) gelijk aan?`, [rhs], { dp: 3, write: [`x^{${t}/${n}} = ${td(rhs, 3)}`], th: ['machten'] }),
+        mc('Omgekeerde macht', `Met welke macht maak je \\(^{${t}/${n}}\\) ongedaan?`, [
+          opt(M(`^{${n}/${t}}`), true, `Klopt: \\(\\left(x^{${t}/${n}}\\right)^{${n}/${t}} = x^1 = x\\).`),
+          opt(M(`^{-${t}/${n}}`), false, 'Een negatieve macht geeft 1 gedeeld door de macht. Je hebt het omgekeerde (de breuk andersom) nodig.'),
+          opt(M(`^{${t}/${n}}`), false, 'Dezelfde macht nog een keer maakt het groter. Draai de breuk om.'),
+        ]),
+        num('Oplossing', 'Bereken x. Rond af op 2 decimalen.', [sol], { dp: 2, write: [`x = ${td(rhs, 3)}^{${n}/${t}} \\approx ${td(sol, 2)}`] }),
+      ],
+      final: [{ label: 'x', answers: [sol], dp: 2 }],
+      verify: () => near(a * sol ** (t / n), a * rhs, 1e-6),
+    };
+  }
+  const rhs = a * x ** 3 + b, sol = x;
+  return {
+    type: 'machten', pts: 4, prompt: `Los algebraïsch op: \\(${a}x^3 + ${b} = ${td(rhs, 3)}\\). Rond zo nodig af op twee decimalen.`,
+    steps: [
+      num('x³ vrijmaken', 'Bereken eerst \\(x^3\\).', [x ** 3], { dp: 3, hint: `Eerst ${b} eraf, dan delen door ${a}.`, write: [`${a}x^3 = ${td(rhs - b, 3)}`, `x^3 = ${td(x ** 3, 3)}`], th: ['machten'] }),
+      mc('Hoeveel oplossingen?', 'Hoeveel oplossingen heeft \\(x^3 = \\text{getal}\\)?', [
+        opt('Precies één', true, 'Klopt. Bij een oneven macht is er altijd precies één oplossing, ook als het getal negatief is.'),
+        opt('Twee: een positieve en een negatieve', false, 'Dat geldt voor een even macht zoals x². Een derde macht van een negatief getal is negatief.'),
+      ], { keepOrder: true }),
+      num('Oplossing', 'Bereken x.', [sol], { dp: 2, write: [`x = \\sqrt[3]{${td(x ** 3, 3)}} = ${td(sol, 2)}`] }),
+    ],
+    final: [{ label: 'x', answers: [sol], dp: 2 }],
+    verify: () => near(a * sol ** 3 + b, rhs, 1e-6),
+  };
+}
+
+/* ---------- procentuele verandering ---------- */
+function randProcent(lvl) {
+  return { vorm: pick(lvl === 1 ? ['toename'] : ['toename', 'toename', 'verschil']), c: ri(0, 2), t1: ri(0, 2), dt: ri(1, 3) };
+}
+function buildProcent({ vorm, c, t1, dt }) {
+  const M_ = [
+    { f: t => 4 * (5 - 3 * Math.exp(-0.5 * t)), tex: 'T = 4 \\cdot (5 - 3 \\cdot e^{-0{,}5t})', wat: 'de temperatuur T in een kamer', eh: '°C', t: 'uren' },
+    { f: t => 30 / (2 + 3 * Math.exp(-0.2 * t)), tex: 'N = \\dfrac{30}{2 + 3e^{-0{,}2t}}', wat: 'het aantal gebruikers N (in miljoenen) van een app', eh: 'miljoen', t: 'jaren' },
+    { f: t => 120 * t / (t * t + 16) + 2, tex: 'C = \\dfrac{120t}{t^2 + 16} + 2', wat: 'de concentratie C van een medicijn', eh: 'mg/l', t: 'uren' },
+  ][c];
+  if (vorm === 'verschil') {
+    const g = t => 3 + 9 * (1 - Math.exp(-0.4 * t)) + (c === 0 ? 5 : 0);
+    const t = t1 + dt, A = M_.f(t), B = g(t), ans = (B - A) / A * 100;
+    return {
+      type: 'procent', pts: 4, prompt: `Een eerste model voor ${M_.wat} is \\(${M_.tex}\\). Een tweede model geeft op t = ${t} de waarde ${nl(B, 2)}. Bereken met hoeveel procent het tweede model op t = ${t} verschilt van het eerste model. Geef je antwoord als percentage van het eerste model, afgerond op één decimaal.`,
+      steps: [
+        num('Eerste model', `Bereken de waarde van het eerste model op t = ${t}. Rond af op 2 decimalen.`, [A], { dp: 2, write: [`\\text{model 1: } ${td(A, 2)}`], th: ['procent'] }),
+        mc('Formule', 'Welke berekening geeft het procentuele verschil?', [
+          opt(M(`\\dfrac{${td(B, 2)} - ${td(A, 2)}}{${td(A, 2)}} \\cdot 100\\%`), true, 'Klopt. Je deelt door het model waar het percentage "van" gaat: het eerste.'),
+          opt(M(`\\dfrac{${td(B, 2)} - ${td(A, 2)}}{${td(B, 2)}} \\cdot 100\\%`), false, 'Je deelt door het tweede model. Het percentage gaat van het eerste model.'),
+          opt(M(`(${td(B, 2)} - ${td(A, 2)}) \\cdot 100\\%`), false, 'Een verschil wordt pas een percentage als je deelt door de waarde waar je vanuit gaat.'),
+        ]),
+        num('Antwoord', 'Bereken het procentuele verschil. Rond af op één decimaal (een negatief getal betekent kleiner).', [ans], { dp: 1, write: [`\\dfrac{${td(B, 2)} - ${td(A, 2)}}{${td(A, 2)}} \\cdot 100\\% \\approx ${td(ans, 1)}\\%`] }),
+      ],
+      final: [{ label: '%', answers: [ans], dp: 1 }],
+      verify: () => near(A * (1 + ans / 100), B, 1e-9),
+    };
+  }
+  const t2 = t1 + dt, A = M_.f(t1), B = M_.f(t2), ans = (B - A) / A * 100;
+  return {
+    type: 'procent', pts: 4, prompt: `Voor ${M_.wat} geldt \\(${M_.tex}\\), met t in ${M_.t}. Bereken algebraïsch met hoeveel procent deze waarde toeneemt tussen t = ${t1} en t = ${t2}. Rond af op één decimaal.`,
+    steps: [
+      num('Oude waarde', `Bereken de waarde op t = ${t1}. Rond af op 3 decimalen.`, [A], { dp: 3, hint: `Vul t = ${t1} in.${t1 === 0 ? ' Let op: e^0 = 1.' : ''}`, write: [`t = ${t1}: \; ${td(A, 3)}`], th: ['procent'] }),
+      num('Nieuwe waarde', `Bereken de waarde op t = ${t2}. Rond af op 3 decimalen.`, [B], { dp: 3, write: [`t = ${t2}: \; ${td(B, 3)}`] }),
+      mc('Formule', 'Hoe bereken je de procentuele toename?', [
+        opt('(nieuw − oud) / oud · 100%', true, 'Klopt. Je vergelijkt met de waarde waar je vanuit gaat.'),
+        opt('(nieuw − oud) / nieuw · 100%', false, 'Je deelt door de nieuwe waarde. Een toename reken je ten opzichte van de oude waarde.'),
+        opt('nieuw / oud · 100%', false, 'Dat geeft de nieuwe waarde als percentage van de oude. Haal er nog 100% af voor de toename.'),
+      ], { keepOrder: true }),
+      num('Antwoord', 'Bereken de procentuele toename. Rond af op één decimaal.', [ans], { dp: 1, write: [`\\dfrac{${td(B, 3)} - ${td(A, 3)}}{${td(A, 3)}} \\cdot 100\\% \\approx ${td(ans, 1)}\\%`] }),
+    ],
+    final: [{ label: '%', answers: [ans], dp: 1 }],
+    verify: () => near(A * (1 + ans / 100), B, 1e-9),
+  };
+}
+
 const GENS = {
   kwadr: { topic: 'veelterm', rand: randKwadr, build: buildKwadr, w: 1 },
   kubisch: { topic: 'veelterm', rand: randKubisch, build: buildKubisch, w: 2 },
@@ -1133,6 +1299,9 @@ const GENS = {
   lijn: { topic: 'lijnen', rand: randLijn, build: buildLijn, w: 0.5 },
   logf: { topic: 'formules', rand: randLogf, build: buildLogf, w: 1 },
   rij: { topic: 'rijen', rand: randRij, build: buildRij, w: 0.6 },
+  gebroken: { topic: 'gebroken', rand: randGebroken, build: buildGebroken, w: 1.2 },
+  machten: { topic: 'machten', rand: randMachten, build: buildMachten, w: 0.6 },
+  procent: { topic: 'procent', rand: randProcent, build: buildProcent, w: 0.8 },
 };
 
 /* ---------- "Hoe zat het ook alweer?" ---------- */

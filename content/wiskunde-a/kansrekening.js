@@ -49,6 +49,45 @@ function buildBoom({ vorm, p, n, r, g, c }) {
   };
 }
 
+/* ---------- kruistabel en voorwaardelijke kans ---------- */
+function randKruis(lvl) {
+  return { c: ri(0, 2), p: pick([0.01, 0.02, 0.04, 0.05, 0.1]), sens: pick([0.6, 0.7, 0.8, 0.9, 0.95]), fp: pick([0.01, 0.02, 0.05, 0.1]), vraag: lvl === 1 ? 'pos' : pick(['pos', 'pos', 'neg']) };
+}
+function buildKruis({ c, p, sens, fp, vraag }) {
+  const N = 10000, X = [
+    { mv: 'sporters', ev: 'een sporter', wel: 'gebruikt doping', welMv: 'gebruiken doping', welEv: 'doping gebruikt', niet: 'clean is', test: 'dopingtest', rest: 'overige sporters' },
+    { mv: 'koeien', ev: 'een koe', wel: 'heeft de ziekte', welMv: 'hebben de ziekte', welEv: 'de ziekte heeft', niet: 'gezond is', test: 'bloedtest', rest: 'gezonde koeien' },
+    { mv: 'koffers', ev: 'een koffer', wel: 'bevat iets verbodens', welMv: 'bevatten iets verbodens', welEv: 'iets verbodens bevat', niet: 'in orde is', test: 'scanner', rest: 'overige koffers' },
+  ][c];
+  const ziek = N * p, gezond = N - ziek, zp = ziek * sens, zn = ziek - zp, gp = gezond * fp, gn = gezond - gp;
+  const pos = zp + gp, neg = zn + gn;
+  const ans = vraag === 'pos' ? zp / pos : gn / neg;
+  const pct = nl(p * 100, 1);
+  const vraagTxt = vraag === 'pos' ? `de kans dat ${X.ev} met een positieve uitslag echt ${X.welEv}` : `de kans dat ${X.ev} met een negatieve uitslag echt ${X.niet}`;
+  return {
+    type: 'kruistabel', pts: 5,
+    prompt: `Van alle ${X.mv} ${X.wel.split(' ')[0]} ${pct}% ${X.wel.split(' ').slice(1).join(' ')}. Een ${X.test} geeft bij ${nl(sens * 100, 0)}% van die ${X.mv} een positieve uitslag, maar ook bij ${nl(fp * 100, 0)}% van de ${X.rest} (vals positief). Bereken ${vraagTxt}. Rond af op 3 decimalen.`,
+    steps: [
+      mc('Aanpak', 'Hoe pak je dit het handigst aan?', [
+        opt(`Kruistabel met aantallen, bijvoorbeeld van ${N.toLocaleString('nl-NL')} gevallen`, true, 'Klopt. Met aantallen zie je precies welke groep je moet delen door welke.'),
+        opt(`De kans is gewoon ${nl(vraag === 'pos' ? sens : 1 - fp, 2)}`, false, `Dat is de kans op een ${vraag === 'pos' ? 'positieve' : 'negatieve'} uitslag als je de groep al kent. Hier is het andersom: je kent de uitslag.`),
+        opt('Binomiale verdeling', false, 'Er wordt niet herhaald met een vaste kans en geteld. Het gaat om twee kenmerken tegelijk: een kruistabel.'),
+      ], { keepOrder: true, th: ['kans-kruistabel'] }),
+      num('Groep', `Neem ${N.toLocaleString('nl-NL')} ${X.mv}. Hoeveel daarvan ${X.welMv}?`, [ziek], { dp: 0, write: [`${nl(p * 100, 1)}\\% \\text{ van } ${N} = ${ziek}`] }),
+      num('Positief én in de groep', `Hoeveel daarvan krijgen een positieve uitslag?`, [zp], { dp: 1, write: [`${ziek} \\cdot ${td(sens, 2)} = ${td(zp, 1)}`] }),
+      num('Vals positief', `Hoeveel van de ${gezond.toLocaleString('nl-NL')} ${X.rest} krijgen toch een positieve uitslag?`, [gp], { dp: 1, write: [`${gezond} \\cdot ${td(fp, 2)} = ${td(gp, 1)}`] }),
+      mc('Delen door', vraag === 'pos' ? 'Je weet dat de uitslag positief is. Door welk aantal deel je?' : 'Je weet dat de uitslag negatief is. Door welk aantal deel je?', [
+        opt(vraag === 'pos' ? `Alle positieven: ${nl(pos, 1)}` : `Alle negatieven: ${nl(neg, 1)}`, true, 'Klopt. Je kijkt alleen nog naar de groep met deze uitslag.'),
+        opt(`Alle ${N.toLocaleString('nl-NL')} ${X.mv}`, false, 'Dan reken je de kans op beide tegelijk uit. Je kent de uitslag al, dus je deelt door die groep.'),
+        opt(vraag === 'pos' ? `Alle ${X.mv} die ${X.welMv.split(' ').slice(1).join(' ')} ${X.welMv.split(' ')[0]} (${nl(ziek, 0)})` : `Alle ${X.rest} (${nl(gezond, 0)})`, false, 'Dat is de groep die je níet kent. Je kent de uitslag, dus je deelt door het totaal van die uitslag.'),
+      ]),
+      num('Kans', 'Bereken de kans. Rond af op 3 decimalen.', [ans], { dp: 3, write: [vraag === 'pos' ? `P = \\dfrac{${td(zp, 1)}}{${td(zp, 1)} + ${td(gp, 1)}} \\approx ${td(ans, 3)}` : `P = \\dfrac{${td(gn, 1)}}{${td(zn, 1)} + ${td(gn, 1)}} \\approx ${td(ans, 3)}`] }),
+    ],
+    final: [{ label: 'P', answers: [ans], dp: 3 }],
+    verify: () => near(ans, vraag === 'pos' ? p * sens / (p * sens + (1 - p) * fp) : (1 - p) * (1 - fp) / ((1 - p) * (1 - fp) + p * (1 - sens)), 1e-9),
+  };
+}
+
 /* ---------- binomiale kans ---------- */
 function randBinom(lvl) {
   return { vorm: pick(lvl === 1 ? ['precies'] : ['precies', 'precies', 'hoogstens', 'minstens']), n: ri(5, lvl === 3 ? 20 : 12), p: pick([1 / 6, 0.2, 0.25, 0.3, 0.4, 0.5, 0.7, 0.8]), c: ri(0, 2) };
@@ -149,5 +188,6 @@ ONDERDEEL['kans'] = maakOnderdeel({
     kBinom: { topic: 'kans-binom', rand: randBinom, build: buildBinom, w: 2 },
     kDobbel: { topic: 'kans-dobbel', rand: randDobbel, build: buildDobbel, w: 1 },
     kTellen: { topic: 'kans-tellen', rand: randTellen, build: buildTellen, w: 0.8 },
+    kKruis: { topic: 'kans-kruistabel', rand: randKruis, build: buildKruis, w: 0.8 },
   },
 });
