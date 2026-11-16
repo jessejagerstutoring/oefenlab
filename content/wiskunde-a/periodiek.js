@@ -109,7 +109,7 @@ function buildTop(q) {
   };
 }
 
-const COURSE = maakOnderdeel({
+ONDERDEEL['sinus'] = maakOnderdeel({
   onderdeel: 'sinus',
   home: { titel: 'Periodieke functies', tekst: 'Begin met wat het vaakst gevraagd wordt.' },
   gens: {

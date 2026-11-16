@@ -177,7 +177,11 @@ function maakOpgaven(opgaven) {
   };
   return { meta, maak };
 }
-function maakOnderdeel({ onderdeel, gens, home, opgaven }) {
+/* Alle onderdelen van een vak melden zich hier aan (ONDERDEEL.kans = maakOnderdeel(...)); de pagina kiest er één,
+ * of stelt er een oefententamen van samen. Zo kunnen alle inhoudsbestanden samen op één pagina staan. */
+const ONDERDEEL = {};
+const nCr = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
+function maakOnderdeel({ onderdeel, gens, home, opgaven, theorie, plotSpec, plannen, antwoordTekst }) {
   // tentamenopgaven voor dit onderdeel staan in content/<vak>/tentamenopgaven.js
   if (!opgaven && typeof TENTAMENOPGAVEN !== 'undefined') opgaven = TENTAMENOPGAVEN[onderdeel] || null;
   const opg = opgaven ? maakOpgaven(opgaven) : { meta: {}, maak: null };
@@ -197,7 +201,8 @@ function maakOnderdeel({ onderdeel, gens, home, opgaven }) {
     gens,
     bank: [],
     missing: {},
-    theory: vakTheorie(),
+    theory: { ...vakTheorie(), ...(theorie || {}) },
+    plannen: plannen || null,
     makeProblem(key, params, src, lvl) {
       const G = gens[key];
       const prm = params || G.rand(lvlOf(lvl));
@@ -208,8 +213,8 @@ function maakOnderdeel({ onderdeel, gens, home, opgaven }) {
     opgaven: opg.meta,
     maakOpgave: opg.maak,
     checkAns,
-    ansText: ansDec,
-    plotSpec: () => null,
+    ansText: antwoordTekst || ansDec,
+    plotSpec: plotSpec || (() => null),
   };
 }
 /* getallen netjes in een zin: 1234,5 en 1,25 */
@@ -219,3 +224,28 @@ const mathAns = (x, dp) => `\\(${dec(x, dp).replace(',', '{,}')}\\)`;
 function td(x, dp = 3) { let s = dec(x, dp); if (s.includes(',')) s = s.replace(/0+$/, '').replace(/,$/, ''); return s.replace(',', '{,}'); }
 const eqd = (x, dp = 3) => (Math.abs(x - Number(dec(x, dp).replace(',', '.'))) < 1e-9 ? '= ' : '\\approx ') + td(x, dp);
 const ansDec = (arr, dp = 3) => arr.length ? uniqSort(arr).map(v => nl(v, dp)).join(' ; ') : 'geen';
+
+/* Een oefententamen: per onderdeel één tentamenopgave, in de volgorde van het tentamen (algebra eerst).
+ * De vragen heten 1a, 1b, 2a, …; params is een lijst [onderdeel, opgave, getallen] zodat hetzelfde tentamen terug te halen is. */
+function maakTentamen() {
+  const ods = VAK.onderdelen.map(o => o.id).filter(id => ONDERDEEL[id] && ONDERDEEL[id].maakOpgave && Object.keys(ONDERDEEL[id].opgaven).length);
+  const kies = () => ods.map(od => { const ks = Object.keys(ONDERDEEL[od].opgaven); return [od, ks[Math.floor(Math.random() * ks.length)], null]; });
+  const maak = (key, params, lvl) => {
+    const lijst = (params || kies()).map(([od, k, prm]) => ({ od, k, b: ONDERDEEL[od].maakOpgave(k, prm, lvl || 2) }));
+    const opgaven = lijst.map(x => x.b), delen = [];
+    opgaven.forEach((b, i) => b.delen.forEach(d => delen.push({ ...d, pt: `${i + 1}${d.pt}`, opgIdx: i })));
+    return { titel: 'Oefententamen', soort: `${opgaven.length} opgaven`, intro: '', figuur: null, tentamen: true,
+      opgaven, delen, params: lijst.map(x => [x.od, x.k, x.b.params]) };
+  };
+  const proef = maak('tentamen');
+  const theorie = {};
+  ods.forEach(od => Object.assign(theorie, ONDERDEEL[od].theory));
+  return {
+    id: `${VAK.id}-tentamen`, vak: VAK.id, onderdeel: 'tentamen', subject: VAK.titel, title: 'Oefententamen', color: '#1b1d2a',
+    tentamen: true, home: null, topics: [], typeNames: {}, gens: {}, theory: theorie, plannen: null,
+    opgaven: { tentamen: { titel: 'Oefententamen', soort: 'Heel tentamen', vragen: proef.delen.length, punten: proef.delen.reduce((s, d) => s + d.pts, 0) } },
+    maakOpgave: maak,
+    makeProblem: () => { throw new Error('Een oefententamen bestaat alleen uit tentamenopgaven'); },
+    checkAns, ansText: ansDec, plotSpec: () => null,
+  };
+}

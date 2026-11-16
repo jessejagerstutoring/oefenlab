@@ -5,7 +5,7 @@
  * zichtbaars en werkt de site gewoon met voortgang in de browser.
  *
  * Een pagina zet <div id="account-slot"></div> in de bovenbalk en roept aan:
- *   Account.init({ courses: ['wiskunde-a-opgave-1'], root: '../' })
+ *   Account.init({ courses: ['wiskunde-a-algebra'], root: '../' })
  * root is het pad terug naar de hoofdmap (voor de link naar het begeleidersoverzicht).
  */
 const Account = (() => {
@@ -13,8 +13,11 @@ const Account = (() => {
   const configured = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
   const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js';
   let sb = null, user = null, profile = null, courses = [], root = '', ready = false, opts0 = {};
-  const nextUrl = () => new URLSearchParams(location.search).get('next') || `${root}wiskunde-a/index.html`;
-  const toLogin = () => { location.replace(`${root}login.html?next=${encodeURIComponent(location.pathname + location.hash)}`); };
+  // het vak van deze pagina (body data-vak), anders het standaardvak uit config.js
+  const vak = () => (document.body && document.body.dataset.vak) || ((window.OEFENLAB_VAKKEN || [])[0] || { id: 'wiskunde-a' }).id;
+  // alleen terug naar een pagina op deze site (geen volledige url naar ergens anders)
+  const nextUrl = () => { const n = new URLSearchParams(location.search).get('next') || ''; return /^\/(?!\/)/.test(n) || /^[\w-][\w./-]*(\?[\w=&-]*)?(#[\w-]*)?$/.test(n) ? n : `${root}${vak()}/index.html`; };
+  const toLogin = () => { location.replace(`${root}login.html?next=${encodeURIComponent(location.pathname + location.search + location.hash)}`); };
   const listeners = new Set();
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -93,9 +96,10 @@ const Account = (() => {
         <button class="btn acc-btn" id="acc-menu-btn" aria-haspopup="true" aria-expanded="false"><span class="avatar" aria-hidden="true">${esc(name.trim().charAt(0).toUpperCase() || '?')}</span><span class="lbl">${esc(name.split(' ')[0])}</span></button>
         <div class="acc-menu" id="acc-menu" hidden>
           <div class="acc-who"><b>${esc(name)}</b><span>${esc(user.email)}</span></div>
-          <a class="acc-item" href="${root}wiskunde-a/index.html">Oefenen</a>
-          <a class="acc-item" href="${root}wiskunde-a/voortgang.html">Mijn voortgang</a>
-          <a class="acc-item" href="${root}wiskunde-a/naslag.html">Naslag</a>
+          <a class="acc-item" href="${root}${vak()}/index.html">Oefenen</a>
+          <a class="acc-item" href="${root}${vak()}/oefenen.html?o=tentamen">Oefententamen</a>
+          <a class="acc-item" href="${root}${vak()}/voortgang.html">Mijn voortgang</a>
+          <a class="acc-item" href="${root}${vak()}/naslag.html">Naslag</a>
           ${profile && profile.role === 'begeleider' ? `<a class="acc-item" href="${root}begeleider.html">Overzicht leerlingen</a>` : ''}
           <button class="acc-item" id="acc-logout">Uitloggen</button>
         </div>

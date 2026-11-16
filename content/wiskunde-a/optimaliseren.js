@@ -268,7 +268,7 @@ function buildMeetkunde({ L, Z, h, D }) {
   };
 }
 
-const COURSE = maakOnderdeel({
+ONDERDEEL['opt'] = maakOnderdeel({
   onderdeel: 'opt',
   home: { titel: 'Differentiëren en optimaliseren', tekst: 'Begin met wat het vaakst gevraagd wordt.' },
   gens: {

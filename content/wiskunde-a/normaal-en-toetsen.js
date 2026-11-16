@@ -118,7 +118,6 @@ function buildNBinom({ k, mu, sd, r, n }) {
   };
 }
 const binomSom = (n, p) => { let s = 0; for (let j = 0; j <= n; j++) s += nCr(n, j) * p ** j * (1 - p) ** (n - j); return s; };
-const nCr = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
 
 /* ---------- twee verdelingen vergelijken ---------- */
 function randVergelijk() {
@@ -227,7 +226,7 @@ function buildConclusie({ c, m, sd, n, a, x }) {
   };
 }
 
-const COURSE = maakOnderdeel({
+ONDERDEEL['normaal'] = maakOnderdeel({
   onderdeel: 'normaal',
   home: { titel: 'Normale verdeling en hypothesetoetsen', tekst: 'Begin met wat het vaakst gevraagd wordt.' },
   gens: {

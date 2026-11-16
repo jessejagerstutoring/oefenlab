@@ -10,14 +10,14 @@ import vm from 'node:vm';
 
 const dir = new URL('../content/', import.meta.url);
 const read = p => readFileSync(new URL(p, dir), 'utf8');
-const SKIP = new Set(['vak.js', 'examenanalyse.js', 'opgave-1.js', 'naslag.js', 'tentamenopgaven.js']);
+const SKIP = new Set(['vak.js', 'examenanalyse.js', 'algebra.js', 'naslag.js', 'tentamenopgaven.js']);
 const files = readdirSync(new URL('wiskunde-a/', dir)).filter(f => f.endsWith('.js') && !SKIP.has(f));
 const SAMPLES = 150;
 let total = 0, failed = 0;
 
 for (const f of files) {
   const ctx = vm.createContext({ console, Math });
-  vm.runInContext([read('gedeeld.js'), read('wiskunde-a/vak.js'), read('wiskunde-a/examenanalyse.js'), read('wiskunde-a/tentamenopgaven.js'), read('wiskunde-a/' + f), ';this.COURSE = COURSE; this.VAK = VAK; this.EXAMENANALYSE = EXAMENANALYSE;'].join('\n'), ctx);
+  vm.runInContext([read('gedeeld.js'), read('wiskunde-a/vak.js'), read('wiskunde-a/examenanalyse.js'), read('wiskunde-a/tentamenopgaven.js'), read('wiskunde-a/' + f), ';this.COURSE = Object.values(ONDERDEEL).pop(); this.VAK = VAK; this.EXAMENANALYSE = EXAMENANALYSE;'].join('\n'), ctx);
   const C = ctx.COURSE, fails = [];
   let count = 0, opgDelen = 0;
 

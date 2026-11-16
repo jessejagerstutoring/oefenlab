@@ -37,7 +37,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id), esc = Account.esc;
-  const OND = VAK.onderdelen.map(o => ({ ...o, course: o.id === 'algebra' ? 'wiskunde-a-opgave-1' : `wiskunde-a-${o.id}`, skills: Object.keys(VAK.vaardigheden).filter(k => VAK.vaardigheden[k].onderdeel === o.id) }));
+  const OND = VAK.onderdelen.map(o => ({ ...o, course: `${VAK.id}-${o.id}`, skills: Object.keys(VAK.vaardigheden).filter(k => VAK.vaardigheden[k].onderdeel === o.id) }));
   const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
   const DAY = 864e5;
   let rows = [];
@@ -79,10 +79,10 @@
         o.skills.forEach(k => { if (topics[k]) last = Math.max(last, num(topics[k].at)); });
         return { o, kan, lastig };
       });
-      const ex = (all['wiskunde-a-opgave-1'] || {}).exams || {};
+      const ex = ((all[`${VAK.id}-tentamen`] || {}).exams || {}).tentamen;
       return {
         name: p.display_name || '(geen naam)', email: p.email || '', n, c, last, ond,
-        exams: Object.entries(ex).filter(([k]) => /^\d+$/.test(k)).map(([k, x]) => ({ n: +k, best: num(x && x.best), tot: num(x && x.tot) })).sort((a, b) => a.n - b.n),
+        exams: ex ? [{ best: num(ex.best), tot: num(ex.tot) }] : [],
       };
     }).sort((a, b) => b.last - a.last || a.name.localeCompare(b.name));
     render('');
@@ -114,7 +114,7 @@
               <span class="dash-topic" title="${esc(x.o.titel)}: ${x.kan} van ${x.o.skills.length} vaardigheden onder de knie">
                 <span class="bar" style="--c:${x.o.kleur}"><i style="--w:${x.kan / x.o.skills.length * 100}%"></i></span><small>${x.kan}/${x.o.skills.length}</small>
               </span>`).join('')}</div>
-            <div class="dash-exams">${(() => { const l = r.ond.flatMap(x => x.lastig); return l.length ? `<span class="note" style="margin-right:4px">Lastig:</span>${l.slice(0, 6).map(t => `<span class="chip a">${esc(t)}</span>`).join('')}` : ''; })()}${r.exams.length ? r.exams.map(x => `<span class="chip">T${x.n}: ${x.best}/${x.tot}</span>`).join('') : ''}</div>
+            <div class="dash-exams">${(() => { const l = r.ond.flatMap(x => x.lastig); return l.length ? `<span class="note" style="margin-right:4px">Lastig:</span>${l.slice(0, 6).map(t => `<span class="chip a">${esc(t)}</span>`).join('')}` : ''; })()}${r.exams.length ? r.exams.map(x => `<span class="chip">Oefententamen: ${x.best}/${x.tot}</span>`).join('') : ''}</div>
           </article>`).join('') : `<p class="note">${rows.length ? 'Geen leerling gevonden met deze zoekterm.' : 'Er heeft nog geen leerling een account gemaakt.'}</p>`}
       </section>`;
     const inp = $('dash-q');

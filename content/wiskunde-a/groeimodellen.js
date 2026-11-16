@@ -221,10 +221,10 @@ function buildSnelheid({ e, b, p, k, t0 }) {
 }
 
 /* ---------- rijen in een context ---------- */
-function randRij(lvl) {
+function randGroeiRij(lvl) {
   return { meet: lvl === 1 ? false : Math.random() < 0.6, u1: pick([300, 400, 500, 600, 750]), v: pick([20, 25, 40, 50]), r: pick([2, 3, 4, 5]), n: pick([12, 18, 24, 36]) };
 }
-function buildRij({ meet, u1, v, r, n }) {
+function buildGroeiRij({ meet, u1, v, r, n }) {
   const R = 1 + r / 100;
   const som = meet ? u1 * (Math.pow(R, n) - 1) / (R - 1) : n / 2 * (u1 + (u1 + (n - 1) * v));
   const tekst = meet ? `In de eerste maand verdient een app € ${u1}. Daarna stijgen de inkomsten elke maand met ${r}%.` : `In de eerste maand verdient een app € ${u1}. Daarna stijgen de inkomsten elke maand met € ${v}.`;
@@ -247,7 +247,7 @@ function buildRij({ meet, u1, v, r, n }) {
 
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
-const COURSE = maakOnderdeel({
+ONDERDEEL['groei'] = maakOnderdeel({
   onderdeel: 'groei',
   home: { titel: 'Lineaire en exponentiële groei', tekst: 'Begin met wat het vaakst gevraagd wordt.' },
   gens: {
@@ -257,6 +257,6 @@ const COURSE = maakOnderdeel({
     gVerdubbel: { topic: 'groei-verdubbel', rand: randVerdubbel, build: buildVerdubbel, w: 1 },
     gModel: { topic: 'groei-model', rand: randModel, build: buildModel, w: 1 },
     gSnelheid: { topic: 'groei-snelheid', rand: randSnelheid, build: buildSnelheid, w: 1 },
-    gRij: { topic: 'groei-rij', rand: randRij, build: buildRij, w: 1 },
+    gRij: { topic: 'groei-rij', rand: randGroeiRij, build: buildGroeiRij, w: 1 },
   },
 });

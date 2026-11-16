@@ -27,13 +27,19 @@ const Voortgang = (() => {
 
   data = read() || empty();
 
-  // de eerste versie van de opgave 1-trainer bewaarde zijn tellers onder losse sleutels
-  if (!data.courses['wiskunde-a-opgave-1']) {
-    try {
-      const old = JSON.parse(localStorage.getItem('opg1-stats') || 'null');
-      if (old) { data.courses['wiskunde-a-opgave-1'] = { stats: { n: old.n || 0, c: old.c || 0, s: old.s || 0 } }; write(); }
-    } catch (e) {}
+  // oudere versies: de opgave 1-trainer bewaarde zijn tellers onder losse sleutels en later onder 'wiskunde-a-opgave-1';
+  // dat onderdeel heet nu 'wiskunde-a-algebra'. Oefensessies met echte tentamenvragen bestaan niet meer.
+  try {
+    const old = JSON.parse(localStorage.getItem('opg1-stats') || 'null');
+    if (old && !data.courses['wiskunde-a-opgave-1'] && !data.courses['wiskunde-a-algebra']) data.courses['wiskunde-a-algebra'] = { stats: { n: old.n || 0, c: old.c || 0, s: old.s || 0 } };
+  } catch (e) {}
+  if (data.courses['wiskunde-a-opgave-1']) {
+    const c = data.courses['wiskunde-a-opgave-1'];
+    if (!data.courses['wiskunde-a-algebra']) data.courses['wiskunde-a-algebra'] = { ...c, exams: {}, resume: c.resume && !c.resume.exam && c.resume.source !== 'bank' ? c.resume : null };
+    delete data.courses['wiskunde-a-opgave-1'];
   }
+  Object.values(data.courses).forEach(c => { if (c && c.resume && (c.resume.source === 'bank' || c.resume.source === 'exam')) c.resume = null; });
+  write();
 
   const blank = () => ({ stats: { n: 0, c: 0, s: 0 }, topics: {}, exams: {}, prefs: {}, resume: null });
   const course = id => (data.courses[id] = Object.assign(blank(), data.courses[id]));

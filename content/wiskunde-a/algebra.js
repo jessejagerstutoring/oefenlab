@@ -1,11 +1,9 @@
 /*
- * Wiskunde A · Opgave 1
+ * Wiskunde A · onderdeel algebra (op het tentamen altijd opgave 1)
  *
- * Alle inhoud van deze trainer: sommen-generators, echte tentamenvragen, theorie en de
- * grafiek-gegevens. Rekenhulpjes en antwoordcontrole staan in ../gedeeld.js. Er zit hier geen opmaak of schermlogica in,
- * zodat dit bestand ook los te testen is (zie tests/opgave-1.test.mjs).
- *
- * Een nieuwe opgave of een nieuw vak krijgt een eigen bestand met hetzelfde COURSE-object onderaan.
+ * Bouwers voor oefensommen, de korte theorie en de grafiek bij een som. Rekenhulpjes en antwoordcontrole staan in
+ * ../gedeeld.js. Geen opmaak of schermlogica, zodat dit bestand los te testen is (tests/algebra.test.mjs).
+ * Er staat geen tekst uit voorbeeldtentamens in (docs/adr/0001): alle sommen zijn zelf gemaakt.
  */
 
 const TYPES = {
@@ -1136,87 +1134,6 @@ const GENS = {
   logf: { topic: 'formules', rand: randLogf, build: buildLogf, w: 1 },
   rij: { topic: 'rijen', rand: randRij, build: buildRij, w: 0.6 },
 };
-/* echte tentamenvragen: ex = voorbeeldtentamen, pt = deelvraag */
-const BANK = [
-  { ex: 1, pt: 'a', g: 'kwadr', p: { lhs: [[3, 2], [-7, 1], [2, 0]], rhs: [] } },
-  { ex: 1, pt: 'b', g: 'macht', p: { lhs: [[2, 4], [-4, 8]], rhs: [] } },
-  { ex: 1, pt: 'c', g: 'e4', p: { g: 2, u: 1, m: 2, a: 0, v: 2, n: 3, b: 0, zero: true } },
-  { ex: 1, pt: 'd', g: 'e1', p: { a: 2, b: 5, c: -30, d: 0 } },
-  { ex: 1, pt: 'e', g: 'wortel', p: { a: 4, b: -7, m: 0.5, c: 1, ask: 'coords' } },
-  { ex: 2, pt: 'a', g: 'kubisch', p: { lhs: [[9, 3], [3, 2]], rhs: [[2, 1]] } },
-  { ex: 2, pt: 'b', g: 'e2', p: { a: 3, b: 5, c: 14, d: 10 } },
-  { ex: 2, pt: 'c', g: 'quot', p: { form: 'Q', A: 1, p: 0, q: 1, d: 2, ask: 'punt', x0: 1 } },
-  { ex: 3, pt: 'a', g: 'kubisch', p: { lhs: [[9, 3], [25, 1]], rhs: [[30, 2]] } },
-  { ex: 3, pt: 'b', g: 'e3', p: { a: 5, p: 4, c: 2, q: 5 } },
-  { ex: 3, pt: 'c', g: 'hw', p: { c: 1, k: 8, l: -12, x0: 2, inner: 'lin' } },
-  { ex: 3, pt: 'd', g: 'wortel', p: { a: 8, b: -12, m: 2, c: -6, ask: 'coords' } },
-  { ex: 4, pt: 'a', g: 'kubisch', p: { lhs: [[2, 2], [-3, 3]], rhs: [[1, 1]] } },
-  { ex: 4, pt: 'b', g: 'lijn', p: { p: 2, q: -3, r: 5, a: 3, b: -2 } },
-  { ex: 5, pt: 'a', g: 'kubisch', p: { lhs: [[16, 3], [9, 1]], rhs: [[24, 2]] } },
-  { ex: 5, pt: 'b', g: 'lijn', p: { p: 1, q: -4, r: 2, a: 2, b: 7 } },
-  { ex: 5, pt: 'c', g: 'hwc', p: { c: 1, k: 2, l: 8, m: 0.25, inner: 'lin', line: 'getal' } },
-  { ex: 5, pt: 'd', g: 'wortel', p: { a: 2, b: 8, m: -2, c: 4, ask: 'coords' } },
-  { ex: 6, pt: 'a', g: 'snij', p: { f: { 2: -4, 1: -2, 0: 5 }, g: { 1: 10, 0: 14 }, ask: 'coords' } },
-  { ex: 6, pt: 'c', g: 'quot', p: { form: 'L', a: 1, b: 2, c: 2, d: 10, ask: 'hell', m: 1 / 6, line: 'getal' } },
-  { ex: 6, pt: 'd', g: 'lg', p: { a: 3, b: 4, c: 5, d: 11 } },
-  { ex: 7, pt: 'a', g: 'snij', p: { f: { 3: 1, 2: -3 }, g: { 1: 4 }, ask: 'coords' } },
-  { ex: 7, pt: 'b', g: 'par', p: { f: { 3: 1, 2: -3 }, m: 4, n: 0, dp: 2 } },
-  { ex: 7, pt: 'c', g: 'quot', p: { form: 'Q', A: 3, p: 12, q: 2, d: 0, ask: 'hor' } },
-  { ex: 7, pt: 'd', g: 'he', p: { n: 2, k: -1, c: 0, x0: 1 } },
-  { ex: 8, pt: 'a', g: 'snij', p: { f: { 3: 1, 2: 4, 1: -8, 0: 4 }, g: { 2: 4, 1: 8, 0: 4 }, gtex: '(2x + 2)^2', ask: 'coords' } },
-  { ex: 8, pt: 'b', g: 'par', p: { f: { 3: 1, 2: 4, 1: -8, 0: 4 }, m: -5, n: 7 } },
-  { ex: 8, pt: 'c', g: 'hwc', p: { c: 1, k: 4, l: 3, m: 1, inner: 'quad', line: 'getal' } },
-  { ex: 8, pt: 'd', g: 'he', p: { n: 1, k: -2, c: 2, x0: 1 } },
-  { ex: 9, pt: 'a', g: 'hor', p: { f: { 4: 1, 3: 2, 2: -2, 0: 4 }, ask: 'x' } },
-  { ex: 9, pt: 'b', g: 'e3', p: { a: 3, p: 2, c: 1, q: 12, dp: 2 } },
-  { ex: 9, pt: 'c', g: 'hwc', p: { c: 1, k: 3, l: -4, m: 3, inner: 'quad', line: 'getal' } },
-  { ex: 10, pt: 'a', g: 'snij', p: { f: { 3: 1, 2: -3, 0: 4 }, g: { 1: -2.25, 0: 4 }, ask: 'coords' } },
-  { ex: 10, pt: 'b', g: 'hwc', p: { c: 1, k: 2, l: 1, m: 4 / 3, inner: 'quad', line: 'getal' } },
-  { ex: 10, pt: 'c', g: 'logf', p: { T: 'T3', q: 3, r: 2, s: 1, vars: ['D', 'P'] } },
-  { ex: 11, pt: 'a', g: 'par', p: { f: { 4: 2, 3: -8, 2: 9, 1: 5, 0: -7 }, m: 5, n: 4 } },
-  { ex: 11, pt: 'b', g: 'hwc', p: { c: 3, k: 4, l: -7, m: 8, inner: 'quad', line: 'getal' } },
-  { ex: 11, pt: 'c', g: 'e3', p: { a: 3, p: 2, c: 1 / 3, q: 4, dp: 4 } },
-  { ex: 12, pt: 'a', g: 'par', p: { f: { 4: 1, 3: 7, 2: -9, 1: 2, 0: -7 }, m: 2, n: 4 } },
-  { ex: 12, pt: 'c', g: 'rij', p: { kind: 'meet', i: 2, j: 5, ui: 5120, uj: 640, n: 10 } },
-  { ex: 12, pt: 'd', g: 'logf', p: { T: 'T4', p: 0.16, q: -0.2, vars: ['P', 'L'] } },
-  { ex: 13, pt: 'a', g: 'min', p: { f: { 4: 48, 3: -64, 2: 24, 0: -1 } } },
-  { ex: 13, pt: 'b', g: 'he', p: { n: 1, k: -2, c: 0, x0: 0, ask: 'raaklijn' } },
-  { ex: 13, pt: 'c', g: 'e1', p: { a: 3, b: 4, c: 0, d: 108 } },
-  { ex: 13, pt: 'd', g: 'logf', p: { T: 'T2', p: 0.2, q: -3, vars: ['R', 'Q'] } },
-  { ex: 14, pt: 'a', g: 'min', p: { f: { 4: 1, 3: -4, 2: -8 } } },
-  { ex: 14, pt: 'b', g: 'hwc', p: { c: 1, k: 4, l: 48, m: -1, inner: 'quad', line: 'par' } },
-  { ex: 14, pt: 'c', g: 'logf', p: { T: 'T1', p: 2, q: 3, vars: ['R', 'Q'] } },
-  { ex: 16, pt: 'b', g: 'quot', p: { form: 'L', a: 1, b: -2, c: 3, d: -2, ask: 'hell', m: 1, line: 'par', n: 0 } },
-  { ex: 16, pt: 'c', g: 'logf', p: { T: 'T4', p: 2, q: 4, vars: ['P', 'Q'] } },
-  { ex: 17, pt: 'a', g: 'snij', p: { f: { 4: 1, 2: -6, 0: 8 }, ftex: '(x^2 - 2)(x^2 - 4)', g: { 3: 1, 0: 8 }, ask: 'coords' } },
-  { ex: 17, pt: 'c', g: 'hwc', p: { c: 1, k: 3, l: 24, m: -1, inner: 'quad', line: 'par' } },
-  { ex: 18, pt: 'a', g: 'snij', p: { f: { 3: 1, 2: -7, 1: 15, 0: 4 }, g: { 1: 3, 0: 4 }, ask: 'coords' } },
-  { ex: 18, pt: 'b', g: 'hw', p: { c: 1, k: 1, l: 5, x0: 2, inner: 'quad' } },
-  { ex: 19, pt: 'a', g: 'snij', p: { f: { 4: 1, 3: 1, 2: -30 }, g: {}, xas: true, ask: 'x' } },
-  { ex: 19, pt: 'c', g: 'e1', p: { a: 5, b: 4, c: 25, d: 225, s: 2, dp: 2 } },
-  { ex: 20, pt: 'c', g: 'e4', p: { g: 2, u: 0, m: 5, a: 0, v: 0, n: 3, b: -1, zero: false } },
-  { ex: 21, pt: 'a', g: 'min', p: { f: { 4: 3, 3: -20, 2: 36, 0: 3 } } },
-  { ex: 21, pt: 'c', g: 'e4', p: { g: 3, u: 0, m: 3, a: 0, v: 0, n: 2, b: -1, zero: false } },
-  { ex: 22, pt: 'a', g: 'hor', p: { f: { 3: 1, 2: 3, 1: -45, 0: 70 }, ftex: '(x - 2)(x^2 + 5x - 35)', ask: 'x' } },
-  { ex: 22, pt: 'b', g: 'hwc', p: { c: 1, k: -2, l: 12, m: 2, inner: 'quad', line: 'getal' } },
-  { ex: 22, pt: 'c', g: 'rij', p: { kind: 'rek', v: 2, lo: 100, hi: 1000, odd: true } },
-  { ex: 23, pt: 'a', g: 'min', p: { f: { 4: 1, 3: -10, 2: 28, 0: -64 } } },
-  { ex: 23, pt: 'b', g: 'quot', p: { form: 'Q', A: -1, p: 2, q: 1, d: 2, ask: 'hell', m: 1, line: 'par', n: -4 } },
-  { ex: 23, pt: 'c', g: 'rij', p: { kind: 'machten', g: 3, lo: 10, hi: 10000000 } },
-  { ex: 24, pt: 'c', g: 'e3', p: { a: 9, p: 4, c: 24, q: 3, dp: 4 } },
-].map(b => ({ ...b, src: `Voorbeeldtentamen ${b.ex}, opgave 1${b.pt}` }));
-/* deelvragen die (nog) niet in de trainer zitten */
-const MISSING = { 2: ['d'], 4: ['c', 'd'], 6: ['b'], 12: ['b'], 15: ['a', 'b'], 16: ['a'], 17: ['b'], 18: ['c', 'd'], 19: ['b'], 20: ['a', 'b'], 21: ['b'], 24: ['a', 'b'] };
-function makeProblem(key, params, src, lvl) {
-  const G = GENS[key];
-  const prm = params || G.rand(lvlOf(lvl));
-  const p = G.build(JSON.parse(JSON.stringify(prm)));
-  p.params = prm; p.key = key; p.src = src || null; p.topic = G.topic;
-  return p;
-}
-
-
-const TYPE = { veelterm: 'Tweede- of hogeregraadsvergelijking', expo: 'Exponentiële of logaritmische vergelijking', wortel: 'Wortelvergelijking', afgeleide: 'Differentiëren', lijnen: 'Lineaire functies', formules: 'Formule herleiden', rijen: 'Rijen' };
 
 /* ---------- "Hoe zat het ook alweer?" ---------- */
 const THEORY = {
@@ -1240,7 +1157,6 @@ const THEORY = {
   lijn: ['Rechte lijnen', '<ul><li>\\(y = ax + b\\): a is de richtingscoëfficiënt (rc), b het snijpunt met de y-as.</li><li>\\(px + qy = r\\) schrijf je eerst om naar \\(y = \\ldots\\)</li><li>Evenwijdig: zelfde rc. Door \\(O(0,0)\\): b = 0.</li></ul>'],
   rij: ['Rijen', '<ul><li>Rekenkundig (steeds \\(+v\\)): som \\(= \\dfrac{n}{2}(u_1 + u_n)\\)</li><li>Meetkundig (steeds \\(\\times r\\)): som \\(= u_1 \\cdot \\dfrac{r^n - 1}{r - 1}\\)</li><li>Aantal termen: \\(\\dfrac{\\text{laatste} - \\text{eerste}}{v} + 1\\)</li></ul>'],
 };
-const theoryHtml = keys => [...new Set(keys)].filter(k => THEORY[k]).map(k => `<div class="th"><b>${THEORY[k][0]}</b>${THEORY[k][1]}</div>`).join('');
 
 /* ---------- grafiek bij de som ---------- */
 function plotSpec(p) {
@@ -1320,30 +1236,29 @@ function plotSpec(p) {
   return null;
 }
 
-/* ---------- onderwerpen zoals de leerling ze ziet ---------- */
-const TOPICS = [
-  { id: 'veelterm', title: 'Tweede- en hogeregraads\u00ADvergelijkingen', short: 'Hogeregraadsvergelijkingen', blurb: 'Buiten haakjes halen en de abc-formule', color: '#2563eb', soft: '#e6f0ff', art: 'veelterm' },
-  { id: 'expo', title: 'Exponentiële en logaritmische vergelijkingen', short: 'Exponentiële vergelijkingen', blurb: 'x in de exponent of in een log', color: '#7c3aed', soft: '#efe7ff', art: 'expo' },
-  { id: 'wortel', title: 'Wortelvergelijkingen', short: 'Wortelvergelijkingen', blurb: 'Kwadrateren en daarna controleren', color: '#0d9488', soft: '#e0f7f5', art: 'wortel' },
-  { id: 'afgeleide', title: 'Differentiëren', short: 'Differentiëren', blurb: 'Helling, raaklijn, top of minimum', color: '#db2777', soft: '#ffe8f1', art: 'afgeleide' },
-  { id: 'formules', title: 'Formules herleiden met logaritmen', short: 'Formules herleiden', blurb: 'Van log(R) = … naar R = …', color: '#ea580c', soft: '#fff0e5', art: 'formules' },
-  { id: 'lijnen', title: 'Lineaire functies', short: 'Lineaire functies', blurb: 'Richtingscoëfficiënt en snijpunten', color: '#0891b2', soft: '#e0f4f9', art: 'lijnen' },
-  { id: 'rijen', title: 'Rekenkundige en meetkundige rijen', short: 'Rijen', blurb: 'Rekenkundig, meetkundig en somformules', color: '#ca8a04', soft: '#fdf6dc', art: 'rijen' },
-];
-
-/* ---------- wat de app van deze cursus gebruikt ---------- */
-const COURSE = {
-  id: 'wiskunde-a-opgave-1',
-  subject: 'Wiskunde A',
-  title: 'Opgave 1',
-  topics: TOPICS,
-  typeNames: TYPE,
-  gens: GENS,
-  bank: BANK,
-  missing: MISSING,
-  theory: THEORY,
-  makeProblem,
-  checkAns,
-  ansText,
-  plotSpec,
+/* ---------- stappenplannen (knop rechtsboven) ---------- */
+const PLANNEN_ALGEBRA = {
+  intro: 'Bijna elke deelvraag van opgave 1 (algebra) is een van deze soorten. Weet je welke soort het is, dan weet je ook welke route je neemt.',
+  html: `<div class="plan"><h3>Veeltermvergelijking of snijpunten</h3><span class="cue">Herken je aan: alleen machten van x</span>
+      <ol><li>Snijpunten? Stel f(x) = g(x).</li><li>Zet alles links, zodat er rechts 0 staat.</li><li>Zit er in elke term een x? Haal de kleinste macht buiten haakjes en splits: x = 0 ∨ (…) = 0.</li><li>Los het kwadratische deel op met de abc-formule.</li><li>Coördinaten gevraagd? Reken y uit met de makkelijkste formule.</li></ol></div>
+    <div class="plan"><h3>Exponentieel of log</h3><span class="cue">Herken je aan: x in de exponent of in een log</span>
+      <ol><li>Werk toe naar één macht: g<sup>x</sup> = getal.</li><li>Twee grondtallen? Deel ze door elkaar: (p/q)<sup>x</sup>.</li><li>Alles een macht van hetzelfde getal? Stel de exponenten gelijk.</li><li>Anders: x = <sup>g</sup>log(getal) = log(getal) / log(g).</li><li>Log in de som? Zet de log alleen en gebruik log(a) = b ⇔ a = 10<sup>b</sup>.</li></ol></div>
+    <div class="plan"><h3>Wortelvergelijking</h3><span class="cue">Herken je aan: x onder een wortel</span>
+      <ol><li>Zorg dat de wortel alleen staat.</li><li>Kwadrateer beide kanten, met haakjes om de rechterkant.</li><li>Werk de haakjes uit en zet alles op 0.</li><li>Los op met de abc-formule.</li><li>Vul elke oplossing in de oorspronkelijke vergelijking in. Klopt hij echt?</li></ol></div>
+    <div class="plan"><h3>Afgeleide</h3><span class="cue">Herken je aan: helling, raaklijn, top of minimum</span>
+      <ol><li>Vertaal: helling = f′(x), horizontaal: f′(x) = 0, evenwijdig: f′(x) = rc, minimum: f′(x) = 0 en dan f(x).</li><li>Kies je regel: machts-, ketting-, product- of quotiëntregel.</li><li>Bepaal f′(x) en vereenvoudig.</li><li>Vul in, of los de vergelijking op. Gekwadrateerd? Controleer!</li><li>Coördinaten of waarde gevraagd? Reken met f, niet met f′.</li></ol></div>
+    <div class="plan"><h3>Formule omwerken</h3><span class="cue">Herken je aan: log(R) = … omzetten naar R = …</span>
+      <ol><li>Maak de log vrij die je kwijt wilt.</li><li>Schrijf losse getallen als log: q = log(10<sup>q</sup>).</li><li>Rekenregels: log a + log b = log(ab), p·log a = log(a<sup>p</sup>).</li><li>log(A) = log(B) dus A = B.</li></ol></div>
+    <div class="plan"><h3>Rijen en lijnen</h3><span class="cue">Herken je aan: een som van termen, of twee lijnen</span>
+      <ol><li>Rij: steeds +v (rekenkundig) of steeds ×r (meetkundig)?</li><li>Tel het aantal termen: (laatste − eerste)/v + 1.</li><li>Gebruik de somformule.</li><li>Lijnen: zelfde rc is evenwijdig; snijpunt: stel de vergelijkingen gelijk.</li></ol></div>`,
+  regels: 'Op het tentamen werk je algebraïsch: laat elke stap zien. Komt er een wortel of logaritme in je antwoord, geef dan ook een afgeronde waarde.',
 };
+
+ONDERDEEL['algebra'] = maakOnderdeel({
+  onderdeel: 'algebra',
+  gens: GENS,
+  theorie: THEORY,
+  plotSpec,
+  plannen: PLANNEN_ALGEBRA,
+  antwoordTekst: ansText,
+});

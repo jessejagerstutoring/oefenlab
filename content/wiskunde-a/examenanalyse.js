@@ -1,3 +1,763 @@
-/* Gegenereerd door analyse/wiskunde-a/bouw_databank.py. Niet met de hand aanpassen. */
-/* Alleen tellingen en verwijzingen naar de voorbeeldtentamens, geen vraagteksten. */
-const EXAMENANALYSE = {"bron": "CCVX-voorbeeldtentamens Wiskunde A 1 t/m 24", "tentamens": 24, "vaardigheden": {"afgeleide": {"deelvragen": 29, "tentamens": 19, "punten": 4, "refs": ["T1·6f", "T2·1c", "T3·1c", "T5·1c", "T6·1c", "T7·1b", "T7·1c", "T7·1d", "T8·1b", "T8·1c", "T8·1d", "T9·1a", "T9·1c", "T10·1b", "T11·1a", "T11·1b", "T12·1a", "T13·1a", "T13·1b", "T14·1a", "T14·1b", "T16·1b", "T17·1c", "T18·1b", "T21·1a", "T22·1a", "T22·1b", "T23·1a", "T23·1b"]}, "expo": {"deelvragen": 12, "tentamens": 11, "punten": 0, "refs": ["T1·1c", "T1·1d", "T2·1b", "T3·1b", "T6·1d", "T9·1b", "T11·1c", "T13·1c", "T19·1c", "T20·1c", "T21·1c", "T24·1c"]}, "formules": {"deelvragen": 5, "tentamens": 5, "punten": 0, "refs": ["T10·1c", "T12·1d", "T13·1d", "T14·1c", "T16·1c"]}, "groei-factor": {"deelvragen": 20, "tentamens": 17, "punten": 77, "refs": ["T3·3c", "T3·5a", "T5·5c", "T6·7a", "T9·4a", "T10·5a", "T10·5b", "T11·2a", "T12·2c", "T13·6a", "T15·6a", "T16·6b", "T18·6a", "T19·6a", "T20·6a", "T21·5a", "T22·6a", "T23·2b", "T23·5a", "T24·6a"]}, "groei-grens": {"deelvragen": 14, "tentamens": 14, "punten": 36, "refs": ["T1·5c", "T2·5e", "T3·5d", "T4·6d", "T6·7d", "T9·5b", "T10·5d", "T15·6d", "T16·6d", "T18·6c", "T19·6d", "T22·6c", "T23·5d", "T24·6b"]}, "groei-model": {"deelvragen": 7, "tentamens": 6, "punten": 22, "refs": ["T2·5a", "T2·5b", "T4·6b", "T12·2a", "T14·4a", "T15·5a", "T23·5b"]}, "groei-rij": {"deelvragen": 7, "tentamens": 4, "punten": 26, "refs": ["T1·5b", "T3·5b", "T5·5a", "T5·5b", "T13·2a", "T13·2b", "T13·2c"]}, "groei-snelheid": {"deelvragen": 6, "tentamens": 6, "punten": 25, "refs": ["T1·5d", "T2·5c", "T12·2b", "T13·6c", "T15·6b", "T19·6c"]}, "groei-tijdstip": {"deelvragen": 23, "tentamens": 19, "punten": 112, "refs": ["T1·5e", "T2·5d", "T3·5c", "T4·6c", "T5·5d", "T6·7b", "T6·7c", "T7·6b", "T8·5b", "T10·5c", "T13·6b", "T15·6c", "T16·6c", "T17·6a", "T17·6b", "T18·6b", "T19·6b", "T20·6b", "T20·6c", "T20·6d", "T21·5b", "T22·6b", "T23·5c"]}, "groei-verdubbel": {"deelvragen": 6, "tentamens": 6, "punten": 28, "refs": ["T1·5a", "T4·6a", "T7·6a", "T8·5a", "T14·4b", "T16·6a"]}, "kans-binom": {"deelvragen": 18, "tentamens": 14, "punten": 78, "refs": ["T2·6a", "T2·6b", "T2·6b", "T3·4a", "T4·4d", "T6·4a", "T6·5c", "T9·3b", "T10·3c", "T12·3d", "T14·3c", "T15·3b", "T16·3d", "T17·3d", "T19·4c", "T20·3a", "T20·3b", "T23·4c"]}, "kans-boom": {"deelvragen": 22, "tentamens": 15, "punten": 91, "refs": ["T1·6a", "T5·3a", "T6·4b", "T6·5a", "T6·5b", "T7·4b", "T11·3b", "T13·3a", "T14·3d", "T15·3a", "T15·3c", "T16·3a", "T17·3c", "T18·4a", "T18·4c", "T19·4a", "T19·4b", "T20·3d", "T21·4b", "T21·4c", "T23·4a", "T23·4b"]}, "kans-dobbel": {"deelvragen": 10, "tentamens": 6, "punten": 39, "refs": ["T9·3a", "T9·3d", "T13·3b", "T14·3b", "T17·3b", "T22·4a", "T22·4b", "T22·4c", "T24·4a", "T24·4b"]}, "kans-tellen": {"deelvragen": 6, "tentamens": 3, "punten": 22, "refs": ["T7·4a", "T11·3a", "T11·3c", "T11·3d", "T12·3a", "T12·3b"]}, "kans-verwachting": {"deelvragen": 22, "tentamens": 15, "punten": 87, "refs": ["T1·6b", "T2·6c", "T2·6d", "T3·4b", "T3·4c", "T3·4d", "T4·4a", "T4·4b", "T4·4c", "T5·3b", "T5·3c", "T5·4b", "T10·3a", "T13·3d", "T14·3a", "T16·3b", "T17·3a", "T19·4d", "T20·3c", "T21·4a", "T22·4d", "T24·4c"]}, "lijnen": {"deelvragen": 2, "tentamens": 2, "punten": 0, "refs": ["T4·1b", "T5·1b"]}, "nv-binom": {"deelvragen": 13, "tentamens": 10, "punten": 58, "refs": ["T1·3a", "T1·3d", "T5·4c", "T7·4d", "T8·3a", "T8·3c", "T8·4c", "T10·4c", "T12·4d", "T13·4c", "T18·5c", "T23·3b", "T24·3b"]}, "nv-figuur": {"deelvragen": 16, "tentamens": 15, "punten": 63, "refs": ["T4·5a", "T5·4a", "T6·6a", "T8·4a", "T9·4c", "T10·4b", "T11·4a", "T12·4a", "T12·4b", "T13·4a", "T15·4a", "T17·4a", "T18·5a", "T22·3a", "T23·3a", "T24·3a"]}, "nv-som": {"deelvragen": 13, "tentamens": 13, "punten": 58, "refs": ["T1·3b", "T2·3a", "T8·4b", "T9·4d", "T12·4c", "T13·4b", "T15·4b", "T16·4b", "T17·4b", "T18·5b", "T19·5a", "T20·5a", "T21·3a"]}, "nv-vergelijk": {"deelvragen": 3, "tentamens": 3, "punten": 11, "refs": ["T4·5b", "T5·4d", "T22·3b"]}, "nv-vuistregels": {"deelvragen": 8, "tentamens": 8, "punten": 35, "refs": ["T2·6c", "T3·6a", "T7·4c", "T9·4b", "T10·4a", "T14·5a", "T16·3c", "T21·3b"]}, "opt-afgeleide": {"deelvragen": 3, "tentamens": 3, "punten": 13, "refs": ["T8·2b", "T18·2c", "T19·2c"]}, "opt-extreem": {"deelvragen": 30, "tentamens": 21, "punten": 156, "refs": ["T1·2b", "T1·2c", "T2·2a", "T2·2d", "T3·3b", "T4·3c", "T4·3d", "T5·2b", "T6·2a", "T6·2b", "T6·2c", "T7·2c", "T9·2a", "T9·5a", "T10·2b", "T11·2c", "T12·2d", "T14·2b", "T14·2c", "T15·2b", "T16·2b", "T17·2a", "T17·2c", "T18·2b", "T18·2d", "T19·2d", "T21·2c", "T22·2a", "T23·2a", "T24·2b"]}, "opt-formule": {"deelvragen": 7, "tentamens": 7, "punten": 23, "refs": ["T1·2a", "T2·2c", "T4·3b", "T7·2a", "T8·2a", "T11·5c", "T19·2a"]}, "opt-helling": {"deelvragen": 6, "tentamens": 6, "punten": 26, "refs": ["T3·3d", "T5·2c", "T8·2c", "T10·2c", "T11·5b", "T23·2c"]}, "opt-meetkunde": {"deelvragen": 3, "tentamens": 2, "punten": 13, "refs": ["T16·2a", "T20·2a", "T20·2b"]}, "opt-vergelijking": {"deelvragen": 20, "tentamens": 16, "punten": 91, "refs": ["T2·2b", "T3·3a", "T4·3a", "T5·2a", "T7·2b", "T9·2b", "T9·5c", "T10·2a", "T11·2b", "T11·5a", "T14·2a", "T15·2a", "T17·2b", "T18·2a", "T19·2b", "T19·2e", "T21·2a", "T21·2b", "T22·2b", "T24·2a"]}, "rijen": {"deelvragen": 3, "tentamens": 3, "punten": 0, "refs": ["T12·1c", "T22·1c", "T23·1c"]}, "sin-abcd": {"deelvragen": 23, "tentamens": 20, "punten": 98, "refs": ["T1·4a", "T1·4b", "T2·4a", "T4·2a", "T4·2b", "T5·6a", "T6·3c", "T7·3a", "T9·6a", "T11·6a", "T13·5b", "T14·4c", "T15·5b", "T16·5a", "T17·5b", "T18·3a", "T19·3a", "T20·4a", "T21·6a", "T21·6b", "T22·5b", "T23·6a", "T24·5a"]}, "sin-minmax": {"deelvragen": 15, "tentamens": 10, "punten": 37, "refs": ["T1·4c", "T3·2a", "T3·2b", "T3·2d", "T6·3a", "T6·3b", "T8·6a", "T10·6a", "T10·6b", "T11·6b", "T12·5a", "T12·5b", "T13·5a", "T22·5a", "T23·6b"]}, "sin-tijdstip": {"deelvragen": 11, "tentamens": 11, "punten": 44, "refs": ["T2·4b", "T3·2c", "T5·6b", "T7·3b", "T8·6b", "T9·6b", "T10·6c", "T12·5c", "T17·5a", "T19·3b", "T24·5b"]}, "sin-top": {"deelvragen": 8, "tentamens": 8, "punten": 34, "refs": ["T4·2c", "T15·5c", "T16·5b", "T18·3b", "T20·4b", "T21·6c", "T22·5c", "T23·6c"]}, "toets-conclusie": {"deelvragen": 25, "tentamens": 23, "punten": 98, "refs": ["T1·3e", "T1·6g", "T2·3d", "T2·6e", "T3·6d", "T4·5d", "T6·6c", "T7·5c", "T8·3d", "T9·3e", "T10·3d", "T11·4d", "T12·3e", "T13·3e", "T14·5c", "T15·4d", "T16·4c", "T17·4d", "T18·4d", "T19·5c", "T20·5c", "T21·3d", "T22·3d", "T23·3d", "T24·3d"]}, "toets-hyp": {"deelvragen": 26, "tentamens": 24, "punten": 50, "refs": ["T1·3c", "T1·6g", "T2·3b", "T2·6d", "T3·6b", "T4·5c", "T5·3d", "T6·6b", "T7·5a", "T8·3b", "T9·3c", "T10·3b", "T11·4b", "T12·3c", "T13·3c", "T14·5b", "T15·4c", "T16·4a", "T17·4c", "T18·4b", "T19·5b", "T20·5b", "T21·3c", "T22·3c", "T23·3c", "T24·3c"]}, "toets-param": {"deelvragen": 4, "tentamens": 4, "punten": 13, "refs": ["T2·3c", "T3·6c", "T7·5b", "T11·4c"]}, "veelterm": {"deelvragen": 13, "tentamens": 12, "punten": 0, "refs": ["T1·1a", "T1·1b", "T2·1a", "T3·1a", "T4·1a", "T5·1a", "T6·1a", "T7·1a", "T8·1a", "T10·1a", "T17·1a", "T18·1a", "T19·1a"]}, "wortel": {"deelvragen": 3, "tentamens": 3, "punten": 0, "refs": ["T1·1e", "T3·1d", "T5·1d"]}}, "onderdelen": {"algebra": {"tentamens": 23, "deelvragen": 67, "gemPunten": 0.2}, "groei": {"tentamens": 24, "deelvragen": 83, "gemPunten": 13.6}, "kans": {"tentamens": 23, "deelvragen": 78, "gemPunten": 13.8}, "normaal": {"tentamens": 24, "deelvragen": 108, "gemPunten": 16.1}, "opt": {"tentamens": 23, "deelvragen": 69, "gemPunten": 14.0}, "sinus": {"tentamens": 24, "deelvragen": 57, "gemPunten": 8.9}}};
+// Gegenereerd door analyse/bouw_inventaris.py uit de handmatige inventarisatie. Niet met de hand aanpassen.
+// Alleen tellingen: er staat geen tekst uit de voorbeeldtentamens in (docs/adr/0001).
+const EXAMENANALYSE = {
+ "bron": "24 voorbeeldtentamens van de CCVX (Najaar 2018 t/m 20 juli 2026)",
+ "tentamens": 24,
+ "gewoon": 20,
+ "vaardigheden": {
+  "veelterm": {
+   "deelvragen": 15,
+   "tentamens": 14,
+   "punten": 68,
+   "neven": 28,
+   "refs": [
+    "T1·1a",
+    "T1·1b",
+    "T2·1a",
+    "T3·1a",
+    "T4·1a",
+    "T5·1a",
+    "T6·1a",
+    "T7·1a"
+   ]
+  },
+  "expo": {
+   "deelvragen": 12,
+   "tentamens": 11,
+   "punten": 54,
+   "neven": 0,
+   "refs": [
+    "T1·1c",
+    "T1·1d",
+    "T2·1b",
+    "T3·1b",
+    "T6·1d",
+    "T9·1b",
+    "T11·1c",
+    "T13·1c"
+   ]
+  },
+  "wortel": {
+   "deelvragen": 4,
+   "tentamens": 4,
+   "punten": 18,
+   "neven": 19,
+   "refs": [
+    "T1·1e",
+    "T3·1d",
+    "T5·1d",
+    "T18·1c"
+   ]
+  },
+  "lijnen": {
+   "deelvragen": 2,
+   "tentamens": 2,
+   "punten": 10,
+   "neven": 23,
+   "refs": [
+    "T4·1b",
+    "T5·1b"
+   ]
+  },
+  "opt-formule": {
+   "deelvragen": 11,
+   "tentamens": 8,
+   "punten": 35,
+   "neven": 0,
+   "refs": [
+    "T1·2a",
+    "T2·2c",
+    "T4·3a",
+    "T4·3b",
+    "T6·2c",
+    "T7·2a",
+    "T8·2a",
+    "T19·2a"
+   ]
+  },
+  "opt-extreem": {
+   "deelvragen": 38,
+   "tentamens": 23,
+   "punten": 211,
+   "neven": 0,
+   "refs": [
+    "T1·2b",
+    "T1·2c",
+    "T2·2a",
+    "T2·2d",
+    "T3·3b",
+    "T3·3d",
+    "T4·1c",
+    "T4·3d"
+   ]
+  },
+  "opt-afgeleide": {
+   "deelvragen": 3,
+   "tentamens": 3,
+   "punten": 13,
+   "neven": 34,
+   "refs": [
+    "T8·2b",
+    "T18·2c",
+    "T19·2c"
+   ]
+  },
+  "nv-figuur": {
+   "deelvragen": 15,
+   "tentamens": 15,
+   "punten": 59,
+   "neven": 7,
+   "refs": [
+    "T1·3a",
+    "T4·5a",
+    "T5·4a",
+    "T6·6a",
+    "T8·4a",
+    "T9·4c",
+    "T11·4a",
+    "T12·4a"
+   ]
+  },
+  "kans-boom": {
+   "deelvragen": 16,
+   "tentamens": 14,
+   "punten": 66,
+   "neven": 14,
+   "refs": [
+    "T1·6a",
+    "T3·4b",
+    "T5·3a",
+    "T7·4b",
+    "T9·3b",
+    "T10·3a",
+    "T12·4d",
+    "T13·3a"
+   ]
+  },
+  "nv-som": {
+   "deelvragen": 16,
+   "tentamens": 15,
+   "punten": 69,
+   "neven": 12,
+   "refs": [
+    "T1·3b",
+    "T2·3a",
+    "T4·4b",
+    "T5·3c",
+    "T8·4b",
+    "T9·4d",
+    "T10·4b",
+    "T12·4b"
+   ]
+  },
+  "toets-hyp": {
+   "deelvragen": 25,
+   "tentamens": 24,
+   "punten": 48,
+   "neven": 0,
+   "refs": [
+    "T1·3c",
+    "T1·3f",
+    "T2·3b",
+    "T3·6b",
+    "T4·5c",
+    "T5·3d",
+    "T6·6b",
+    "T7·5a"
+   ]
+  },
+  "kans-binom": {
+   "deelvragen": 23,
+   "tentamens": 17,
+   "punten": 99,
+   "neven": 15,
+   "refs": [
+    "T1·3d",
+    "T2·6a",
+    "T2·6b",
+    "T3·4a",
+    "T4·4d",
+    "T6·5c",
+    "T8·3a",
+    "T8·3c"
+   ]
+  },
+  "toets-conclusie": {
+   "deelvragen": 24,
+   "tentamens": 23,
+   "punten": 92,
+   "neven": 0,
+   "refs": [
+    "T1·3e",
+    "T1·3g",
+    "T2·3d",
+    "T3·6d",
+    "T4·5d",
+    "T6·6c",
+    "T7·5c",
+    "T8·3d"
+   ]
+  },
+  "sin-abcd": {
+   "deelvragen": 22,
+   "tentamens": 20,
+   "punten": 95,
+   "neven": 0,
+   "refs": [
+    "T1·4a",
+    "T1·4b",
+    "T2·4a",
+    "T4·2b",
+    "T5·6a",
+    "T6·3c",
+    "T7·3a",
+    "T9·6a"
+   ]
+  },
+  "sin-minmax": {
+   "deelvragen": 14,
+   "tentamens": 10,
+   "punten": 33,
+   "neven": 19,
+   "refs": [
+    "T3·2a",
+    "T3·2b",
+    "T3·2d",
+    "T4·2a",
+    "T6·3a",
+    "T6·3b",
+    "T8·6a",
+    "T10·6a"
+   ]
+  },
+  "sin-tijdstip": {
+   "deelvragen": 12,
+   "tentamens": 12,
+   "punten": 47,
+   "neven": 0,
+   "refs": [
+    "T1·4c",
+    "T2·4b",
+    "T3·2c",
+    "T5·6b",
+    "T7·3b",
+    "T8·6b",
+    "T9·6b",
+    "T10·6c"
+   ]
+  },
+  "groei-verdubbel": {
+   "deelvragen": 6,
+   "tentamens": 6,
+   "punten": 28,
+   "neven": 0,
+   "refs": [
+    "T1·5a",
+    "T4·6a",
+    "T7·6a",
+    "T8·5a",
+    "T14·4b",
+    "T16·6a"
+   ]
+  },
+  "groei-factor": {
+   "deelvragen": 6,
+   "tentamens": 6,
+   "punten": 20,
+   "neven": 11,
+   "refs": [
+    "T3·5a",
+    "T5·5c",
+    "T6·7a",
+    "T9·4a",
+    "T12·2c",
+    "T16·6b"
+   ]
+  },
+  "groei-rij": {
+   "deelvragen": 7,
+   "tentamens": 4,
+   "punten": 26,
+   "neven": 0,
+   "refs": [
+    "T1·5b",
+    "T3·5b",
+    "T5·5a",
+    "T5·5b",
+    "T13·2a",
+    "T13·2b",
+    "T13·2c"
+   ]
+  },
+  "groei-grens": {
+   "deelvragen": 13,
+   "tentamens": 13,
+   "punten": 30,
+   "neven": 0,
+   "refs": [
+    "T1·5c",
+    "T2·5e",
+    "T3·5d",
+    "T4·6d",
+    "T6·7d",
+    "T9·5b",
+    "T10·5d",
+    "T15·6d"
+   ]
+  },
+  "groei-snelheid": {
+   "deelvragen": 6,
+   "tentamens": 6,
+   "punten": 25,
+   "neven": 0,
+   "refs": [
+    "T1·5d",
+    "T2·5c",
+    "T11·5b",
+    "T12·2b",
+    "T15·6b",
+    "T19·6c"
+   ]
+  },
+  "afgeleide": {
+   "deelvragen": 33,
+   "tentamens": 23,
+   "punten": 180,
+   "neven": 14,
+   "refs": [
+    "T1·1f",
+    "T2·1c",
+    "T3·1c",
+    "T5·1c",
+    "T6·1b",
+    "T6·1c",
+    "T7·1b",
+    "T7·1c"
+   ]
+  },
+  "formules": {
+   "deelvragen": 7,
+   "tentamens": 7,
+   "punten": 30,
+   "neven": 0,
+   "refs": [
+    "T1·5e",
+    "T10·1c",
+    "T11·5c",
+    "T12·1d",
+    "T13·1d",
+    "T14·1c",
+    "T16·1c"
+   ]
+  },
+  "groei-tijdstip": {
+   "deelvragen": 22,
+   "tentamens": 18,
+   "punten": 107,
+   "neven": 1,
+   "refs": [
+    "T2·5d",
+    "T3·5c",
+    "T4·6c",
+    "T5·5d",
+    "T6·7b",
+    "T6·7c",
+    "T7·6b",
+    "T8·5b"
+   ]
+  },
+  "kans-tellen": {
+   "deelvragen": 22,
+   "tentamens": 14,
+   "punten": 90,
+   "neven": 3,
+   "refs": [
+    "T6·4a",
+    "T6·4b",
+    "T7·4a",
+    "T8·4c",
+    "T11·3a",
+    "T11·3b",
+    "T11·3c",
+    "T11·3d"
+   ]
+  },
+  "kans-verwachting": {
+   "deelvragen": 14,
+   "tentamens": 11,
+   "punten": 55,
+   "neven": 2,
+   "refs": [
+    "T1·6b",
+    "T2·6c",
+    "T2·6d",
+    "T3·4c",
+    "T3·4d",
+    "T4·4a",
+    "T5·3b",
+    "T5·4b"
+   ]
+  },
+  "toets-param": {
+   "deelvragen": 6,
+   "tentamens": 6,
+   "punten": 21,
+   "neven": 13,
+   "refs": [
+    "T2·3c",
+    "T3·6c",
+    "T7·5b",
+    "T11·4c",
+    "T13·3d",
+    "T16·4b"
+   ]
+  },
+  "gebroken": {
+   "deelvragen": 3,
+   "tentamens": 3,
+   "punten": 15,
+   "neven": 15,
+   "refs": [
+    "T2·1d",
+    "T3·3a",
+    "T4·1d"
+   ]
+  },
+  "opt-vergelijking": {
+   "deelvragen": 13,
+   "tentamens": 13,
+   "punten": 65,
+   "neven": 0,
+   "refs": [
+    "T2·2b",
+    "T5·2a",
+    "T7·2b",
+    "T9·2b",
+    "T10·2a",
+    "T11·2b",
+    "T14·2a",
+    "T15·2a"
+   ]
+  },
+  "groei-model": {
+   "deelvragen": 14,
+   "tentamens": 12,
+   "punten": 53,
+   "neven": 1,
+   "refs": [
+    "T2·5a",
+    "T2·5b",
+    "T4·6b",
+    "T10·5a",
+    "T11·5a",
+    "T12·2a",
+    "T14·4a",
+    "T15·5a"
+   ]
+  },
+  "procent": {
+   "deelvragen": 7,
+   "tentamens": 7,
+   "punten": 27,
+   "neven": 3,
+   "refs": [
+    "T3·3c",
+    "T11·2a",
+    "T12·5b",
+    "T15·6a",
+    "T18·6a",
+    "T19·6a",
+    "T23·2b"
+   ]
+  },
+  "nv-vuistregels": {
+   "deelvragen": 7,
+   "tentamens": 7,
+   "punten": 32,
+   "neven": 0,
+   "refs": [
+    "T3·6a",
+    "T7·4c",
+    "T9·4b",
+    "T10·4a",
+    "T14·5a",
+    "T16·3c",
+    "T21·3b"
+   ]
+  },
+  "sin-top": {
+   "deelvragen": 8,
+   "tentamens": 8,
+   "punten": 34,
+   "neven": 0,
+   "refs": [
+    "T4·2c",
+    "T15·5c",
+    "T16·5b",
+    "T18·3b",
+    "T20·4b",
+    "T21·6c",
+    "T22·5c",
+    "T23·6c"
+   ]
+  },
+  "opt-helling": {
+   "deelvragen": 7,
+   "tentamens": 7,
+   "punten": 29,
+   "neven": 0,
+   "refs": [
+    "T4·3c",
+    "T5·2c",
+    "T8·2c",
+    "T10·2c",
+    "T13·6c",
+    "T18·2d",
+    "T23·2c"
+   ]
+  },
+  "kans-dobbel": {
+   "deelvragen": 4,
+   "tentamens": 3,
+   "punten": 17,
+   "neven": 0,
+   "refs": [
+    "T4·4c",
+    "T9·3a",
+    "T15·3a",
+    "T15·3c"
+   ]
+  },
+  "nv-vergelijk": {
+   "deelvragen": 4,
+   "tentamens": 4,
+   "punten": 14,
+   "neven": 0,
+   "refs": [
+    "T4·5b",
+    "T5·4d",
+    "T22·3b",
+    "T23·3b"
+   ]
+  },
+  "nv-binom": {
+   "deelvragen": 4,
+   "tentamens": 4,
+   "punten": 19,
+   "neven": 0,
+   "refs": [
+    "T5·4c",
+    "T7·4d",
+    "T16·3d",
+    "T24·3b"
+   ]
+  },
+  "kans-kruistabel": {
+   "deelvragen": 2,
+   "tentamens": 1,
+   "punten": 6,
+   "neven": 0,
+   "refs": [
+    "T6·5a",
+    "T6·5b"
+   ]
+  },
+  "machten": {
+   "deelvragen": 3,
+   "tentamens": 2,
+   "punten": 12,
+   "neven": 1,
+   "refs": [
+    "T9·5c",
+    "T13·6a",
+    "T13·6b"
+   ]
+  },
+  "rijen": {
+   "deelvragen": 3,
+   "tentamens": 3,
+   "punten": 13,
+   "neven": 0,
+   "refs": [
+    "T12·1c",
+    "T22·1c",
+    "T23·1c"
+   ]
+  },
+  "opt-meetkunde": {
+   "deelvragen": 2,
+   "tentamens": 2,
+   "punten": 5,
+   "neven": 0,
+   "refs": [
+    "T16·2a",
+    "T20·2a"
+   ]
+  }
+ },
+ "onderdelen": {
+  "algebra": {
+   "tentamens": 24,
+   "deelvragen": 83,
+   "gemPunten": 17.0
+  },
+  "opt": {
+   "tentamens": 23,
+   "deelvragen": 72,
+   "gemPunten": 14.0
+  },
+  "kans": {
+   "tentamens": 23,
+   "deelvragen": 90,
+   "gemPunten": 15.0
+  },
+  "normaal": {
+   "tentamens": 24,
+   "deelvragen": 91,
+   "gemPunten": 14.0
+  },
+  "sinus": {
+   "tentamens": 23,
+   "deelvragen": 57,
+   "gemPunten": 9.0
+  },
+  "groei": {
+   "tentamens": 23,
+   "deelvragen": 79,
+   "gemPunten": 14.0
+  }
+ },
+ "blauwdruk": {
+  "tentamen": {
+   "opgaven": 6.0,
+   "deelvragen": 20.0,
+   "punten": 81.0,
+   "gewoneTentamens": 20,
+   "uitschieters": [
+    7,
+    8,
+    9,
+    14
+   ]
+  },
+  "onderdelen": {
+   "algebra": {
+    "opgaven": 20,
+    "mediaanDeelvragen": 3.0,
+    "mediaanPunten": 17.0,
+    "volgorde": [
+     "veelterm",
+     "opt-extreem",
+     "afgeleide",
+     "expo",
+     "wortel",
+     "formules"
+    ],
+    "kans": {
+     "afgeleide": 0.9,
+     "veelterm": 0.6,
+     "expo": 0.5,
+     "opt-extreem": 0.3,
+     "wortel": 0.2,
+     "formules": 0.2
+    }
+   },
+   "opt": {
+    "opgaven": 19,
+    "mediaanDeelvragen": 3,
+    "mediaanPunten": 14,
+    "volgorde": [
+     "opt-vergelijking",
+     "opt-formule",
+     "opt-extreem",
+     "opt-helling"
+    ],
+    "kans": {
+     "opt-extreem": 0.95,
+     "opt-vergelijking": 0.53,
+     "opt-formule": 0.32,
+     "opt-helling": 0.32
+    }
+   },
+   "kans": {
+    "opgaven": 21,
+    "mediaanDeelvragen": 4,
+    "mediaanPunten": 14,
+    "volgorde": [
+     "kans-boom",
+     "kans-tellen",
+     "toets-hyp",
+     "kans-binom",
+     "kans-verwachting"
+    ],
+    "kans": {
+     "kans-binom": 0.67,
+     "kans-tellen": 0.43,
+     "kans-verwachting": 0.48,
+     "kans-boom": 0.48,
+     "toets-hyp": 0.24
+    }
+   },
+   "normaal": {
+    "opgaven": 20,
+    "mediaanDeelvragen": 4.0,
+    "mediaanPunten": 14.0,
+    "volgorde": [
+     "nv-figuur",
+     "nv-som",
+     "nv-vergelijk",
+     "toets-hyp",
+     "toets-param",
+     "toets-conclusie"
+    ],
+    "kans": {
+     "toets-hyp": 0.75,
+     "toets-conclusie": 0.75,
+     "nv-figuur": 0.65,
+     "nv-som": 0.55,
+     "toets-param": 0.2,
+     "nv-vergelijk": 0.2
+    }
+   },
+   "sinus": {
+    "opgaven": 20,
+    "mediaanDeelvragen": 2.5,
+    "mediaanPunten": 9.0,
+    "volgorde": [
+     "sin-abcd",
+     "sin-minmax",
+     "sin-tijdstip",
+     "sin-top"
+    ],
+    "kans": {
+     "sin-abcd": 0.85,
+     "sin-minmax": 0.45,
+     "sin-tijdstip": 0.45,
+     "sin-top": 0.4
+    }
+   },
+   "groei": {
+    "opgaven": 20,
+    "mediaanDeelvragen": 4.0,
+    "mediaanPunten": 14.0,
+    "volgorde": [
+     "groei-model",
+     "groei-rij",
+     "groei-factor",
+     "groei-snelheid",
+     "groei-tijdstip",
+     "groei-grens"
+    ],
+    "kans": {
+     "groei-tijdstip": 0.8,
+     "groei-grens": 0.6,
+     "groei-model": 0.45,
+     "groei-rij": 0.2,
+     "groei-snelheid": 0.3,
+     "groei-factor": 0.25
+    }
+   }
+  }
+ }
+};
+if (typeof module !== 'undefined') module.exports = EXAMENANALYSE;

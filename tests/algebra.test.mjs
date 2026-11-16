@@ -1,16 +1,15 @@
-// Controleert alle sommen van Wiskunde A · Opgave 1.
-// Draaien (in de map website): node tests/opgave-1.test.mjs
+// Controleert alle sommen van Wiskunde A · onderdeel algebra (opgave 1 op het tentamen).
+// Draaien (in de map website): node tests/algebra.test.mjs
 //
-// Per generator en niveau maken we een flink aantal willekeurige sommen, plus alle echte
-// tentamenvragen. Elke som moet netjes in elkaar zitten (precies één goed antwoord per
+// Per bouwer en niveau maken we een flink aantal willekeurige sommen. Elke som moet netjes in elkaar zitten (precies één goed antwoord per
 // meerkeuzestap, geen NaN) én wiskundig kloppen: de eindantwoorden lossen de vergelijking
 // echt op, en bij hellingsvragen klopt de helling met de grafiek.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const file = new URL('../content/wiskunde-a/opgave-1.js', import.meta.url);
-const ctx = vm.createContext({ console });
-vm.runInContext(readFileSync(new URL("../content/gedeeld.js", import.meta.url), "utf8") + "\n" + readFileSync(file, "utf8") + ";this.COURSE = COURSE;", ctx);
+const lees = p => readFileSync(new URL('../content/' + p, import.meta.url), 'utf8');
+const ctx = vm.createContext({ console, Math });
+vm.runInContext(['gedeeld.js', 'wiskunde-a/vak.js', 'wiskunde-a/examenanalyse.js', 'wiskunde-a/algebra.js'].map(lees).join('\n') + ";this.COURSE = ONDERDEEL.algebra;", ctx);
 const C = ctx.COURSE;
 
 const SAMPLES = 60;
@@ -79,11 +78,7 @@ for (const key of Object.keys(C.gens)) {
     check(p, `${key} niveau ${lvl}`);
   }
 }
-C.bank.forEach(b => {
-  let p;
-  try { p = C.makeProblem(b.g, JSON.parse(JSON.stringify(b.p)), b.src); } catch (e) { fails.push(`${b.src}: crasht (${e.message})`); return; }
-  check(p, b.src);
-});
+// echte tentamenvragen staan niet meer in de trainer (docs/adr/0001)
 
 const uniq = [...new Set(fails.map(f => f.split('\n')[0]))];
 if (fails.length) {

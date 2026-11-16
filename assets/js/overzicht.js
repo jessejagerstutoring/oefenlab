@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const courseId = o => (o.id === 'algebra' ? `${VAK.id}-opgave-1` : `${VAK.id}-${o.id}`);
+  const courseId = o => `${VAK.id}-${o.id}`;
   const S = Voortgang.STATUS;
   const skills = o => Object.entries(VAK.vaardigheden).filter(([, v]) => v.onderdeel === o.id).map(([id, v]) => ({ id, ...v }));
   const rec = (o, id) => Voortgang.cursus(courseId(o)).topic(id);
@@ -44,12 +44,12 @@
 
       <section class="onderdelen">${VAK.onderdelen.map((o, i) => {
         const sk = skills(o), k = sk.filter(x => stOf(o, x.id) === 'kan').length, info = EXAMENANALYSE.onderdelen[o.id] || {};
-        return `<a class="card onderdeel reveal-card${o.id === 'algebra' ? ' first' : ''}" href="${o.pagina}" style="--i:${i};--c:${o.kleur};--s:${o.zacht}">
-          ${o.id === 'algebra' ? '<span class="ribbon">Start hier</span>' : ''}
+        return `<a class="card onderdeel reveal-card${i === 0 ? ' first' : ''}" href="${o.pagina}" style="--i:${i};--c:${o.kleur};--s:${o.zacht}">
+          ${i === 0 ? '<span class="ribbon">Start hier</span>' : ''}
           <span class="od-sym">${o.symbool}</span>
           <b>${o.titel}</b>
           <span class="meta"><span class="bar" style="--c:${o.kleur}"><i style="--w:${k / sk.length * 100}%"></i></span><span>${k}/${sk.length}</span></span>
-          <span class="reveal" aria-hidden="true"><span>${o.blurb}</span><small>In ${info.tentamens || 0} van de ${EXAMENANALYSE.tentamens} tentamens${o.id !== 'algebra' && info.gemPunten ? ` · ongeveer ${Math.round(info.gemPunten)} punten` : ''}</small></span>
+          <span class="reveal" aria-hidden="true"><span>${o.blurb}</span><small>In ${info.tentamens || 0} van de ${EXAMENANALYSE.tentamens} tentamens${info.gemPunten ? ` · ongeveer ${Math.round(info.gemPunten)} punten` : ''}</small></span>
         </a>`;
       }).join('')}</section>
 

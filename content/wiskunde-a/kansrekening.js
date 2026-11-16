@@ -3,7 +3,6 @@
  * Contexten zoals op het tentamen: dobbelstenen, spellen, trekken uit een zak,
  * een vaste kans per stuk (binomiaal) en de verwachte winst van een spel.
  */
-const nCr = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
 const fact = n => (n <= 1 ? 1 : n * fact(n - 1));
 const binom = (n, p, k) => nCr(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k);
 const frac = (a, b) => { const g = gcd(a, b); return `${a / g}/${b / g}`; };
@@ -141,7 +140,7 @@ function buildTellen({ vorm, n, k }) {
   };
 }
 
-const COURSE = maakOnderdeel({
+ONDERDEEL['kans'] = maakOnderdeel({
   onderdeel: 'kans',
   home: { titel: 'Kansrekening en combinatoriek', tekst: 'Begin met wat het vaakst gevraagd wordt.' },
   gens: {
