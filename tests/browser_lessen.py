@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     pg.on('console', lambda m: fouten.append(f'console: {m.text}') if m.type == 'error' and 'favicon' not in m.text else None)
     pg.goto(BASE + 'leren.html'); pg.wait_for_timeout(800)
     ids = pg.evaluate('Object.keys(VAK.vaardigheden)')
-    stats = {'kaarten': 0, 'opdrachten': 0, 'laat_zien': 0, 'vragen': 0}
+    stats = {'kaarten': 0, 'opdrachten': 0, 'laat_zien': 0, 'beurten': 0}
     for vid in ids:
         pg.goto(BASE + f'leren.html?v={vid}'); pg.wait_for_selector('.les-kaart')
         n = pg.evaluate('maakLes(new URLSearchParams(location.search).get("v")).kaarten.length')
@@ -27,14 +27,19 @@ with sync_playwright() as pw:
                     pg.click('#les-controleer'); pg.wait_for_timeout(60)
                     pg.click('#les-toon'); stats['laat_zien'] += 1; pg.wait_for_timeout(60)
                 if 'ok' not in (pg.get_attribute('#les-fb', 'class') or ''): fouten.append(f'{vid}: opdracht na "Laat zien" niet goed')
-            if t == 'vraag':
-                stats['vragen'] += 1
-                for j in range(pg.locator('.les-opties .opt').count()):
-                    b = pg.locator('.les-opties .opt').nth(j)
-                    if b.is_disabled(): continue
-                    b.click(); pg.wait_for_timeout(40)
-                    if 'ok' in (pg.get_attribute('#les-fb', 'class') or ''): break
-                if 'ok' not in (pg.get_attribute('#les-fb', 'class') or ''): fouten.append(f'{vid}: vraag niet goed te beantwoorden')
+            if t == 'beurt':
+                stats['beurten'] += 1
+                for _ in range(12):
+                    if not pg.is_disabled('#les-verder'): break
+                    stap = pg.locator('.les-stap').last
+                    opts = stap.locator('.opt:not([disabled])')
+                    if opts.count():
+                        opts.first.click(); pg.wait_for_timeout(60)
+                    elif stap.locator('input:not([disabled])').count():
+                        stap.locator('input').fill('123456789'); stap.locator('form button').click(); pg.wait_for_timeout(40)
+                        stap.locator('form button').click(); pg.wait_for_timeout(40)
+                        stap.locator('.les-fb button').click(); pg.wait_for_timeout(60)
+                if pg.is_disabled('#les-verder'): fouten.append(f'{vid}: jouw beurt niet af te ronden')
             if t == 'voorbeeld':
                 while pg.locator('#les-regel').is_visible(): pg.click('#les-regel')
                 if pg.locator('.les-regels li[hidden]').count(): fouten.append(f'{vid}: niet alle regels zichtbaar')
@@ -61,9 +66,9 @@ with sync_playwright() as pw:
     pg.click('[data-topic="sin-abcd"]'); pg.wait_for_timeout(300)
     na_les = pg.locator('#les-keuze[open]').count()
     pg.goto(BASE + 'index.html'); pg.wait_for_timeout(600)
-    banner = pg.locator('.les-banner').inner_text() if pg.locator('.les-banner').count() else ''
+    banner = pg.locator('.pad-stap').first.inner_text() if pg.locator('.pad-stap').count() else ''
     br.close()
 print(json.dumps(stats), f'| lijst: {af} vinkjes van {len(ids)}')
 print(f'keuze bij nieuwe vaardigheid: {keuze} | na "meteen oefenen" in oefenscherm: {oefent} | tweede keer geen keuze: {tweede == 0} | na gevolgde les geen keuze: {na_les == 0}')
-print('banner:', banner.replace(chr(10), ' / ')[:160])
+print('vakoverzicht, stap 1:', banner.replace(chr(10), ' / ')[:160])
 print(f'{len(fouten)} fouten'); [print(' -', f) for f in fouten[:30]]

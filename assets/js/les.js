@@ -247,95 +247,151 @@
   }
 
   /* ---------- de lesspeler ---------- */
-  const ICON = { arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>', check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' };
+  const ICON = {
+    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.5"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  };
+  const PRAISE = ['Helemaal goed!', 'Goed zo!', 'Precies!', 'Ja, dat klopt!', 'Netjes!'];
+  const art = (o, id) => { const f = typeof ILLUSTRATIE !== 'undefined' && (ILLUSTRATIE[id] || null); return f ? f(o.kleur) : `<span class="les-sym" style="color:${o.kleur}">${o.symbool}</span>`; };
+
   function speelLes(id) {
     const les = maakLes(id);
     if (!les) return renderLijst();
     const o = les.onderdeel, el = $('les');
+    document.body.classList.add('les-modus');
     document.documentElement.style.setProperty('--les-c', o.kleur); document.documentElement.style.setProperty('--les-s', o.zacht);
     document.title = `Les: ${les.titel.replace(/­/g, '')} · ${VAK.titel}`;
     // ?k=3 opent de les bij kaart 4 (handig om een kaart te delen of te testen)
     const st = { i: Math.max(0, Math.min(les.kaarten.length - 1, Number(new URLSearchParams(location.search).get('k')) || 0)), af: new Set(), regels: 0 };
-    const kanVerder = k => k.t === 'uitleg' || k.t === 'klaar' || (k.t === 'speel' && (!k.doel || st.af.has(st.i))) || (k.t === 'vraag' && st.af.has(st.i)) || (k.t === 'voorbeeld' && st.regels >= k.regels.length);
-    function balk() {
-      $('les-top').style.setProperty('--w', `${(st.i / (les.kaarten.length - 1)) * 100}%`);
-      $('les-count').textContent = `${st.i + 1} / ${les.kaarten.length}`;
-    }
+    const kanVerder = k => ['intro', 'uitleg', 'letop', 'klaar'].includes(k.t) || (k.t === 'speel' && (!k.doel || st.af.has(st.i))) || (k.t === 'voorbeeld' && st.regels >= k.regels.length) || (k.t === 'beurt' && st.af.has(st.i));
+    const volgende = () => { const ids = Object.keys(VAK.vaardigheden), i = ids.indexOf(id); return ids.slice(i + 1).find(x => VAK.vaardigheden[x].onderdeel === o.id) || null; };
+
     function toon() {
       const k = les.kaarten[st.i];
       st.regels = 0;
-      balk();
+      $('les-top').style.setProperty('--w', `${(st.i / (les.kaarten.length - 1)) * 100}%`);
+      $('les-count').textContent = `${st.i + 1} / ${les.kaarten.length}`;
       let body = '';
+      if (k.t === 'intro') body = `<div class="les-art">${art(o, id)}</div><p class="les-lead">${k.kort}</p><p class="les-chip"><b>Zo herken je het:</b> ${k.herken}</p>`;
       if (k.t === 'uitleg') body = `<div class="les-tekst">${k.html}</div>`;
-      if (k.t === 'speel') body = `${k.doel ? `<p class="les-opdracht"><b>Opdracht:</b> ${k.doel.tekst}</p>` : `<p class="les-tekst">${k.uitleg}</p>`}
-        <div class="les-widget"><div class="les-graph"></div><div class="les-lees"></div><div class="les-sliders"></div></div>
-        ${k.doel ? '<div class="les-check"><button class="btn" id="les-controleer">Controleer</button><span id="les-fb" class="les-fb" role="status"></span></div>' : ''}`;
-      if (k.t === 'vraag') body = `<p class="les-vraag">${k.q}</p><div class="les-opties">${k.opties.map((x, j) => `<button type="button" class="opt" data-j="${j}"><span class="k">${'ABCD'[j]}</span><span class="t">${x.h}</span></button>`).join('')}</div><p id="les-fb" class="les-fb" role="status"></p>`;
+      if (k.t === 'speel') body = `${k.doel ? `<p class="les-opdracht">${k.doel.tekst}</p>` : `<p class="les-sub">${k.uitleg}</p>`}
+        <div class="les-widget"><div class="les-graph"></div><div class="les-side"><div class="les-lees"></div><div class="les-sliders"></div>
+        ${k.doel ? '<button class="btn primary" id="les-controleer">Controleer</button>' : ''}</div></div><div id="les-fb" class="les-fb" role="status"></div>`;
       if (k.t === 'voorbeeld') body = `<p class="les-vraag">${k.vraag}</p><ol class="les-regels">${k.regels.map(r => `<li hidden>\\(${r}\\)</li>`).join('')}</ol><button class="btn" id="les-regel">Volgende regel ${ICON.arrow}</button>`;
-      if (k.t === 'klaar') body = `<div class="les-klaar"><span class="badge">${ICON.check}</span><p class="les-lead">Je kent nu het idee, de aanpak en de valkuil. Nu oefenen met echte tentamensommen, stap voor stap.</p><div class="les-herken"><b>Op het tentamen</b><p>${k.tentamen}</p></div>
-        <div class="row"><a class="btn primary big" href="oefenen.html?o=${o.id}#oefen-${id}">Oefen deze vaardigheid ${ICON.arrow}</a>${volgende() ? `<a class="btn big" href="leren.html?v=${volgende()}">Volgende les</a>` : ''}<a class="btn big ghost" href="leren.html">Alle lessen</a></div></div>`;
-      el.innerHTML = `<div class="les-kaart" style="--c:${o.kleur};--s:${o.zacht}"><span class="eyebrow" style="color:${o.kleur}">${o.titel} · les</span><h1>${k.titel}</h1>${body}</div>`;
-      if (!reduced) { el.firstElementChild.classList.add('view-in'); }
-      if (k.t === 'speel') {
-        const box = el.querySelector('.les-widget'); let s = zetWidget(box, k.widget, k.start, ns => { s = ns; });
-        if (k.doel) {
-          let pogingen = 0;
-          $('les-controleer').onclick = () => {
-            const fb = $('les-fb');
-            if (k.doel.check(s)) { st.af.add(st.i); fb.className = 'les-fb ok'; fb.innerHTML = `${ICON.check} ${k.doel.goed}`; knop(); }
-            else { pogingen++; fb.className = 'les-fb no'; fb.innerHTML = pogingen === 1 ? `Nog niet. ${k.doel.hint}` : `Nog niet. ${k.doel.hint} <button class="linkbtn" id="les-toon">Laat zien</button>`; const t = $('les-toon'); if (t) t.onclick = () => { s = zetWidget(box, k.widget, k.doel.oplossing, ns => { s = ns; }); st.af.add(st.i); fb.className = 'les-fb ok'; fb.innerHTML = `Zo klopt het: ${k.doel.goed}`; knop(); }; }
-          };
-        }
-      }
-      if (k.t === 'vraag') el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
-        const x = k.opties[+b.dataset.j], fb = $('les-fb');
-        b.classList.add(x.ok ? 'right' : 'wrong');
-        fb.className = 'les-fb ' + (x.ok ? 'ok' : 'no'); fb.innerHTML = (x.ok ? ICON.check + ' ' : '') + x.why;
-        if (x.ok) { st.af.add(st.i); el.querySelectorAll('.opt').forEach(z => z.disabled = true); knop(); }
-        typeset(fb);
-      });
+      if (k.t === 'beurt') body = `<div id="les-beurt"></div>`;
+      if (k.t === 'letop') body = `<div class="les-warn">${ICON.warn}<div><b>Pas op</b><p>${k.valkuil}</p></div></div>
+        <ol class="les-stappen">${k.stappen.map(x => `<li>${x}</li>`).join('')}</ol>`;
+      if (k.t === 'klaar') body = `<div class="les-klaar"><span class="badge">${ICON.check}</span><p class="les-lead">Je kent nu het idee en de aanpak. Tijd voor echte tentamensommen, stap voor stap.</p><p class="les-chip"><b>Op het tentamen:</b> ${k.tentamen}</p>
+        <div class="row"><a class="btn primary big" href="oefenen.html?o=${o.id}#oefen-${id}">Oefen deze vaardigheid ${ICON.arrow}</a>${volgende() ? `<a class="btn big" href="leren.html?v=${volgende()}">Volgende les</a>` : ''}</div></div>`;
+      el.innerHTML = `<article class="les-kaart les-${k.t}" style="--c:${o.kleur};--s:${o.zacht}"><span class="eyebrow" style="color:${o.kleur}">${o.titel}</span><h1>${k.titel}</h1>${body}</article>`;
+      if (!reduced) el.firstElementChild.classList.add('view-in');
+      if (k.t === 'speel') speelKaart(k);
       if (k.t === 'voorbeeld') {
         const toonRegel = () => { const li = el.querySelectorAll('.les-regels li')[st.regels]; if (li) { li.hidden = false; li.classList.add('pop'); st.regels++; } if (st.regels >= k.regels.length) { $('les-regel').hidden = true; knop(); } };
         $('les-regel').onclick = toonRegel; toonRegel();
       }
+      if (k.t === 'beurt') beurtKaart(k);
       if (k.t === 'klaar') LV.setPrefs({ klaar: { ...klaar(), [id]: Date.now() } });
       knop();
       typeset(el);
       window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
     }
+    function speelKaart(k) {
+      const box = el.querySelector('.les-widget'); let s = zetWidget(box, k.widget, k.start, ns => { s = ns; });
+      if (!k.doel) return;
+      let pogingen = 0;
+      $('les-controleer').onclick = () => {
+        const fb = $('les-fb');
+        if (k.doel.check(s)) { st.af.add(st.i); fb.className = 'les-fb ok'; fb.innerHTML = `${ICON.check}<span><b>${PRAISE[Math.floor(Math.random() * PRAISE.length)]}</b> ${k.doel.goed}</span>`; knop(); return; }
+        pogingen++;
+        fb.className = 'les-fb no';
+        fb.innerHTML = `<span><b>Nog niet.</b> ${k.doel.hint}</span>${pogingen >= 2 ? `<button class="linkbtn" id="les-toon">${ICON.eye}Laat zien</button>` : ''}`;
+        const t = $('les-toon');
+        if (t) t.onclick = () => { s = zetWidget(box, k.widget, k.doel.oplossing, ns => { s = ns; }); st.af.add(st.i); fb.className = 'les-fb ok'; fb.innerHTML = `${ICON.check}<span>Zo klopt het. ${k.doel.goed}</span>`; knop(); };
+      };
+    }
+    // jouw beurt: een echte oefensom, stap voor stap; elke volgende stap verschijnt pas als de vorige goed is
+    function beurtKaart(k) {
+      const B = lesBeurt(k.vaardigheid), box = $('les-beurt');
+      if (!B) { st.af.add(st.i); box.innerHTML = '<p class="les-sub">Voor deze vaardigheid ga je meteen naar de oefensommen.</p>'; return; }
+      box.innerHTML = `<div class="les-som">${B.prompt}</div><div class="les-stapjes"></div>`;
+      const lijst = box.querySelector('.les-stapjes');
+      const stap = j => {
+        if (j >= B.steps.length) {
+          st.af.add(st.i);
+          lijst.insertAdjacentHTML('beforeend', `<div class="les-fb ok">${ICON.check}<span><b>Sterk!</b> ${B.alle > B.steps.length ? `Dit waren de eerste ${B.steps.length} van de ${B.alle} stappen. De rest doe je zo bij het oefenen.` : 'Je hebt de hele som opgelost.'}</span></div>`);
+          knop(); return;
+        }
+        const S = B.steps[j], d = document.createElement('div');
+        d.className = 'les-stap pop';
+        d.innerHTML = `<span class="les-stapnr">Stap ${j + 1}</span><p class="les-vraag">${S.q}</p>${S.kind === 'mc'
+          ? `<div class="les-opties">${S.options.map((x, q) => `<button type="button" class="opt" data-q="${q}"><span class="k">${'ABCDE'[q]}</span><span class="t">${x.h}</span></button>`).join('')}</div>`
+          : `<form class="les-num"><input class="inp" inputmode="decimal" autocomplete="off" aria-label="Jouw antwoord" placeholder="Jouw antwoord"><button class="btn primary">Controleer</button></form>`}<div class="les-fb" role="status"></div>`;
+        lijst.appendChild(d);
+        const fb = d.querySelector('.les-fb');
+        const goed = extra => { fb.className = 'les-fb ok'; fb.innerHTML = `${ICON.check}<span><b>${PRAISE[Math.floor(Math.random() * PRAISE.length)]}</b> ${extra || ''}</span>`; typeset(fb); stap(j + 1); };
+        if (S.kind === 'mc') d.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+          const x = S.options[+b.dataset.q];
+          if (x.ok) { b.classList.add('right'); d.querySelectorAll('.opt').forEach(z => z.disabled = true); goed(x.why); }
+          else { b.classList.add('wrong'); b.disabled = true; fb.className = 'les-fb no'; fb.innerHTML = `<span><b>Nog niet.</b> ${x.why}</span>`; typeset(fb); }
+        });
+        else {
+          let fout = 0;
+          const inp = d.querySelector('input');
+          d.querySelector('form').onsubmit = e => {
+            e.preventDefault();
+            const r = checkAns(S.answers, inp.value, S.dp ?? 3);
+            if (r.ok) { inp.disabled = true; d.querySelector('form button').disabled = true; goed((S.write || []).length ? `\\(${S.write[S.write.length - 1]}\\)` : ''); return; }
+            fout++;
+            fb.className = 'les-fb no';
+            fb.innerHTML = `<span><b>Nog niet.</b> ${r.msg || (S.hint ? 'Tip: ' + S.hint : 'Kijk nog eens goed.')}${fout >= 2 && S.hint && r.msg ? ' Tip: ' + S.hint : ''}</span>${fout >= 2 ? `<button class="linkbtn" type="button">${ICON.eye}Laat het antwoord zien</button>` : ''}`;
+            const t = fb.querySelector('button');
+            if (t) t.onclick = () => { inp.value = B.C.ansText(S.answers, S.dp ?? 3); inp.disabled = true; d.querySelector('form button').disabled = true; fb.className = 'les-fb ok'; fb.innerHTML = `<span>Het antwoord is ${B.C.ansText(S.answers, S.dp ?? 3)}.</span>`; stap(j + 1); };
+            typeset(fb);
+          };
+          setTimeout(() => inp.focus({ preventScroll: true }), 50);
+        }
+        typeset(d);
+        if (j) d.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+      };
+      stap(0);
+      typeset(box);
+    }
     function knop() {
       const k = les.kaarten[st.i], b = $('les-verder');
       b.hidden = k.t === 'klaar';
       b.disabled = !kanVerder(k);
-      b.innerHTML = `${k.t === 'vraag' && !st.af.has(st.i) ? 'Kies een antwoord' : k.t === 'voorbeeld' && !kanVerder(k) ? 'Bekijk eerst alle regels' : k.t === 'speel' && k.doel && !st.af.has(st.i) ? 'Doe eerst de opdracht' : 'Verder'} ${ICON.arrow}`;
+      b.innerHTML = `${k.t === 'voorbeeld' && !kanVerder(k) ? 'Bekijk eerst alle regels' : (k.t === 'speel' && k.doel || k.t === 'beurt') && !st.af.has(st.i) ? 'Probeer eerst' : 'Verder'} ${ICON.arrow}`;
       $('les-terug').hidden = st.i === 0;
-      $('les-skip').hidden = !(k.t === 'speel' && k.doel && !st.af.has(st.i));
-    }
-    function volgende() {
-      const ids = Object.keys(VAK.vaardigheden), i = ids.indexOf(id);
-      return ids.slice(i + 1).find(x => VAK.vaardigheden[x].onderdeel === o.id) || null;
+      $('les-skip').hidden = !((k.t === 'speel' && k.doel || k.t === 'beurt') && !st.af.has(st.i));
     }
     $('les-nav').hidden = false; $('les-top').hidden = false;
     $('les-verder').onclick = () => { if (st.i < les.kaarten.length - 1 && kanVerder(les.kaarten[st.i])) { st.i++; toon(); } };
     $('les-terug').onclick = () => { if (st.i > 0) { st.i--; toon(); } };
     $('les-skip').onclick = () => { st.af.add(st.i); st.i++; toon(); };
-    addEventListener('keydown', e => { if (e.key === 'Enter' && !e.target.closest('button,a,input') && !$('les-verder').disabled) $('les-verder').click(); });
+    addEventListener('keydown', e => { if (e.key === 'Enter' && !e.target.closest('button,a,input,form') && !$('les-verder').disabled) $('les-verder').click(); });
     toon();
   }
 
   /* ---------- overzicht van alle lessen ---------- */
   function renderLijst() {
-    $('les-nav').hidden = true; $('les-top').hidden = true;
-    const k = klaar(), ids = Object.keys(VAK.vaardigheden), gedaan = ids.filter(x => k[x]).length;
+    document.body.classList.remove('les-modus');
+    $('les-nav').hidden = true; $('les-top').hidden = true; $('les-count').textContent = '';
+    const k = klaar(), ids = Object.keys(VAK.vaardigheden), gedaan = ids.filter(x => k[x]).length, nx = ids.find(x => !k[x]);
     $('les').innerHTML = `
-      <section class="home-hero"><div class="hero-t"><span class="eyebrow">Eerst snappen, dan oefenen</span><h1>Leren</h1>
-        <p>Korte lessen van een paar minuten. Je speelt met grafieken, ziet een voorbeeld stap voor stap en checkt of je het snapt. Daarna ga je oefenen.</p></div>
-        <div class="card resume" style="--i:1"><span class="eyebrow">Jouw lessen</span><b style="font-size:22px">${gedaan} van de ${ids.length} gevolgd</b>
-          <div class="bar" style="--c:var(--green)"><i style="--w:${gedaan / ids.length * 100}%"></i></div>
-          ${(() => { const nx = ids.find(x => !k[x]); return nx ? `<a class="btn primary big" href="leren.html?v=${nx}">${gedaan ? 'Volgende les' : 'Begin met de eerste les'} ${ICON.arrow}</a>` : '<span>Alles gevolgd. Knap!</span>'; })()}</div></section>
-      ${VAK.onderdelen.map(o => `<section class="les-groep"><div class="section-h"><h2 style="color:${o.kleur}">${o.titel}</h2></div>
-        <div class="les-grid">${ids.filter(x => VAK.vaardigheden[x].onderdeel === o.id).map((x, i) => { const v = VAK.vaardigheden[x], les = maakLes(x), sp = LES_SPEEL[x];
-          return `<a class="card les-card${k[x] ? ' af' : ''}" href="leren.html?v=${x}" style="--i:${i};--c:${o.kleur};--s:${o.zacht}"><span class="les-ic">${k[x] ? ICON.check : o.symbool}</span><b>${v.titel}</b><span class="meta">${Math.max(2, Math.round(les.kaarten.length * 0.4))} min${sp ? ' · met grafiek' : ''}${k[x] ? ' · gevolgd' : ''}</span></a>`; }).join('')}</div></section>`).join('')}`;
+      <section class="home-hero">
+        <div class="hero-t"><span class="eyebrow">Eerst snappen, dan oefenen</span><h1>Leren</h1>
+          <p>Korte lessen van een paar minuten: één idee per scherm, een grafiek om mee te spelen en meteen zelf een som proberen.</p></div>
+        <div class="card resume" style="--i:1"><span class="eyebrow">Jouw lessen</span>
+          <div class="resume-row"><span class="les-big">${gedaan}<small>/${ids.length}</small></span><div><b>${gedaan ? 'lessen gevolgd' : 'Nog geen les gevolgd'}</b><span>${gedaan ? 'Ga verder waar je was' : 'Begin waar je wilt, of bij de eerste'}</span></div></div>
+          <div class="bar"><i style="--w:${gedaan / ids.length * 100}%"></i></div>
+          ${nx ? `<a class="btn primary big" href="leren.html?v=${nx}">${gedaan ? 'Volgende les' : 'Begin met de eerste les'} ${ICON.arrow}</a>` : '<b>Alles gevolgd. Knap!</b>'}</div>
+      </section>
+      ${VAK.onderdelen.map(o => `<section class="les-groep"><div class="section-h"><h2><span class="od-dot" style="background:${o.kleur}"></span>${o.titel}</h2><span class="note">${ids.filter(x => VAK.vaardigheden[x].onderdeel === o.id && k[x]).length} van ${ids.filter(x => VAK.vaardigheden[x].onderdeel === o.id).length} gevolgd</span></div>
+        <div class="les-grid">${ids.filter(x => VAK.vaardigheden[x].onderdeel === o.id).map((x, i) => { const w = VAK.vaardigheden[x], sp = LES_SPEEL[x];
+          return `<a class="card les-card${k[x] ? ' af' : ''}" href="leren.html?v=${x}" style="--i:${i};--c:${o.kleur};--s:${o.zacht}"><span class="les-card-art">${art(o, x)}</span><b>${w.titel}</b><span class="meta">${k[x] ? `${ICON.check} gevolgd` : `${sp ? 'met grafiek · ' : ''}± 3 min`}</span></a>`; }).join('')}</div></section>`).join('')}`;
     document.title = `Leren · ${VAK.titel}`;
   }
 

@@ -25,7 +25,7 @@ website/
   <vak>/oefenen.html?o=<id>       de trainer voor één onderdeel; ?o=tentamen geeft een oefententamen
   <vak>/voortgang.html            mijn voortgang per vaardigheid
   <vak>/naslag.html               uitleg om terug te lezen, één artikel per vaardigheid
-  <vak>/leren.html                korte interactieve lessen per vaardigheid (grafieken, controlevragen, voorbeelden)
+  <vak>/leren.html                korte lessen per vaardigheid: idee, grafiek, voorbeeld, jouw beurt (echte som), onthoud dit
   begeleider.html                 overzicht van alle leerlingen (alleen voor begeleiders)
   content/gedeeld.js              rekenhulpjes, stappen, antwoordcontrole, maakOnderdeel, maakTentamen, toonAan
   content/<vak>/vak.js            onderdelen en vaardigheden met uitleg
@@ -121,3 +121,8 @@ git subtree push --prefix=website oefenlab main
 ```
 
 Na een minuut of twee staat de nieuwe versie online.
+
+## Na elke wijziging: versiestempel
+
+`python3 stempel.py` (in de map website) zet achter elk eigen .css- en .js-bestand een versie (`?v=…`). Zo laadt
+de browser nooit een oude stijl bij nieuwe scripts. Draai het na elke wijziging en vóór het online zetten.

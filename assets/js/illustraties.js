@@ -166,7 +166,19 @@ const ILLUSTRATIE = (() => {
     'groei-snelheid': c => { const F = frame([-0.3, 6.1], [-0.5, 8]), f = t => 1.4 ** t, s = f(4) * Math.log(1.4);
       return svg(F.axes() + dashed(F.seg(2.6, f(4) - 1.4 * s, 5.4, f(4) + 1.4 * s), AC, 3) + line(F.curve(f, 0, 6.1), c) + dot(F.X(4), F.Y(f(4)), c)); },
     // rekenkundige rij u(n) = 2 + 1,2n: elke stap evenveel erbij
-    'groei-rij': c => svg(bars([0, 1, 2, 3, 4, 5, 6].map(n => 2 + 1.2 * n), c) + dashed(`M${r1(10 + 104 / 14)} ${r1(H - P - 2 / 9.2 * 56)}L${r1(114 - 104 / 14)} ${r1(H - P - 56)}`, AC, 2.5))
+    'groei-rij': c => svg(bars([0, 1, 2, 3, 4, 5, 6].map(n => 2 + 1.2 * n), c) + dashed(`M${r1(10 + 104 / 14)} ${r1(H - P - 2 / 9.2 * 56)}L${r1(114 - 104 / 14)} ${r1(H - P - 56)}`, AC, 2.5)),
+    // y = 2/(x − 1) + 1: twee takken en de asymptoten
+    'gebroken': c => { const F = frame([-3, 6], [-4, 6]), f = x => 2 / (x - 1) + 1;
+      return svg(dashed(F.seg(1, -4, 1, 6) + F.seg(-3, 1, 6, 1), AC, 2) + line(F.curve(f, -3, 0.6), c) + line(F.curve(f, 1.45, 6), c)); },
+    // y = x² en y = √x: elkaars spiegelbeeld in y = x
+    'machten': c => { const F = frame([-0.2, 3.2], [-0.2, 3.2]);
+      return svg(F.axes() + dashed(F.seg(0, 0, 3.2, 3.2), AX, 2) + line(F.curve(x => x * x, 0, 1.78), c) + line(F.curve(x => Math.sqrt(x), 0, 3.2), AC, 3.5) + dot(F.X(1), F.Y(1), c)); },
+    // van 100 naar 125: +25%
+    'procent': c => svg(`<rect x="22" y="${H - P - 40}" width="26" height="40" rx="4" fill="${AX}"/><rect x="76" y="${H - P - 50}" width="26" height="50" rx="4" fill="${c}"/>`
+      + dashed(`M35 ${H - P - 46}Q62 ${H - P - 70} 86 ${H - P - 56}`, AC, 2.5) + label(62, 14, '+25%', AC, 12)),
+    // kruistabel: de rij 'positief' telt, één cel gekozen
+    'kans-kruistabel': c => svg([0, 1].map(r => [0, 1, 2].map(k => `<rect x="${16 + k * 32}" y="${10 + r * 27}" width="28" height="23" rx="4" fill="${r === 0 && k === 0 ? c : r === 0 ? c : AX}" fill-opacity="${r === 0 && k === 0 ? 1 : r === 0 ? 0.3 : 0.6}"/>`).join('')).join('')
+      + `<rect x="16" y="64" width="92" height="3" rx="1.5" fill="${AC}"/>`),
   };
   return A;
 })();

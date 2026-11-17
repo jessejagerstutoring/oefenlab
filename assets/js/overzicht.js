@@ -24,6 +24,7 @@
     return all.filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, n);
   }
 
+  const OD_ART = { algebra: 'veelterm', opt: 'opt-extreem', kans: 'kans-boom', normaal: 'nv-vuistregels', sinus: 'sin-abcd', groei: 'groei-factor' };
   function renderVak() {
     const el = $('vak'), totaal = VAK.onderdelen.reduce((s, o) => s + skills(o).length, 0);
     const kan = VAK.onderdelen.reduce((s, o) => s + skills(o).filter(x => stOf(o, x.id) === 'kan').length, 0);
@@ -43,13 +44,19 @@
         </a>
       </section>
 
-      <a class="card dark les-banner" href="leren.html" style="--i:2"><span><span class="eyebrow" style="color:#9fe0b8">Nieuw · eerst snappen, dan oefenen</span><b>Leren: korte lessen met grafieken</b><span>Per vaardigheid een paar minuten uitleg, een grafiek om mee te spelen en een voorbeeld stap voor stap.${lessenGevolgd() ? ` Je hebt er ${lessenGevolgd()} gevolgd.` : ''}</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="24" height="24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <section class="pad" aria-label="Zo werk je">
+        <a class="card pad-stap" href="leren.html" style="--i:2;--c:#2563eb;--s:#e6f0ff"><span class="pad-nr">1</span><span class="pad-t"><b>Leren</b><span>Korte lessen: het idee, een grafiek om mee te spelen en meteen zelf proberen.${lessenGevolgd() ? ` <em>${lessenGevolgd()} van 41 gevolgd</em>` : ''}</span></span>${arrow}</a>
+        <a class="card pad-stap" href="#onderdelen" style="--i:3;--c:#1f9d55;--s:#e8f8ef"><span class="pad-nr">2</span><span class="pad-t"><b>Oefenen</b><span>Echte tentamensommen per onderdeel, in kleine stappen met hulp.</span></span>${arrow}</a>
+        <a class="card pad-stap" href="oefenen.html?o=tentamen" style="--i:4;--c:#1b1d2a;--s:#eceef4"><span class="pad-nr">3</span><span class="pad-t"><b>Oefententamen</b><span>Alle onderdelen achter elkaar, met een cijfer aan het eind.</span></span>${arrow}</a>
+      </section>
+
+      <div class="section-h" id="onderdelen"><h2>Onderdelen</h2></div>
 
       <section class="onderdelen">${VAK.onderdelen.map((o, i) => {
         const sk = skills(o), k = sk.filter(x => stOf(o, x.id) === 'kan').length, info = EXAMENANALYSE.onderdelen[o.id] || {};
         return `<a class="card onderdeel reveal-card${i === 0 ? ' first' : ''}" href="${o.pagina}" style="--i:${i};--c:${o.kleur};--s:${o.zacht}">
           ${i === 0 ? '<span class="ribbon">Start hier</span>' : ''}
-          <span class="od-sym">${o.symbool}</span>
+          <span class="od-art">${typeof ILLUSTRATIE !== 'undefined' && ILLUSTRATIE[OD_ART[o.id]] ? ILLUSTRATIE[OD_ART[o.id]](o.kleur) : `<span class="od-sym">${o.symbool}</span>`}</span>
           <b>${o.titel}</b>
           <span class="meta"><span class="bar" style="--c:${o.kleur}"><i style="--w:${k / sk.length * 100}%"></i></span><span>${k}/${sk.length}</span></span>
           <span class="reveal" aria-hidden="true"><span>${o.blurb}</span><small>In ${info.tentamens || 0} van de ${EXAMENANALYSE.tentamens} tentamens${info.gemPunten ? ` · ongeveer ${Math.round(info.gemPunten)} punten` : ''}</small></span>

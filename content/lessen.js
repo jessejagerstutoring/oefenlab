@@ -1,15 +1,9 @@
 /*
  * Lessen: korte, interactieve uitleg per vaardigheid, vóór het oefenen (in de stijl van Brilliant).
  *
- * Een les is een reeks kaarten die de leerling één voor één doorloopt:
- *   uitleg     { t: 'uitleg', titel, html }
- *   speel      { t: 'speel', widget, start, doel? }    interactieve grafiek met schuifjes; doel = opdracht met controle
- *   vraag      { t: 'vraag', q, opties: [{ h, ok, why }] }   korte controlevraag, direct feedback
- *   voorbeeld  { t: 'voorbeeld', vraag, regels: [tex] }      voorgerekend, regel voor regel te openen
- *   klaar      { t: 'klaar' }                                  door naar de oefensommen
- *
- * maakLes(id) bouwt de les uit vak.js (kort, herken, stappen, valkuil) en naslag.js (idee, voorbeelden), plus een widget
- * en een opdracht uit LES_SPEEL. Dit bestand is puur (geen DOM), zodat tests/lessen.test.mjs alles kan nalopen.
+ * Een les is een reeks korte kaarten die de leerling één voor één doorloopt (zie maakLes hieronder). De inhoud komt uit
+ * vak.js en naslag.js; de grafiek en de opdracht uit LES_SPEEL; 'jouw beurt' is een echte oefensom van de bouwers.
+ * Dit bestand is puur (geen DOM), zodat tests/lessen.test.mjs alles kan nalopen.
  * De widgets zelf (tekenen en schuifjes) staan in assets/js/les.js; elke widget heeft daar dezelfde naam.
  */
 
@@ -148,52 +142,58 @@ function lesPhi(z) { const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 
 function lesBinomP(n, p, k) { let c = 1; for (let i = 1; i <= k; i++) c = c * (n - k + i) / i; return c * p ** k * (1 - p) ** (n - k); }
 function lesArgmaxBinom(n, p) { let best = 0; for (let k = 1; k <= n; k++) if (lesBinomP(n, p, k) > lesBinomP(n, p, best) + 1e-12) best = k; return best; }
 
-const lesShuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
+/* Het idee kort: de eerste alinea's tot en met de gemarkeerde kernformule (class nb), meer niet. */
+function kortIdee(html) {
+  const delen = html.split(/(?<=<\/p>|<\/ul>|<\/ol>|<\/div>)/).map(x => x.trim()).filter(Boolean);
+  const uit = [], tekst = x => x.replace(/<[^>]+>/g, '').trim();
+  for (const d of delen) {
+    uit.push(d);
+    const lengte = uit.map(tekst).join(' ').length;
+    if (tekst(d).endsWith(':')) continue;            // nooit eindigen op 'zo:'; het lijstje hoort erbij
+    if (/class="nb"/.test(d) || lengte > 380) break;
+  }
+  return uit.join('');
+}
+
+/* Een les in de stijl van Brilliant: per scherm één korte gedachte, en zoveel mogelijk zelf doen.
+ *   1 intro      wat is het, in één zin, en hoe zie je het in een vraag
+ *   2 idee       de kern plus één formule
+ *   3 speel      een grafiek met schuifjes en een opdracht (als die er is)
+ *   4 voorbeeld  voorgerekend, regel voor regel
+ *   5 beurt      jouw beurt: een makkelijke oefensom van deze vaardigheid, stap voor stap met feedback
+ *   6 letop      de valkuil en het stappenplan in het kort
+ *   7 klaar      door naar de oefensommen */
 function maakLes(id) {
   const v = VAK.vaardigheden[id];
   if (!v) return null;
   const n = typeof NASLAG !== 'undefined' ? NASLAG[id] : null;
   const o = VAK.onderdelen.find(x => x.id === v.onderdeel);
-  const zelfde = Object.entries(VAK.vaardigheden).filter(([k, w]) => k !== id && w.onderdeel === v.onderdeel);
-  const anders = Object.entries(VAK.vaardigheden).filter(([k, w]) => k !== id && w.onderdeel !== v.onderdeel);
   const kaarten = [];
-
-  // 1. wat is het, en hoe zie je dat in een vraag
-  kaarten.push({ t: 'uitleg', titel: v.titel, html: `<p class="les-lead">${v.kort}</p><div class="les-herken"><b>Zo herken je het</b><p>${v.herken}</p></div>` });
-  // 2. het idee (uit de naslag)
-  if (n && n.idee) kaarten.push({ t: 'uitleg', titel: 'Het idee', html: n.idee });
-  // 3. zelf proberen met de grafiek
+  kaarten.push({ t: 'intro', titel: v.titel, kort: v.kort, herken: v.herken });
+  if (n && n.idee) kaarten.push({ t: 'uitleg', titel: 'Het idee', html: kortIdee(n.idee) });
   const sp = LES_SPEEL[id];
   if (sp) kaarten.push({ t: 'speel', widget: sp.widget, start: { ...sp.start }, doel: sp.doel || null,
-    titel: sp.doel ? 'Probeer het zelf' : 'Speel ermee', uitleg: sp.doel ? '' : 'Verschuif de schuifjes en kijk wat er met de grafiek gebeurt.' });
-  // 4. controlevraag: wat doe je eerst?
+    titel: sp.doel ? 'Probeer het zelf' : 'Speel ermee', uitleg: sp.doel ? '' : 'Verschuif de schuifjes en kijk wat er gebeurt.' });
+  const vb = n && n.voorbeelden && n.voorbeelden.length ? n.voorbeelden[0] : null;
+  if (vb) kaarten.push({ t: 'voorbeeld', titel: 'Zo gaat het', vraag: vb.vraag, regels: vb.regels || [] });
+  kaarten.push({ t: 'beurt', titel: 'Jouw beurt', vaardigheid: id });
   const st = (n && n.stappen) || v.stappen;
-  if (st.length >= 3) {
-    kaarten.push({ t: 'vraag', titel: 'Even checken', q: 'Je krijgt zo\'n vraag op het tentamen. Wat doe je als eerste?', opties: lesShuffle([
-      { h: st[0], ok: true, why: 'Klopt, daar begin je mee. Daarna: ' + st[1].charAt(0).toLowerCase() + st[1].slice(1) },
-      { h: st[st.length - 1], ok: false, why: 'Dat is de laatste stap. Je begint met: ' + st[0].charAt(0).toLowerCase() + st[0].slice(1) },
-      { h: st[Math.floor(st.length / 2)], ok: false, why: 'Dat komt later. Eerst: ' + st[0].charAt(0).toLowerCase() + st[0].slice(1) },
-    ].filter((x, i, a) => a.findIndex(y => y.h === x.h) === i)) });
-  }
-  // 5. voorgerekend voorbeeld, regel voor regel
-  const vb = n && n.voorbeelden && n.voorbeelden.length ? n.voorbeelden : [{ vraag: v.voorbeeld.vraag, regels: v.voorbeeld.regels.map(r => `\\text{${r.replace(/[{}\\]/g, '')}}`) }];
-  kaarten.push({ t: 'voorbeeld', titel: 'Zo gaat het', vraag: vb[0].vraag, regels: vb[0].regels || [] });
-  // 6. de aanpak op een rij
-  kaarten.push({ t: 'uitleg', titel: 'Het stappenplan', html: `<ol class="les-stappen">${st.map(s => `<li>${s}</li>`).join('')}</ol>` });
-  // 7. valkuil herkennen
-  const fout = (n && n.fouten && n.fouten[0]) || v.valkuil;
-  const afleiders = lesShuffle(zelfde.length >= 2 ? zelfde : [...zelfde, ...anders]).slice(0, 2).map(([, w]) => w.valkuil).filter(f => f && f !== fout);
-  if (afleiders.length) {
-    kaarten.push({ t: 'vraag', titel: 'Pas op', q: `Welke fout wordt het vaakst gemaakt bij <b>${v.titel.replace(/­/g, '')}</b>?`, opties: lesShuffle([
-      { h: fout, ok: true, why: 'Precies. Let daar op, dan haal je de punten.' },
-      ...afleiders.map(f => ({ h: f, ok: false, why: `Die fout hoort bij een ander soort vraag. Hier gaat het vaak mis bij: ${fout.charAt(0).toLowerCase() + fout.slice(1)}` })),
-    ]) });
-  }
-  // 8. tweede voorbeeld
-  if (vb[1]) kaarten.push({ t: 'voorbeeld', titel: 'Nog een voorbeeld', vraag: vb[1].vraag, regels: vb[1].regels || [] });
-  // 9. door naar oefenen
+  kaarten.push({ t: 'letop', titel: 'Onthoud dit', stappen: st, valkuil: (n && n.fouten && n.fouten[0]) || v.valkuil });
   kaarten.push({ t: 'klaar', titel: 'Klaar voor de oefensommen', tentamen: n ? n.tentamen : v.herken });
   return { id, titel: v.titel, onderdeel: o, kaarten };
 }
-if (typeof module !== 'undefined') module.exports = { LES_SPEEL, maakLes, lesPhi, lesArgmaxBinom };
+
+/* De oefensom voor 'jouw beurt': een bouwer van deze vaardigheid (geen toon-aan-variant), op basisniveau. */
+function lesBeurt(id) {
+  if (typeof ONDERDEEL === 'undefined') return null;
+  const od = VAK.vaardigheden[id].onderdeel, C = ONDERDEEL[od];
+  if (!C) return null;
+  const keys = Object.keys(C.gens).filter(k => C.gens[k].topic === id && !/T$/.test(k));
+  if (!keys.length) return null;
+  const p = C.makeProblem(keys[Math.floor(Math.random() * keys.length)], null, null, 1);
+  // de herkenvraag ('wat voor som is dit?') slaan we over: in de les weet je al welke soort som het is
+  const steps = p.steps.filter(x => x.label !== 'Herkennen');
+  return { prompt: p.prompt, steps: steps.slice(0, Math.min(3, steps.length)), alle: steps.length, pts: p.pts, C };
+}
+if (typeof module !== 'undefined') module.exports = { LES_SPEEL, maakLes, lesBeurt, lesPhi, lesArgmaxBinom };

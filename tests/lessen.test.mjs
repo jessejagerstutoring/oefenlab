@@ -1,8 +1,9 @@
 // Controleert alle lessen (content/lessen.js) en de interactieve grafieken (assets/js/les.js).
 // Draaien (in de map website): node tests/lessen.test.mjs
 //
-// Per vaardigheid: de les bestaat, begint met uitleg en eindigt met 'klaar'; elke controlevraag heeft precies één goed
-// antwoord en uitleg bij elke optie; elk voorbeeld heeft regels. Per grafiek-opdracht: de oplossing is te bereiken met de
+// Per vaardigheid: de les bestaat, begint met de intro en eindigt met 'klaar', heeft een voorbeeld en 'jouw beurt';
+// 'jouw beurt' levert altijd een echte oefensom (elke keuzevraag precies één goed antwoord met uitleg, elk antwoord een
+// getal); elk voorbeeld heeft regels; het idee is kort. Per grafiek-opdracht: de oplossing is te bereiken met de
 // schuifjes (binnen het bereik, op de stapgrootte), de beginstand lost de opdracht nog niet op, en de grafiek en de tekst
 // eronder tonen nergens NaN of undefined, ook niet bij honderden willekeurige standen.
 import { readFileSync } from 'node:fs';
@@ -17,13 +18,14 @@ const stub = () => new Proxy({ style: { setProperty() {} }, classList: { add() {
 const ctx = vm.createContext({
   console, Math, setTimeout, URLSearchParams,
   location: { search: '' }, matchMedia: () => ({ matches: true }), addEventListener() {}, scrollTo() {},
-  document: { getElementById: () => stub(), documentElement: stub(), title: '' },
+  document: { getElementById: () => stub(), documentElement: stub(), body: stub(), title: '' },
   Voortgang: { cursus: () => ({ prefs: {}, setPrefs() {} }), onChange() {} }, Account: { init() {} },
 });
 ctx.window = ctx;
-vm.runInContext(['content/gedeeld.js', 'content/wiskunde-a/vak.js', 'content/wiskunde-a/naslag.js', 'content/lessen.js', 'assets/js/les.js'].map(lees).join('\n;\n')
-  + ';this.VAK = VAK; this.maakLes = maakLes; this.LES_SPEEL = LES_SPEEL;', ctx);
-const { VAK, maakLes, LES_SPEEL, LES_WIDGET } = ctx;
+const BOUWERS = ['algebra', 'optimaliseren', 'kansrekening', 'normaal-en-toetsen', 'periodiek', 'groeimodellen'].map(x => `content/wiskunde-a/${x}.js`);
+vm.runInContext(['content/gedeeld.js', 'content/wiskunde-a/vak.js', 'content/wiskunde-a/naslag.js', ...BOUWERS, 'content/lessen.js', 'assets/js/illustraties.js', 'assets/js/les.js'].map(lees).join('\n;\n')
+  + ';this.VAK = VAK; this.maakLes = maakLes; this.lesBeurt = lesBeurt; this.LES_SPEEL = LES_SPEEL; this.ILLUSTRATIE = ILLUSTRATIE;', ctx);
+const { VAK, maakLes, lesBeurt, LES_SPEEL, LES_WIDGET, ILLUSTRATIE } = ctx;
 
 const fails = [];
 let kaarten = 0, opdrachten = 0, standen = 0;
@@ -35,10 +37,23 @@ for (const id of Object.keys(VAK.vaardigheden)) {
   const k = les.kaarten;
   kaarten += k.length;
   if (k.length < 5) bad(`maar ${k.length} kaarten`);
-  if (k[0].t !== 'uitleg') bad('begint niet met uitleg');
+  if (k[0].t !== 'intro') bad('begint niet met de intro');
   if (k[k.length - 1].t !== 'klaar') bad('eindigt niet met klaar');
-  if (!k.some(x => x.t === 'vraag')) bad('geen controlevraag');
   if (!k.some(x => x.t === 'voorbeeld')) bad('geen voorbeeld');
+  if (!ILLUSTRATIE[id]) bad('geen plaatje');
+  const idee = k.find(x => x.t === 'uitleg');
+  if (!idee) bad('geen idee'); else if (idee.html.replace(/<[^>]+>/g, '').length > 700) bad(`idee te lang (${idee.html.replace(/<[^>]+>/g, '').length} tekens)`);
+  if (!k.some(x => x.t === 'beurt')) bad('geen jouw beurt');
+  for (let i = 0; i < 40; i++) {
+    const B = lesBeurt(id);
+    if (!B || !B.steps.length) { bad('jouw beurt geeft geen som'); break; }
+    for (const S of B.steps) {
+      if (S.kind === 'mc' && S.options.filter(o => o.ok).length !== 1) bad(`jouw beurt: keuzevraag met ${S.options.filter(o => o.ok).length} goede antwoorden`);
+      if (S.kind === 'mc' && S.options.some(o => !o.why)) bad('jouw beurt: keuze zonder uitleg');
+      if (S.kind === 'num' && !S.answers.every(Number.isFinite)) bad('jouw beurt: antwoord is geen getal');
+      if (slecht(S.q + B.prompt)) bad('jouw beurt: NaN/undefined in de tekst');
+    }
+  }
   for (const c of k) {
     if (slecht(JSON.stringify(c, (key, v) => (typeof v === 'function' ? undefined : v)).replace(/"(check|doel)":/g, ''))) bad(`kaart ${c.t} bevat NaN/undefined`);
     if (c.t === 'vraag') {
