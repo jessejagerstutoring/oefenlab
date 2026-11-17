@@ -88,31 +88,81 @@ function buildKruis({ c, p, sens, fp, vraag }) {
   };
 }
 
-/* ---------- binomiale kans ---------- */
+/* ---------- binomiale kans ----------
+ * Teksten volgens STIJLGIDS.md hoofdstuk 8: de som in tentamentaal, de begeleiding in docententaal.
+ * Elke context heeft eigen zinnen, zodat de som goed loopt; 'laag' = kleine kans per keer (geschikt voor hoogstens/minstens,
+ * anders worden de antwoorden 0,0000). */
+const BINOM_CTX = [
+  { laag: false, p: () => 1 / 6, ptxt: '1/6', opzet: n => `Bij een bordspel gooi je ${n} keer met een gewone dobbelsteen.`, kans: p => `De kans op een zes is bij elke worp ${p}.`,
+    X: 'het aantal keer dat je zes gooit', een: 'keer zes', vraag: k => `je precies ${k} keer zes gooit`, hoog: 'je hoogstens 1 keer zes gooit', min: 'je minstens 1 keer zes gooit' },
+  { laag: false, p: () => pick([0.7, 0.8]), opzet: n => `Een tuinder zaait ${n} zaadjes van een nieuwe tomatensoort.`, kans: p => `De kans dat een zaadje kiemt, is ${p}.`,
+    X: 'het aantal zaadjes dat kiemt', vraag: k => `precies ${k} zaadjes kiemen`, hoog: '', min: '' },
+  { laag: false, p: () => pick([0.7, 0.8, 0.9]), opzet: n => `Een vakantiepark heeft voor het weekend ${n} bungalows verhuurd.`, kans: p => `De kans dat een huurder ook echt komt, is ${p}.`,
+    X: 'het aantal huurders dat komt', vraag: k => `precies ${k} huurders komen`, hoog: '', min: '' },
+  { laag: true, p: () => pick([0.05, 0.1, 0.15, 0.2]), opzet: n => `Een fabriek verpakt lampjes in dozen van ${n}.`, kans: p => `De kans dat een lampje kapot is, is ${p}.`,
+    X: 'het aantal kapotte lampjes in een doos', vraag: k => `er precies ${k} lampjes in een doos kapot zijn`, hoog: 'er hoogstens 1 lampje in een doos kapot is', min: 'er minstens 1 lampje in een doos kapot is' },
+  { laag: true, p: () => 0.25, ptxt: '0,25', opzet: n => `Mila maakt een toets met ${n} meerkeuzevragen. Ze weet geen enkel antwoord en gokt bij elke vraag. Elke vraag heeft vier antwoorden, waarvan er één goed is.`, kans: () => '',
+    X: 'het aantal vragen dat Mila goed heeft', vraag: k => `Mila precies ${k} vragen goed heeft`, hoog: 'Mila hoogstens 1 vraag goed heeft', min: 'Mila minstens 1 vraag goed heeft' },
+];
 function randBinom(lvl) {
-  return { vorm: pick(lvl === 1 ? ['precies'] : ['precies', 'precies', 'hoogstens', 'minstens']), n: ri(5, lvl === 3 ? 20 : 12), p: pick([1 / 6, 0.2, 0.25, 0.3, 0.4, 0.5, 0.7, 0.8]), c: ri(0, 2) };
+  const vorm = pick(lvl === 1 ? ['precies'] : ['precies', 'precies', 'hoogstens', 'minstens']);
+  const kies = BINOM_CTX.map((x, i) => i).filter(i => vorm === 'precies' || BINOM_CTX[i].laag);
+  const c = pick(kies);
+  return { vorm, n: ri(lvl === 1 ? 5 : 6, lvl === 3 ? 20 : 12), p: BINOM_CTX[c].p(), c };
 }
 function buildBinom({ vorm, n, p, c }) {
-  const k = vorm === 'precies' ? Math.max(1, Math.min(n - 1, Math.round(n * p) + pick([-1, 0, 1]))) : 1;
-  const ctx = [`Bij een spel gooi je ${n} keer met een dobbelsteen`, `${n} sporters doen een dopingtest`, `${n} huurders hebben een bungalow geboekt`][c];
-  const wat = ['een zes', 'een positieve test', 'dat de huurder komt opdagen'][c];
-  const pp = c === 0 ? 1 / 6 : c === 1 ? Math.min(p, 0.3) : Math.max(p, 0.7), ptxt = c === 0 ? '1/6' : nl(pp);
-  const ans = vorm === 'precies' ? binom(n, pp, k) : vorm === 'hoogstens' ? binom(n, pp, 0) + binom(n, pp, 1) : 1 - binom(n, pp, 0);
-  const vraag = vorm === 'precies' ? `precies ${k} keer ${wat}` : vorm === 'hoogstens' ? `hoogstens 1 keer ${wat}` : `minstens 1 keer ${wat}`;
+  const C = BINOM_CTX[c] || BINOM_CTX[0];
+  const pp = c === 0 ? 1 / 6 : p, ptxt = C.ptxt || nl(pp), qtxt = c === 0 ? '5/6' : nl(1 - pp);
+  const ptex = c === 0 ? '\\tfrac16' : td(pp), qtex = c === 0 ? '\\tfrac56' : td(1 - pp);
+  const k = vorm === 'precies' ? Math.max(1, Math.min(n - 1, Math.round(n * pp) + pick([-1, 0, 1]))) : 1;
+  const P = j => binom(n, pp, j), d4 = x => dec(x, 4).replace(',', '{,}');
+  const ans = vorm === 'precies' ? P(k) : vorm === 'hoogstens' ? P(0) + P(1) : 1 - P(0);
+  const vraag = vorm === 'precies' ? C.vraag(k) : vorm === 'hoogstens' ? C.hoog : C.min;
   const steps = [
-    mc('Binomiaal?', 'Welke verdeling hoort hierbij?', [
-      opt(`Binomiaal met n = ${n} en p = ${ptxt}`, true, `Klopt: ${n} keer hetzelfde, steeds dezelfde kans, onafhankelijk.`),
-      opt(`Binomiaal met n = ${ptxt} en p = ${n}`, false, 'n is het aantal keer, p de kans per keer.'),
-      opt('Normaal verdeeld', false, 'Je telt een aantal keer succes: dat is binomiaal.'),
-    ], { th: ['kans-binom'], write: [`X \\sim \\text{Bin}(n = ${n},\\; p = ${c === 0 ? '\\tfrac16' : td(pp)})`] }),
+    mc('Verdeling', `X is ${C.X}. Welke verdeling heeft X?`, [
+      opt(`Binomiaal, met n = ${n} en p = ${ptxt}`, true, `Klopt. Je doet ${n} keer hetzelfde, met steeds dezelfde kans ${ptxt}, en je telt hoe vaak het lukt.`),
+      opt(`Binomiaal, met n = ${ptxt} en p = ${n}`, false, 'Je hebt n en p omgedraaid. n is het aantal keer, dus een heel getal. p is de kans per keer, dus een getal tussen 0 en 1.'),
+      opt('Normaal verdeeld', false, 'De normale verdeling gebruik je voor dingen die je meet, zoals lengte of gewicht. Hier tel je hoe vaak iets gebeurt. Welke verdeling telt?'),
+    ], { th: ['kans-binom'], write: [`X \\sim \\text{Bin}(n = ${n}\\text{, } p = ${ptex})`] }),
   ];
-  if (vorm === 'precies') steps.push(num('Kans', `Bereken P(X = ${k}). Rond af op 4 decimalen.`, [ans], { dp: 4, hint: `(${n} boven ${k}) · p^${k} · (1 − p)^${n - k}`, write: [`P(X = ${k}) = \\binom{${n}}{${k}} \\cdot ${c === 0 ? '(\\tfrac16)' : td(pp)}^{${k}} \\cdot ${c === 0 ? '(\\tfrac56)' : td(1 - pp)}^{${n - k}} \\approx ${dec(ans, 4).replace(',', '{,}')}`] }));
-  else if (vorm === 'hoogstens') steps.push(
-    num('P(X = 0)', 'Bereken P(X = 0). Rond af op 4 decimalen.', [binom(n, pp, 0)], { dp: 4, write: [`P(X = 0) \\approx ${dec(binom(n, pp, 0), 4).replace(',', '{,}')}`] }),
-    num('P(X ≤ 1)', 'Tel P(X = 1) erbij. Rond af op 4 decimalen.', [ans], { dp: 4, hint: 'Hoogstens 1 = 0 of 1.', write: [`P(X \\le 1) = P(X = 0) + P(X = 1) \\approx ${dec(ans, 4).replace(',', '{,}')}`] }));
-  else steps.push(num('Complement', 'Gebruik 1 − P(X = 0). Rond af op 4 decimalen.', [ans], { dp: 4, write: [`P(X \\ge 1) = 1 - P(X = 0) \\approx ${dec(ans, 4).replace(',', '{,}')}`] }));
-  return { type: 'kans', pts: 4, prompt: `${ctx}. De kans op ${wat} is steeds ${ptxt}. Bereken de kans op ${vraag}. Rond af op 4 decimalen.`, steps, final: [{ label: 'P', answers: [ans], dp: 4 }],
-    verify: () => { const pr = Array.from({ length: n + 1 }, (_, j) => binom(n, pp, j)); return near(pr.reduce((s, x) => s + x, 0), 1, 1e-9) && near(vorm === 'precies' ? pr[k] : vorm === 'hoogstens' ? pr[0] + pr[1] : pr.slice(1).reduce((s, x) => s + x, 0), ans, 1e-12); } };
+  if (vorm === 'precies') {
+    const zonder = Math.pow(pp, k) * Math.pow(1 - pp, n - k), om = nCr(n, k) * Math.pow(1 - pp, k) * Math.pow(pp, n - k);
+    steps.push(num('Kans', `Bereken P(X = ${k}). Rond af op 4 decimalen.`, [ans], {
+      dp: 4, intro: 'Nu de formule. Let goed op welke kans bij welk aantal hoort.',
+      hint: `Vul in: (${n} boven ${k}) · ${ptxt}^${k} · ${qtxt}^${n - k}. Het getal "${n} boven ${k}" vind je op je rekenmachine met nCr.`,
+      goed: k === 1 ? `Het stuk (${n} boven 1) = ${n} telt bij welke van de ${n} keer het ene succes valt.` : `Het stuk (${n} boven ${k}) telt op hoeveel manieren die ${k} keer succes over de ${n} keer verdeeld kunnen zijn.`,
+      fouten: [
+        { waarde: zonder, why: `Je bent (${n} boven ${k}) vergeten. Dan reken je maar één volgorde uit, terwijl ${k === 1 ? 'dat ene succes bij elke keer kan vallen' : `de ${k} keer succes op veel plekken kunnen vallen`}.` },
+        { waarde: om, why: `Je hebt ${ptxt} en ${qtxt} omgedraaid. De kans op succes, ${ptxt}, hoort bij de ${k} keer succes.` },
+      ],
+      write: [`P(X = ${k}) = \\binom{${n}}{${k}} \\cdot (${ptex})^{${k}} \\cdot (${qtex})^{${n - k}} \\approx ${d4(ans)}`] }));
+  } else if (vorm === 'hoogstens') {
+    steps.push(
+      mc('Hoogstens', '"Hoogstens 1" betekent:', [
+        opt('0 of 1 keer', true, 'Klopt. Hoogstens 1 is 1 of minder, en 0 telt dus ook mee.'),
+        opt('Precies 1 keer', false, 'Dan zou er "precies 1" staan. Hoogstens 1 betekent 1 of minder. Wat valt daar nog meer onder?'),
+        opt('1 keer of vaker', false, 'Dat is "minstens 1". Hoogstens is juist de andere kant op: 1 of minder.'),
+      ], { keepOrder: true, intro: 'Hier gaat het vaak mis, dus we kijken eerst goed naar het woord "hoogstens".', write: [`P(X \\le 1) = P(X = 0) + P(X = 1)`] }),
+      num('P(X = 0)', 'Bereken eerst P(X = 0). Rond af op 4 decimalen.', [P(0)], { dp: 4, hint: `Nul keer succes betekent ${n} keer mislukt: ${qtxt}^${n}.`, goed: `Dat is de kans dat het alle ${n} keer misgaat.`, write: [`P(X = 0) = (${qtex})^{${n}} \\approx ${d4(P(0))}`] }),
+      num('P(X ≤ 1)', 'Tel P(X = 1) erbij op. Rond af op 4 decimalen.', [ans], { dp: 4, hint: `P(X = 1) = ${n} · ${ptxt} · ${qtxt}^${n - 1}.`,
+        goed: 'Je hebt de kansen op 0 en op 1 keer bij elkaar opgeteld.',
+        fouten: [{ waarde: P(1), why: 'Dit is alleen P(X = 1). Bij hoogstens 1 hoort ook P(X = 0). Tel die er nog bij op.' }, { waarde: 1 - ans, why: 'Dit is juist de kans op 2 keer of meer. Hoogstens 1 is P(X = 0) + P(X = 1).' }],
+        write: [`P(X \\le 1) \\approx ${d4(P(0))} + ${d4(P(1))} \\approx ${d4(ans)}`] }));
+  } else {
+    steps.push(
+      mc('Minstens', 'Hoe bereken je "minstens 1" het snelst?', [
+        opt('1 − P(X = 0)', true, 'Klopt. Het enige geval dat niet meetelt, is 0 keer. Dat haal je van 1 af.'),
+        opt('P(X = 1)', false, 'Dat is precies 1 keer. Minstens 1 is ook 2, 3 of meer keer.'),
+        opt(`P(X = 1) + P(X = 2) + … + P(X = ${n})`, false, `Dat klopt wel, maar dan reken je ${n} kansen uit. Het kan veel sneller: welk geval telt níet mee?`),
+      ], { keepOrder: true, intro: 'Bij "minstens 1" is er een handige omweg.', write: [`P(X \\ge 1) = 1 - P(X = 0)`] }),
+      num('Antwoord', 'Bereken P(X ≥ 1). Rond af op 4 decimalen.', [ans], { dp: 4, hint: `P(X = 0) = ${qtxt}^${n}. Trek dat af van 1.`,
+        goed: 'Via de complementregel hoef je maar één kans uit te rekenen.',
+        fouten: [{ waarde: P(0), why: 'Dit is P(X = 0): de kans dat het nooit lukt. Die moet je nog van 1 aftrekken.' }, { waarde: P(1), why: 'Dit is de kans op precies 1 keer. Minstens 1 is ook 2, 3 of meer keer.' }],
+        write: [`P(X \\ge 1) = 1 - (${qtex})^{${n}} \\approx ${d4(ans)}`] }));
+  }
+  const prompt = `${C.opzet(n)} ${C.kans(ptxt)}`.trim() + ` Bereken de kans dat ${vraag}. Rond af op 4 decimalen.`;
+  return { type: 'kans', pts: 4, prompt, steps, final: [{ label: 'P', answers: [ans], dp: 4 }],
+    verify: () => { const pr = Array.from({ length: n + 1 }, (_, j) => P(j)); return near(pr.reduce((t, x) => t + x, 0), 1, 1e-9) && near(vorm === 'precies' ? pr[k] : vorm === 'hoogstens' ? pr[0] + pr[1] : pr.slice(1).reduce((t, x) => t + x, 0), ans, 1e-12) && ans > 0.00005; } };
 }
 
 /* ---------- kansverdeling en verwachte winst ---------- */

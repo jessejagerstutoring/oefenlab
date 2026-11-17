@@ -212,10 +212,28 @@ function maakOnderdeel({ onderdeel, gens, home, opgaven, theorie, plotSpec, plan
     },
     opgaven: opg.meta,
     maakOpgave: opg.maak,
-    checkAns,
+    checkAns, diagnose,
     ansText: antwoordTekst || ansDec,
     plotSpec: plotSpec || (() => null),
   };
+}
+/* Reeks van 5: korte sommen met één antwoord, voor handigheden (STIJLGIDS.md hoofdstuk 8).
+ * REEKS[vaardigheid]() geeft { vraag, answers, dp, hint, goed, fouten?: [{ waarde, why }] }. */
+const REEKS = {};
+
+/* De kop van de feedback zegt al 'Klopt'; begint de uitleg daar ook mee, dan halen we dat weg. */
+const zonderKlopt = t => String(t || '').replace(/^\s*(Klopt|Precies|Juist|Goed)\s*[.:!]\s*/, '').replace(/^./, c => c.toUpperCase());
+
+/* Bekende denkfout herkennen bij een rekenstap. Een stap kan `fouten: [{ waarde, why }]` hebben: komt het antwoord van de
+ * leerling (op de gevraagde afronding) overeen met zo'n waarde, dan geeft de trainer die uitleg in plaats van een
+ * algemene zin. Geeft null als er niets herkend wordt. */
+function diagnose(step, txt) {
+  if (!step || !step.fouten || !step.fouten.length) return null;
+  const vals = parseNums(String(txt).trim().toLowerCase());
+  if (!vals || vals.length !== 1) return null;
+  const tol = 0.5 * Math.pow(10, -(step.dp ?? 3)) + 1e-9;
+  const f = step.fouten.find(x => Number.isFinite(x.waarde) && Math.abs(vals[0] - x.waarde) <= tol && !(step.answers || []).some(a => Math.abs(a - x.waarde) <= tol));
+  return f ? f.why : null;
 }
 /* getallen netjes in een zin: 1234,5 en 1,25 */
 const nl = (x, dp = 2) => { let s = dec(x, dp); if (s.includes(',')) s = s.replace(/0+$/, '').replace(/,$/, ''); return s; };
@@ -246,7 +264,7 @@ function maakTentamen() {
     opgaven: { tentamen: { titel: 'Oefententamen', soort: 'Heel tentamen', vragen: proef.delen.length, punten: proef.delen.reduce((s, d) => s + d.pts, 0) } },
     maakOpgave: maak,
     makeProblem: () => { throw new Error('Een oefententamen bestaat alleen uit tentamenopgaven'); },
-    checkAns, ansText: ansDec, plotSpec: () => null,
+    checkAns, diagnose, ansText: ansDec, plotSpec: () => null,
   };
 }
 

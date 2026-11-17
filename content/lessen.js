@@ -156,32 +156,71 @@ function kortIdee(html) {
   return uit.join('');
 }
 
+/* Soort vaardigheid (GLOSSARY.md): een begripsvaardigheid krijgt meer uitleg, een handigheid een korte les en een reeks. */
+const LES_BEGRIP = new Set(['rijen', 'opt-formule', 'opt-extreem', 'opt-helling', 'kans-tellen', 'kans-boom', 'kans-kruistabel', 'kans-binom',
+  'kans-verwachting', 'nv-vuistregels', 'nv-som', 'nv-vergelijk', 'nv-binom', 'toets-hyp', 'toets-param', 'toets-conclusie', 'sin-abcd',
+  'groei-model', 'groei-grens', 'groei-snelheid']);
+const lesSoort = id => (LES_BEGRIP.has(id) ? 'begrip' : 'handigheid');
+
+/* Met de hand geschreven lesteksten in docententaal (STIJLGIDS.md hoofdstuk 8). Een vaardigheid met een tekst hier krijgt
+ * de nieuwe opbouw; de andere houden voorlopig de algemene opbouw.
+ *   begrip:      waarom (een herkenbare situatie), idee, valkuil (keuzevraag die de verkeerde aanpak uitlokt)
+ *   handigheid:  zo (het hele idee op één scherm), valkuil (één zin onder het voorbeeld) */
+const LES_TEKST = {
+  'kans-binom': {
+    waarom: `<p>Je gooit tien keer met een dobbelsteen. Hoe groot is de kans dat je precies twee keer zes gooit?</p>
+      <p>Je zou kunnen denken: \\((\\tfrac16)^2 \\cdot (\\tfrac56)^8\\). Dat is de kans dat de eerste twee worpen een zes zijn en de rest niet.</p>
+      <p>Maar de twee zessen kunnen ook bij worp 3 en 7 vallen. Of bij worp 1 en 10. Elke volgorde heeft dezelfde kans, dus je moet nog tellen <b>hoeveel volgordes</b> er zijn.</p>`,
+    idee: `<p>Dat tellen doet \\(\\binom{10}{2}\\), op je rekenmachine 10 nCr 2. Dat zijn 45 volgordes. Zo kom je bij de formule:</p>
+      <p class="nb">\\(P(X = k) = \\binom{n}{k} \\cdot p^k \\cdot (1 - p)^{n - k}\\)</p>
+      <p>Je mag hem gebruiken als drie dingen kloppen: je doet iets een <b>vast aantal keer</b>, de kans is <b>elke keer hetzelfde</b>, en de keren hebben <b>geen invloed op elkaar</b>.</p>`,
+    valkuil: { q: 'Je trekt 3 kaarten uit een stapel van 52 en legt ze niet terug. Je telt hoeveel harten je hebt. Is dat aantal binomiaal verdeeld?', opties: [
+      { h: 'Ja: je trekt 3 keer en telt de harten', ok: false, why: 'Het aantal keer ligt vast, dat klopt. Maar kijk naar de kans: is die bij de tweede kaart nog steeds 13 op 52?' },
+      { h: 'Ja: de kans op harten is 1/4', ok: false, why: 'Bij de eerste kaart wel. Maar was die kaart harten, dan zijn er nog 12 harten over van de 51 kaarten. De kans verandert dus.' },
+      { h: 'Nee: na elke kaart verandert de kans', ok: true, why: 'Precies. Zonder terugleggen is de kans niet elke keer hetzelfde, dus het is niet binomiaal. Met terugleggen zou het wel kloppen.' },
+    ] },
+  },
+  procent: {
+    zo: `<p>Twintig euro erbij is veel op een broodje, maar weinig op een auto. Daarom reken je een verandering om naar procenten van <b>waar je vandaan komt</b>.</p>
+      <p class="nb">\\(\\dfrac{\\text{nieuw} - \\text{oud}}{\\text{oud}} \\cdot 100\\)</p>
+      <p>Een negatief antwoord betekent een daling.</p>`,
+    valkuil: 'Deel nooit door de nieuwe waarde. Het percentage gaat altijd over het begin.',
+  },
+};
+
 /* Een les in de stijl van Brilliant: per scherm één korte gedachte, en zoveel mogelijk zelf doen.
- *   1 intro      wat is het, in één zin, en hoe zie je het in een vraag
- *   2 idee       de kern plus één formule
- *   3 speel      een grafiek met schuifjes en een opdracht (als die er is)
- *   4 voorbeeld  voorgerekend, regel voor regel
- *   5 beurt      jouw beurt: een makkelijke oefensom van deze vaardigheid, stap voor stap met feedback
- *   6 letop      de valkuil en het stappenplan in het kort
- *   7 klaar      door naar de oefensommen */
+ *   begrip (met tekst):     intro · waarom · idee · speel · valkuil · voorbeeld · jouw beurt · onthoud dit · klaar
+ *   handigheid (met tekst): intro (zo werkt het) · voorbeeld (met valkuil) · jouw beurt · klaar (reeks van 5)
+ *   zonder tekst:           intro · idee · speel · voorbeeld · jouw beurt · onthoud dit · klaar */
 function maakLes(id) {
   const v = VAK.vaardigheden[id];
   if (!v) return null;
   const n = typeof NASLAG !== 'undefined' ? NASLAG[id] : null;
   const o = VAK.onderdelen.find(x => x.id === v.onderdeel);
-  const kaarten = [];
-  kaarten.push({ t: 'intro', titel: v.titel, kort: v.kort, herken: v.herken });
-  if (n && n.idee) kaarten.push({ t: 'uitleg', titel: 'Het idee', html: kortIdee(n.idee) });
-  const sp = LES_SPEEL[id];
-  if (sp) kaarten.push({ t: 'speel', widget: sp.widget, start: { ...sp.start }, doel: sp.doel || null,
-    titel: sp.doel ? 'Probeer het zelf' : 'Speel ermee', uitleg: sp.doel ? '' : 'Verschuif de schuifjes en kijk wat er gebeurt.' });
+  const T = LES_TEKST[id], soort = lesSoort(id), sp = LES_SPEEL[id];
   const vb = n && n.voorbeelden && n.voorbeelden.length ? n.voorbeelden[0] : null;
-  if (vb) kaarten.push({ t: 'voorbeeld', titel: 'Zo gaat het', vraag: vb.vraag, regels: vb.regels || [] });
-  kaarten.push({ t: 'beurt', titel: 'Jouw beurt', vaardigheid: id });
-  const st = (n && n.stappen) || v.stappen;
-  kaarten.push({ t: 'letop', titel: 'Onthoud dit', stappen: st, valkuil: (n && n.fouten && n.fouten[0]) || v.valkuil });
-  kaarten.push({ t: 'klaar', titel: 'Klaar voor de oefensommen', tentamen: n ? n.tentamen : v.herken });
-  return { id, titel: v.titel, onderdeel: o, kaarten };
+  const st = (n && n.stappen) || v.stappen, valkuil = (n && n.fouten && n.fouten[0]) || v.valkuil;
+  const speel = () => sp && { t: 'speel', widget: sp.widget, start: { ...sp.start }, doel: sp.doel || null,
+    titel: sp.doel ? 'Probeer het zelf' : 'Speel ermee', uitleg: sp.doel ? '' : 'Verschuif de schuifjes en kijk wat er gebeurt.' };
+  const kaarten = [];
+  if (T && soort === 'handigheid') {
+    kaarten.push({ t: 'intro', titel: v.titel, kort: v.kort, herken: v.herken, html: T.zo });
+    if (vb) kaarten.push({ t: 'voorbeeld', titel: 'Zo gaat het', vraag: vb.vraag, regels: vb.regels || [], valkuil: T.valkuil });
+    kaarten.push({ t: 'beurt', titel: 'Jouw beurt', vaardigheid: id });
+    kaarten.push({ t: 'klaar', titel: 'Nu oefenen', tentamen: n ? n.tentamen : v.herken, reeks: typeof REEKS !== 'undefined' && !!REEKS[id] });
+  } else {
+    kaarten.push({ t: 'intro', titel: v.titel, kort: v.kort, herken: v.herken });
+    if (T && T.waarom) kaarten.push({ t: 'uitleg', titel: 'Eerst een situatie', html: T.waarom });
+    if (T && T.idee) kaarten.push({ t: 'uitleg', titel: 'Het idee', html: T.idee });
+    else if (n && n.idee) kaarten.push({ t: 'uitleg', titel: 'Het idee', html: kortIdee(n.idee) });
+    if (sp) kaarten.push(speel());
+    if (T && T.valkuil && T.valkuil.opties) kaarten.push({ t: 'vraag', titel: 'Even checken', q: T.valkuil.q, opties: T.valkuil.opties });
+    if (vb) kaarten.push({ t: 'voorbeeld', titel: 'Zo gaat het', vraag: vb.vraag, regels: vb.regels || [] });
+    kaarten.push({ t: 'beurt', titel: 'Jouw beurt', vaardigheid: id });
+    kaarten.push({ t: 'letop', titel: 'Onthoud dit', stappen: st, valkuil });
+    kaarten.push({ t: 'klaar', titel: 'Klaar voor de oefensommen', tentamen: n ? n.tentamen : v.herken });
+  }
+  return { id, titel: v.titel, soort, onderdeel: o, kaarten };
 }
 
 /* De oefensom voor 'jouw beurt': een bouwer van deze vaardigheid (geen toon-aan-variant), op basisniveau. */
@@ -196,4 +235,4 @@ function lesBeurt(id) {
   const steps = p.steps.filter(x => x.label !== 'Herkennen');
   return { prompt: p.prompt, steps: steps.slice(0, Math.min(3, steps.length)), alle: steps.length, pts: p.pts, C };
 }
-if (typeof module !== 'undefined') module.exports = { LES_SPEEL, maakLes, lesBeurt, lesPhi, lesArgmaxBinom };
+if (typeof module !== 'undefined') module.exports = { LES_SPEEL, LES_TEKST, lesSoort, maakLes, lesBeurt, lesPhi, lesArgmaxBinom };

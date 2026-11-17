@@ -27,6 +27,13 @@ with sync_playwright() as pw:
                     pg.click('#les-controleer'); pg.wait_for_timeout(60)
                     pg.click('#les-toon'); stats['laat_zien'] += 1; pg.wait_for_timeout(60)
                 if 'ok' not in (pg.get_attribute('#les-fb', 'class') or ''): fouten.append(f'{vid}: opdracht na "Laat zien" niet goed')
+            if t == 'vraag':
+                for j in range(pg.locator('.les-opties .opt').count()):
+                    knop = pg.locator('.les-opties .opt').nth(j)
+                    if knop.is_disabled(): continue
+                    knop.click(); pg.wait_for_timeout(40)
+                    if 'ok' in (pg.get_attribute('#les-fb', 'class') or ''): break
+                if pg.is_disabled('#les-verder'): fouten.append(f'{vid}: valkuilvraag niet goed te beantwoorden')
             if t == 'beurt':
                 stats['beurten'] += 1
                 for _ in range(12):
@@ -67,7 +74,23 @@ with sync_playwright() as pw:
     na_les = pg.locator('#les-keuze[open]').count()
     pg.goto(BASE + 'index.html'); pg.wait_for_timeout(600)
     banner = pg.locator('.pad-stap').first.inner_text() if pg.locator('.pad-stap').count() else ''
+    # reeks van 5: vijf sommen, met één keer een bekende denkfout
+    pg.goto(BASE + 'oefenen.html?o=algebra#reeks-procent'); pg.wait_for_selector('#r-inp')
+    diag_reeks = ''
+    for i in range(5):
+        pg.fill('#r-inp', '999999'); pg.click('#r-check'); pg.wait_for_timeout(80)
+        if i == 0: diag_reeks = pg.inner_text('#r-fb')
+        pg.fill('#r-inp', '999998'); pg.click('#r-check'); pg.wait_for_timeout(80)
+        pg.click('#r-next'); pg.wait_for_timeout(150)
+    eind_reeks = pg.inner_text('.reeks-score') if pg.locator('.reeks-score').count() else ''
+    # denkfout in een oefensom: binomiaal zonder (n boven k)
+    pg.goto(BASE + 'oefenen.html?o=kansrekening'); pg.wait_for_timeout(500)
+    diag_som = pg.evaluate("""(() => { const C = ONDERDEEL.kans; for (let i = 0; i < 50; i++) { const P = C.makeProblem('kBinom', null, null, 1); const S = P.steps.find(s => s.fouten && s.fouten.length); if (S) return C.diagnose(S, String(S.fouten[0].waarde).replace('.', ',')); } return ''; })()""")
     br.close()
+print('reeks: denkfout-feedback =', diag_reeks.replace(chr(10), ' ')[:120], '| eindscherm =', eind_reeks.replace(chr(10), ' '))
+print('oefensom: denkfout herkend =', (diag_som or '')[:100])
+if not eind_reeks: fouten.append('reeks van 5 komt niet bij het eindscherm')
+if not diag_som: fouten.append('denkfout in de binomiale som niet herkend')
 print(json.dumps(stats), f'| lijst: {af} vinkjes van {len(ids)}')
 print(f'keuze bij nieuwe vaardigheid: {keuze} | na "meteen oefenen" in oefenscherm: {oefent} | tweede keer geen keuze: {tweede == 0} | na gevolgde les geen keuze: {na_les == 0}')
 print('vakoverzicht, stap 1:', banner.replace(chr(10), ' / ')[:160])

@@ -197,17 +197,63 @@ animaties naar ~0 s. Dat blok neem je letterlijk over.
 
 ---
 
-## 8. Teksten en toon
+## 8. Schrijfwijzer: teksten en toon
 
-- Spreek de leerling aan met **je**. Gebruik korte zinnen, actieve werkwoorden en B1-niveau.
-- **Knoppen** zeggen wat er gebeurt: "Begin met oefenen", "Volgende stap", "Bekijk je score". Gebruik geen "OK",
-  "Verzenden" of "Klik hier".
-- **Goed**: een korte, wisselende kop: "Goed zo!", "Precies!", "Netjes!", "Sterk gedaan!". **Fout**: nooit "fout", maar
-  "Nog niet helemaal", "Bijna!" of "Kijk nog eens", met daarna één zin die helpt.
-- **Lege staat en fouten**: zeg wat de leerling nu moet doen ("Vul eerst een antwoord in.").
-- **Hover-teksten**: één zin van hooguit ~10 woorden, met daaronder rustig een telling.
-- Gebruik een decimale komma, de Nederlandse notatie en de termen van het examen.
-- Gebruik geen uitroeptekens buiten feedback en geen emoji. "We" mag alleen op informatieve pagina's.
+De leerling moet het gevoel hebben dat er een vriendelijke docent naast zit: iemand die rustig uitlegt, ziet wat je
+waarschijnlijk dacht, en je net genoeg helpt om zelf verder te kunnen. De begrippen (les, naslag, begeleiding,
+tentamentaal, docententaal, begripsvaardigheid, handigheid) staan in `GLOSSARY.md`.
+
+### 8.1 Wie praat er
+
+- De docent zegt **je** tegen de leerling, en **we** als jullie samen een stap zetten ("We kijken eerst wat je telt").
+  Nooit "ik", geen mascotte, geen naam.
+- **Taalniveau B1.** Veel CCVX-leerlingen hebben een andere moedertaal, of doen na jaren weer wiskunde. Dus: korte zinnen,
+  één gedachte per zin, gewone woorden. Een vakwoord leg je de eerste keer kort uit.
+- **Warm en volwassen.** Niet kinderachtig, geen emoji, zuinig met uitroeptekens.
+
+### 8.2 Twee soorten taal
+
+| | Waar | Hoe |
+|---|---|---|
+| **Tentamentaal** | het verhaal en de eindvraag van een som | Zoals op het tentamen ("Bereken", "Toon aan", "Rond af op"), maar in goedlopend Nederlands. Zo oefent de leerling ook het lezen van tentamenvragen. |
+| **Docententaal** | les, naslag, en alle begeleiding: de vraag per stap, hint, feedback, tussenzinnen | Zoals hierboven in 8.1. |
+
+### 8.3 Feedback
+
+- **Bij goed:** zeg wát er goed was. De kop is kort en rustig ("Klopt"); de zin eronder geeft de reden.
+- **Bij fout:** de kop is "Nog niet". Daaronder benoem je wat de leerling waarschijnlijk dacht, en geef je een duwtje in
+  plaats van het antwoord. Bij rekenstappen herkent de trainer bekende denkfouten (`fouten: [{ waarde, why }]`).
+- **Maximaal twee korte zinnen.** Na de tweede fout mag de leerling het antwoord zien, met uitleg.
+- **Geen losse lofwoorden** zoals "Netjes!" of "Sterk!". Warme zinnen komen alleen op vaste momenten: na drie goed op rij,
+  als het na een fout toch lukt ("Zie je, zo lukt het wel"), en aan het eind van een som of reeks.
+
+### 8.4 Uitleg tegenover oefenen
+
+- **Begripsvaardigheid** (iets wat je moet snappen, waarbij vaak de verkeerde aanpak wordt gekozen): de les begint met een
+  herkenbare situatie, dan het idee, de grafiek, en een valkuilvraag die precies de verkeerde aanpak uitlokt. In de som
+  kleine stappen, met een tussenzin vóór de lastige stap.
+- **Handigheid** (iets wat je door herhaling leert): een korte les ("zo werkt het", één voorbeeld met de valkuil eronder,
+  meteen zelf proberen), daarna een **reeks van 5** korte sommen. In de som grote stappen; denkfouten vangt de
+  feedback op in plaats van een aparte keuzevraag.
+- Een som heeft hooguit ongeveer 4 stappen. Niveau en punten blijven gelijk aan het tentamen.
+
+### 8.5 Voor en na
+
+| Voor | Na |
+|---|---|
+| *De kans op dat de huurder komt opdagen is steeds 0,7. Bereken de kans op precies 2 keer dat de huurder komt opdagen.* | *Een vakantiepark heeft voor het weekend 10 bungalows verhuurd. De kans dat een huurder ook echt komt, is 0,7. Bereken de kans dat precies 6 huurders komen.* |
+| Fout gekozen "Normaal verdeeld": *Je telt een aantal keer succes: dat is binomiaal.* | *De normale verdeling gebruik je voor dingen die je meet, zoals lengte of gewicht. Hier tel je hoe vaak iets gebeurt. Welke verdeling telt?* |
+| Goed: *Netjes!* | *Klopt. Je doet 10 keer hetzelfde, met steeds dezelfde kans 0,7, en je telt hoe vaak het lukt.* |
+| Fout getal: *Ik kan dit niet goed lezen* of alleen *Nog niet helemaal* | *Je bent (10 boven 6) vergeten. Dan reken je maar één volgorde uit, terwijl de 6 keer succes op veel plekken kunnen vallen.* |
+| *n keer hetzelfde experiment met kans p: P(X = k) = (n boven k) · p^k · (1 − p)^(n − k).* | *Je doet iets n keer, met elke keer dezelfde kans p. Je telt hoe vaak het lukt. Dat aantal heet X, en X is binomiaal verdeeld.* |
+
+### 8.6 Overige teksten
+
+- **Knoppen** zeggen wat er gebeurt: "Begin met oefenen", "Volgende stap", "Bekijk je score". Geen "OK", "Verzenden" of
+  "Klik hier".
+- **Lege staat en invoerfouten:** zeg wat de leerling nu moet doen ("Vul eerst een antwoord in.").
+- **Hover-teksten:** één zin van hooguit ongeveer 10 woorden.
+- Decimale komma, Nederlandse notatie, en de termen van het tentamen.
 
 ---
 

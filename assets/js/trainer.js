@@ -26,8 +26,14 @@
   const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
   const LEVELS = [['1', 'Basis'], ['2', 'Tentamen'], ['3', 'Pittig']];
   const MODES = [['step', 'Stap voor stap'], ['self', 'Helemaal zelf']];
-  const PRAISE = ['Helemaal goed!', 'Goed zo!', 'Precies!', 'Ja, dat klopt!', 'Netjes!', 'Sterk gedaan!'];
-  const NUDGE = ['Nog niet helemaal', 'Bijna!', 'Kijk nog eens'];
+  /* Feedback in docententaal (zie STIJLGIDS.md, hoofdstuk 8): geen losse lofwoorden. De kop is kort en neutraal; de zin
+   * eronder zegt wát er goed of fout was. Warme zinnen alleen op vaste momenten (zie kopGoed). */
+  const KOP = {
+    goed: 'Klopt',
+    hersteld: ['Zie je, zo lukt het wel', 'Nu klopt het', 'Goed dat je doorzette'],
+    rij: ['Drie goed op rij', 'Je zit lekker in je ritme', 'Dit gaat goed'],
+    fout: 'Nog niet',
+  };
   const HIER = location.pathname + location.search; // ?o=kans hoort bij de pagina
 
   const st = {
@@ -86,14 +92,15 @@
   /* ---------- schermen ---------- */
   function setView(v, push = true) {
     st.view = v;
-    ['home', 'practice', 'learn'].forEach(k => { if ($('v-' + k)) $('v-' + k).hidden = v !== k; });
+    ['home', 'practice', 'learn', 'reeks'].forEach(k => { if ($('v-' + k)) $('v-' + k).hidden = v !== k; });
     const prac = v === 'practice';
     $('h-home').hidden = prac; $('h-close').hidden = !prac;
-    if (v === 'learn') { $('h-home').hidden = false; }
+    if (v === 'learn' || v === 'reeks') { $('h-home').hidden = false; }
     $('h-bar').hidden = !prac || st.mode !== 'step'; $('h-count').hidden = !prac || st.mode !== 'step'; $('h-mode').hidden = !prac || st.mode === 'step';
     if (!prac) hideBar();
     if (v === 'home') renderHome();
     if (v === 'learn') renderLearn();
+    if (v === 'reeks') renderReeks();
     replay($('v-' + v), 'view-in');
     window.scrollTo(0, 0);
     if (push) { try { history.pushState({ v }, '', v === 'home' ? HIER : HIER + '#' + ({ practice: 'oefenen', learn: 'uitleg' })[v]); } catch (e) {} }
@@ -244,15 +251,76 @@
           ${v.voorbeeld.regels.length > 1 ? `<button class="btn" id="l-more">Volgende regel ${ICON.arrow}</button>` : ''}</section>
         <section class="lcard lwarn"><h2>Let op</h2><p>${v.valkuil}</p></section>
       </div>
-      <div class="learn-act">${t ? `<button class="btn primary big" id="l-go">Oefen deze vaardigheid ${ICON.arrow}</button>` : ''}<a class="btn big" href="leren.html?v=${id}">${lesGevolgd(id) ? 'Les nog eens volgen' : 'Volg de les'}</a><a class="btn big ghost" href="naslag.html#${id}">${ICON.book}Lees alles over dit onderwerp</a></div>`;
+      <div class="learn-act">${t ? `<button class="btn primary big" id="l-go">Oefen deze vaardigheid ${ICON.arrow}</button>` : ''}${heeftReeks(id) ? '<button class="btn big" id="l-reeks">Reeks van 5</button>' : ''}<a class="btn big" href="leren.html?v=${id}">${lesGevolgd(id) ? 'Les nog eens volgen' : 'Volg de les'}</a><a class="btn big ghost" href="naslag.html#${id}">${ICON.book}Lees alles over dit onderwerp</a></div>`;
     $('l-back').onclick = () => $('h-close').onclick();
     if ($('l-go')) $('l-go').onclick = () => startPractice({ source: 'new', topic: id });
+    if ($('l-reeks')) $('l-reeks').onclick = () => startReeks(id);
     if ($('l-more')) $('l-more').onclick = () => {
       const next = $('l-uitw').querySelector('li[hidden]');
       if (next) { next.hidden = false; replay(next, 'view-in'); }
       if (!$('l-uitw').querySelector('li[hidden]')) $('l-more').hidden = true;
     };
     typeset(el);
+  }
+
+  /* ---------- reeks van 5 ----------
+   * Voor handigheden: vijf korte sommen met één antwoord achter elkaar, direct feedback, en aan het eind een score.
+   * De sommen komen uit REEKS[vaardigheid] (content/gedeeld.js). De beste score per vaardigheid bewaren we in de prefs. */
+  const heeftReeks = id => typeof REEKS !== 'undefined' && !!REEKS[id];
+  function startReeks(id) { st.reeks = { id, i: 0, goed: 0, som: REEKS[id](), tries: 0, af: false, uitslag: [] }; setView('reeks'); }
+  function renderReeks() {
+    const R = st.reeks, el = $('v-reeks'), v = skillInfo(R.id), o = VK.onderdelen.find(x => x.id === v.onderdeel);
+    const stip = i => `<i class="${i < R.uitslag.length ? (R.uitslag[i] ? 'g' : 'f') : i === R.i ? 'nu' : ''}"></i>`;
+    if (R.i >= 5) {
+      const best = Math.max(R.goed, (V.prefs.reeks || {})[R.id] || 0);
+      V.setPrefs({ reeks: { ...(V.prefs.reeks || {}), [R.id]: best } });
+      const zin = R.goed === 5 ? 'Alle vijf goed. Dit zit erin.' : R.goed >= 3 ? 'Goed bezig. Nog een reeks, en het zit erin.' : 'Dit vraagt nog wat oefening. Kijk nog even naar het voorbeeld in de les en probeer het daarna opnieuw.';
+      el.innerHTML = `<section class="reeks-kaart klaar" style="--c:${o.kleur};--s:${o.zacht}">${R.goed === 5 ? confetti() : ''}
+        <span class="eyebrow" style="color:${o.kleur}">${v.titel} · reeks van 5</span>
+        <div class="reeks-score"><b>${R.goed}</b><span>van de 5 goed</span></div>
+        <div class="reeks-stippen" aria-hidden="true">${[0, 1, 2, 3, 4].map(stip).join('')}</div>
+        <p class="ask">${zin}</p>
+        <div class="row"><button class="btn primary big" id="r-weer">Nog een reeks ${ICON.arrow}</button>${topicOf(R.id) ? '<button class="btn big" id="r-som">Een hele tentamensom</button>' : ''}<button class="btn big ghost" id="r-terug">Terug</button></div></section>`;
+      $('r-weer').onclick = () => startReeks(R.id);
+      if ($('r-som')) $('r-som').onclick = () => startPractice({ source: 'new', topic: R.id });
+      $('r-terug').onclick = () => setView('home');
+      $('r-weer').focus({ preventScroll: true });
+      return;
+    }
+    const S = R.som;
+    el.innerHTML = `<section class="reeks-kaart" style="--c:${o.kleur};--s:${o.zacht}">
+        <div class="reeks-top"><span class="eyebrow" style="color:${o.kleur}">${v.titel} · reeks van 5</span><span class="reeks-stippen" aria-label="Som ${R.i + 1} van 5">${[0, 1, 2, 3, 4].map(stip).join('')}</span></div>
+        <p class="reeks-vraag">${S.vraag}</p>
+        <form class="field" id="r-form"><input id="r-inp" inputmode="decimal" autocomplete="off" placeholder="Jouw antwoord" aria-label="Jouw antwoord"><button class="btn primary big" id="r-check">Controleer</button></form>
+        <div class="reeks-fb" id="r-fb" role="status"></div>
+      </section>`;
+    const fb = $('r-fb'), inp = $('r-inp');
+    const volgende = () => { R.i++; R.som = R.i < 5 ? REEKS[R.id]() : null; R.tries = 0; R.af = false; renderReeks(); };
+    const klaar = (ok, tekst) => {
+      R.af = true; R.uitslag.push(ok); if (ok) R.goed++;
+      inp.disabled = true;
+      fb.className = `reeks-fb ${ok ? 'ok' : 'toon'}`;
+      fb.innerHTML = `<span><b>${ok ? (R.tries ? pickOne(KOP.hersteld) : KOP.goed) : 'Zo zit het'}.</b> ${tekst}</span><button class="btn primary" id="r-next" type="button">${R.i < 4 ? 'Volgende' : 'Bekijk je score'} ${ICON.arrow}</button>`;
+      $('r-check').hidden = true;
+      $('r-next').onclick = volgende; $('r-next').focus({ preventScroll: true });
+      typeset(fb);
+    };
+    $('r-form').onsubmit = e => {
+      e.preventDefault();
+      if (R.af) return volgende();
+      const r = C.checkAns(S.answers, inp.value, S.dp);
+      if (r.ok) return klaar(true, S.goed);
+      if (r.msg === 'Vul eerst een antwoord in.') { fb.className = 'reeks-fb no'; fb.textContent = r.msg; return; }
+      R.tries++;
+      replay(inp, 'shake');
+      if (R.tries >= 2) return klaar(false, `Het antwoord is ${C.ansText(S.answers, S.dp)}. ${S.goed}`);
+      const diag = C.diagnose({ fouten: S.fouten, dp: S.dp, answers: S.answers }, inp.value);
+      fb.className = 'reeks-fb no';
+      fb.innerHTML = `<span><b>${KOP.fout}.</b> ${diag || `${r.msg} Tip: ${S.hint}`}</span>`;
+      typeset(fb); inp.select();
+    };
+    typeset(el);
+    setTimeout(() => inp.focus({ preventScroll: true }), 60);
   }
 
   /* ---------- oefenen starten ---------- */
@@ -480,6 +548,7 @@
     w.className = 'stepcard';
     w.innerHTML = `
       <div class="stephead"><span class="eyebrow">Stap ${st.si + 1} · ${s.label}</span></div>
+      ${s.intro ? `<p class="docent">${s.intro}</p>` : ''}
       <p class="ask">${s.q}</p>
       ${figHtml(s.fig)}
       <div id="act"></div>`;
@@ -504,29 +573,33 @@
     if (s.done || btn.disabled) return;
     if (o.ok) { btn.classList.add('right'); complete(o.why); return; }
     btn.classList.add('wrong'); btn.disabled = true; st.tries++; st.helped.add(st.si); saveResume();
-    showBar('bad', pickOne(NUDGE), o.why + (st.tries >= 2 ? ' Kom je er niet uit? Kijk bij <b>Tip</b> of <b>Hoe zat het?</b>' : ''), 'Probeer opnieuw', hideBar);
+    showBar('bad', KOP.fout, o.why, 'Probeer opnieuw', hideBar);
   }
   function checkStep() {
     const s = st.prob.steps[st.si];
     if (s.done) return;
     const r = C.checkAns(s.answers, $('inp').value, s.dp);
-    if (r.ok) return complete(`Het antwoord is ${C.ansText(s.answers, s.dp)}.`);
+    if (r.ok) return complete(s.goed || `Het antwoord is ${C.ansText(s.answers, s.dp)}.`);
     const empty = r.msg === 'Vul eerst een antwoord in.';
     if (!empty) { st.tries++; st.helped.add(st.si); saveResume(); }
     replay($('inp'), 'shake');
-    showBar('bad', empty ? 'Even je antwoord nog' : pickOne(NUDGE), r.msg + (st.tries >= 2 ? ' Een <b>Tip</b> kan helpen.' : ''), 'Probeer opnieuw', () => { hideBar(); $('inp').focus(); });
+    // bekende denkfout herkennen: dan zeggen we wat je waarschijnlijk deed, in plaats van een algemene zin
+    const diag = !empty && C.diagnose ? C.diagnose(s, $('inp').value) : null;
+    const tekst = diag || (st.tries >= 2 && s.hint ? `${r.msg} Tip: ${s.hint}` : r.msg);
+    if (st.tries >= 2) showBar('bad', KOP.fout, tekst, 'Laat het antwoord zien', reveal);
+    else showBar('bad', empty ? 'Even je antwoord nog' : KOP.fout, tekst, 'Probeer opnieuw', () => { hideBar(); $('inp').focus(); });
   }
   function reveal() {
     const s = st.prob.steps[st.si];
     if (s.done) return;
-    st.helped.add(st.si);
+    st.helped.add(st.si); st.getoond = true;
     if (s.kind === 'mc') {
       const i = s.options.findIndex(o => o.ok);
       const b = document.querySelector(`#act .opt[data-i="${i}"]`); if (b) b.classList.add('right');
       complete(s.options[i].why);
     } else {
       $('inp').value = C.ansText(s.answers, s.dp);
-      complete(`Het antwoord is ${C.ansText(s.answers, s.dp)}.`);
+      complete(`Het antwoord is ${C.ansText(s.answers, s.dp)}.${s.goed ? ' ' + s.goed : ''}`);
     }
   }
   function complete(msg) {
@@ -538,7 +611,13 @@
     if (st.panel === 'tip') st.panel = null;
     renderTools();
     const last = st.si === p.steps.length - 1;
-    showBar('ok', st.helped.has(st.si) ? 'Zo zit het' : pickOne(PRAISE), [msg, s.explain].filter(Boolean).join(' '), last ? 'Bekijk je resultaat' : 'Volgende stap', nextStep);
+    showBar('ok', kopGoed(), [zonderKlopt(msg), s.explain].filter(Boolean).join(' '), last ? 'Bekijk je resultaat' : 'Volgende stap', nextStep);
+  }
+  function kopGoed() {
+    if (st.getoond) { st.getoond = false; st.rij = 0; return 'Zo zit het'; }
+    if (st.tries > 0) { st.rij = 0; return pickOne(KOP.hersteld); }
+    st.rij = (st.rij || 0) + 1;
+    return st.rij % 3 === 0 ? pickOne(KOP.rij) : KOP.goed;
   }
   function nextStep() {
     const w = $('work');
@@ -581,10 +660,11 @@
       <div class="chips">${chips}</div>
       <p class="ask">${all ? 'Elke stap in één keer goed. Dit soort som snap je.' : 'Bij de stappen waar je hulp gebruikte, valt nog wat te winnen. Let daar bij de volgende som extra op.'}${p.plot ? ' Bekijk ook de grafiek: daar zie je je antwoord terug.' : ''}</p>
       <div class="row">${st.exam ? `<button class="btn primary big" id="b-part">${partLabel()} ${ICON.arrow}</button>`
-        : `<button class="btn primary big" id="b-new">Volgende som ${ICON.arrow}</button>${p.src ? '' : '<button class="btn big" id="b-same">Nog eentje van deze soort</button>'}`}</div>`;
+        : `<button class="btn primary big" id="b-new">Volgende som ${ICON.arrow}</button>${p.src ? '' : '<button class="btn big" id="b-same">Nog eentje van deze soort</button>'}${heeftReeks(p.topic) ? '<button class="btn big" id="b-reeks">Reeks van 5</button>' : ''}`}</div>`;
     renderTools();
     if (st.exam) { $('b-part').onclick = nextPart; $('b-part').focus({ preventScroll: true }); return; }
     $('b-new').onclick = newProblem;
+    if ($('b-reeks')) $('b-reeks').onclick = () => startReeks(p.topic);
     if ($('b-same')) $('b-same').onclick = () => { st.prob = C.makeProblem(st.prob.key, null, null, +st.level); resetProblem(); };
     $('b-new').focus({ preventScroll: true });
   }
@@ -617,7 +697,7 @@
     }
     st.tries++;
     res.forEach((r, i) => { if (!r.ok) replay($('fin' + i), 'shake'); });
-    showBar('bad', pickOne(NUDGE), res.map((r, i) => r.ok ? '' : `<b>${p.final[i].label}:</b> ${r.msg}`).filter(Boolean).join(' '), 'Probeer opnieuw', hideBar);
+    showBar('bad', KOP.fout, res.map((r, i) => r.ok ? '' : `<b>${p.final[i].label}:</b> ${r.msg}`).filter(Boolean).join(' '), 'Probeer opnieuw', hideBar);
   }
   function showSolution(won) {
     const p = st.prob;
@@ -739,9 +819,10 @@
     st.level = V.prefs.level || st.level; st.mode = V.prefs.mode || st.mode;
     if (st.view === 'home') renderHome(); else if (st.prob) renderStats();
   });
-  const deep = (location.hash || '').match(/^#(leer|oefen)-([\w-]+)$/);
+  const deep = (location.hash || '').match(/^#(leer|oefen|reeks)-([\w-]+)$/);
   try { if (location.hash) history.replaceState(null, '', HIER); } catch (e) {}
   setView('home', false);
-  if (deep && topicOf(deep[2])) { deep[1] === 'leer' && skillInfo(deep[2]) ? openLearn(deep[2]) : startPractice({ source: 'new', topic: deep[2] }); }
+  if (deep && deep[1] === 'reeks' && heeftReeks(deep[2]) && skillInfo(deep[2])) startReeks(deep[2]);
+  else if (deep && topicOf(deep[2]) && Object.values(C.gens).some(g => g.topic === deep[2])) { deep[1] === 'leer' && skillInfo(deep[2]) ? openLearn(deep[2]) : startPractice({ source: 'new', topic: deep[2] }); }
   Account.init({ courses: [C.id, ...(VK ? [`${VK.id}-lessen`] : [])], root: '../', require: true });
 })();

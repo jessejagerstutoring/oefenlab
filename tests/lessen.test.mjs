@@ -24,25 +24,47 @@ const ctx = vm.createContext({
 ctx.window = ctx;
 const BOUWERS = ['algebra', 'optimaliseren', 'kansrekening', 'normaal-en-toetsen', 'periodiek', 'groeimodellen'].map(x => `content/wiskunde-a/${x}.js`);
 vm.runInContext(['content/gedeeld.js', 'content/wiskunde-a/vak.js', 'content/wiskunde-a/naslag.js', ...BOUWERS, 'content/lessen.js', 'assets/js/illustraties.js', 'assets/js/les.js'].map(lees).join('\n;\n')
-  + ';this.VAK = VAK; this.maakLes = maakLes; this.lesBeurt = lesBeurt; this.LES_SPEEL = LES_SPEEL; this.ILLUSTRATIE = ILLUSTRATIE;', ctx);
-const { VAK, maakLes, lesBeurt, LES_SPEEL, LES_WIDGET, ILLUSTRATIE } = ctx;
+  + ';this.VAK = VAK; this.maakLes = maakLes; this.lesBeurt = lesBeurt; this.LES_SPEEL = LES_SPEEL; this.ILLUSTRATIE = ILLUSTRATIE; this.REEKS = REEKS; this.LES_TEKST = LES_TEKST; this.lesSoort = lesSoort; this.diagnose = diagnose; this.ONDERDEEL = ONDERDEEL; this.checkAns = checkAns;', ctx);
+const { VAK, maakLes, lesBeurt, LES_SPEEL, LES_WIDGET, ILLUSTRATIE, REEKS, LES_TEKST, lesSoort, diagnose, ONDERDEEL, checkAns } = ctx;
 
 const fails = [];
 let kaarten = 0, opdrachten = 0, standen = 0;
 const slecht = s => /NaN|undefined|Infinity/.test(s);
+
+// reeks van 5: elke som heeft een getal als antwoord, en geen enkele 'denkfout' valt samen met het goede antwoord
+let reeksSommen = 0;
+for (const [id, R] of Object.entries(REEKS)) for (let i = 0; i < 400; i++) {
+  const S = R(); reeksSommen++;
+  const tekst = S.vraag + S.hint + S.goed + (S.fouten || []).map(f => f.why).join(' ');
+  if (!S.answers.length || !S.answers.every(Number.isFinite)) fails.push(`reeks ${id}: antwoord is geen getal`);
+  if (slecht(tekst)) fails.push(`reeks ${id}: NaN/undefined in de tekst`);
+  if (!checkAns(S.answers, S.answers.map(a => String(Math.round(a * 100) / 100).replace('.', ',')).join(' ; '), S.dp).ok) fails.push(`reeks ${id}: het eigen antwoord wordt afgekeurd (${S.answers})`);
+  for (const f of S.fouten || []) if (Math.abs(f.waarde - S.answers[0]) <= 0.5 * 10 ** -S.dp) fails.push(`reeks ${id}: denkfout gelijk aan het antwoord`);
+}
+// denkfouten in oefensommen: de trainer mag een goed antwoord nooit als denkfout aanwijzen
+let fouten = 0;
+for (const C of Object.values(ONDERDEEL)) for (const key of Object.keys(C.gens)) for (let i = 0; i < 60; i++) {
+  const P = C.makeProblem(key, null, null, 1 + (i % 3));
+  for (const S of P.steps) for (const f of S.fouten || []) {
+    fouten++;
+    if (!Number.isFinite(f.waarde) || !f.why) fails.push(`${key}: denkfout zonder waarde of uitleg`);
+    if (diagnose(S, S.answers.map(a => String(a).replace('.', ',')).join(' ; '))) fails.push(`${key}: goed antwoord wordt als denkfout gezien`);
+  }
+}
 
 for (const id of Object.keys(VAK.vaardigheden)) {
   const les = maakLes(id), bad = m => fails.push(`${id}: ${m}`);
   if (!les) { bad('geen les'); continue; }
   const k = les.kaarten;
   kaarten += k.length;
-  if (k.length < 5) bad(`maar ${k.length} kaarten`);
+  if (k.length < (LES_TEKST[id] && lesSoort(id) === 'handigheid' ? 4 : 5)) bad(`maar ${k.length} kaarten`);
   if (k[0].t !== 'intro') bad('begint niet met de intro');
   if (k[k.length - 1].t !== 'klaar') bad('eindigt niet met klaar');
   if (!k.some(x => x.t === 'voorbeeld')) bad('geen voorbeeld');
   if (!ILLUSTRATIE[id]) bad('geen plaatje');
   const idee = k.find(x => x.t === 'uitleg');
-  if (!idee) bad('geen idee'); else if (idee.html.replace(/<[^>]+>/g, '').length > 700) bad(`idee te lang (${idee.html.replace(/<[^>]+>/g, '').length} tekens)`);
+  const kortMetTekst = LES_TEKST[id] && lesSoort(id) === 'handigheid';
+  if (!idee && !kortMetTekst) bad('geen idee'); else if (idee) if (idee.html.replace(/<[^>]+>/g, '').length > 700) bad(`idee te lang (${idee.html.replace(/<[^>]+>/g, '').length} tekens)`);
   if (!k.some(x => x.t === 'beurt')) bad('geen jouw beurt');
   for (let i = 0; i < 40; i++) {
     const B = lesBeurt(id);
@@ -54,6 +76,8 @@ for (const id of Object.keys(VAK.vaardigheden)) {
       if (slecht(S.q + B.prompt)) bad('jouw beurt: NaN/undefined in de tekst');
     }
   }
+  if (kortMetTekst && !(k[0].html)) bad('korte les zonder "zo werkt het"');
+  if (LES_TEKST[id] && lesSoort(id) === 'begrip' && !k.some(x => x.t === 'vraag')) bad('begripsles zonder valkuilvraag');
   for (const c of k) {
     if (slecht(JSON.stringify(c, (key, v) => (typeof v === 'function' ? undefined : v)).replace(/"(check|doel)":/g, ''))) bad(`kaart ${c.t} bevat NaN/undefined`);
     if (c.t === 'vraag') {
@@ -107,4 +131,4 @@ const ongebruikt = Object.keys(LES_WIDGET).filter(w => !grafieken.has(w));
 if (ongebruikt.length) fails.push(`grafieken die in geen enkele les zitten: ${ongebruikt.join(', ')}`);
 
 if (fails.length) { console.log(`✗ ${fails.length} problemen:`); fails.slice(0, 40).forEach(f => console.log('  - ' + f)); process.exit(1); }
-console.log(`✓ ${Object.keys(VAK.vaardigheden).length} lessen, ${kaarten} kaarten, ${metGrafiek} met een grafiek (${grafieken.size} soorten), ${opdrachten} opdrachten oplosbaar, ${standen} grafiekstanden zonder fouten.`);
+console.log(`✓ ${Object.keys(VAK.vaardigheden).length} lessen, ${kaarten} kaarten, ${metGrafiek} met een grafiek (${grafieken.size} soorten), ${opdrachten} opdrachten oplosbaar, ${standen} grafiekstanden zonder fouten; ${reeksSommen} reekssommen en ${fouten} denkfouten nagelopen.`);

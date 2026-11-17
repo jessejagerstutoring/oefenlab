@@ -123,16 +123,16 @@ Object.assign(NASLAG, {
     tentamen: 'Komt voor in contextopgaven: de straal uit het volume van een bol, of een formule met een macht als \\(t^{2/3}\\) die je moet invullen of oplossen. Ook bij het differentiëren van \\(\\sqrt[3]{x}\\) of \\(\\tfrac{16}{x}\\): schrijf die eerst als macht.',
   },
   procent: {
-    idee: `<p>Een procentuele verandering zegt hoeveel iets is veranderd <b>ten opzichte van de waarde waar je vanuit gaat</b>.</p>
-      <p class="nb">\\(\\text{procentuele verandering} = \\dfrac{\\text{nieuw} - \\text{oud}}{\\text{oud}} \\cdot 100\\%\\)</p>
-      <p>Bij een "relatief verschil" of "als percentage van" deel je door de waarde die na het woordje <i>van</i> komt. Een negatieve uitkomst betekent een afname.</p>`,
-    stappen: ['Bepaal de oude en de nieuwe waarde (vaak door in te vullen in een formule).', 'Bereken het verschil nieuw − oud.', 'Deel door de oude waarde (of door de waarde na "als percentage van").', 'Keer 100% en rond af zoals gevraagd.'],
+    idee: `<p>Als iets verandert, wil je vaak weten hoe groot die verandering is <b>in verhouding tot het begin</b>. Twintig euro erbij is veel op een broodje, maar weinig op een auto. Daarom reken je een verandering om naar procenten van de waarde waar je vandaan komt.</p>
+      <p class="nb">\\(\\text{verandering in procenten} = \\dfrac{\\text{nieuw} - \\text{oud}}{\\text{oud}} \\cdot 100\\)</p>
+      <p>Komt er een negatief getal uit? Dan is de waarde gedaald. Vergelijk je twee modellen ("hoeveel procent wijkt model B af van model A")? Dan deel je door het model achter het woordje <i>van</i>.</p>`,
+    stappen: ['Zoek de oude en de nieuwe waarde. Vaak vul je daarvoor twee keer iets in een formule in.', 'Neem het verschil: nieuw − oud.', 'Deel door de oude waarde en doe keer 100.', 'Rond pas aan het eind af, zoals gevraagd.'],
     voorbeelden: [
-      { vraag: 'Voor \\(T = 4(5 - 3e^{-0{,}5t})\\): met hoeveel procent neemt T toe tussen t = 0 en t = 2?', regels: ['T(0) = 4(5 - 3) = 8', 'T(2) = 4(5 - 3e^{-1}) \\approx 15{,}585', '\\dfrac{15{,}585 - 8}{8} \\cdot 100\\% \\approx 94{,}8\\%'] },
-      { vraag: 'Model A geeft 240, model B geeft 228. Hoeveel procent wijkt B af, als percentage van A?', regels: ['\\dfrac{228 - 240}{240} \\cdot 100\\%', '= -5\\%', '\\text{B ligt 5\\% lager}'] },
+      { vraag: 'Voor de temperatuur geldt \\(T = 4(5 - 3e^{-0{,}5t})\\). Met hoeveel procent neemt T toe tussen t = 0 en t = 2?', regels: ['T(0) = 4(5 - 3) = 8', 'T(2) = 4(5 - 3e^{-1}) \\approx 15{,}585', '\\dfrac{15{,}585 - 8}{8} \\cdot 100 \\approx 94{,}8\\%'] },
+      { vraag: 'Model A voorspelt 240, model B voorspelt 228. Hoeveel procent wijkt model B af van model A?', regels: ['\\dfrac{228 - 240}{240} \\cdot 100', '= -5\\%', '\\text{model B ligt 5\\% lager}'] },
     ],
-    fouten: ['Delen door de nieuwe waarde in plaats van de oude.', 'Het verschil vergeten: nieuw / oud · 100% geeft 194,8% in plaats van 94,8%.', 'Afronden voordat je deelt.'],
-    tentamen: '"Bereken algebraïsch met hoeveel procent … toeneemt tussen t = … en t = …" bij een formule uit de opgave, of "het relatieve verschil tussen de twee modellen". Kwam in de recente tentamens bijna elke keer voor.',
+    fouten: ['Delen door de nieuwe waarde. Deel altijd door de waarde waar je vandaan komt.', 'Het verschil vergeten: nieuw / oud · 100 geeft 194,8% in plaats van een stijging van 94,8%.', 'Tussendoor al afronden. Dan schuift je antwoord net een beetje op.'],
+    tentamen: 'Komt in bijna elk recent tentamen voor, meestal als "Bereken met hoeveel procent … toeneemt tussen t = … en t = …" bij een formule uit de opgave. Soms vergelijk je twee modellen.',
   },
   'opt-formule': {
     idee: `<p>In een contextopgave krijg je formules voor opbrengst, kosten of winst. Vaak moet je eerst laten zien hoe zo'n formule ontstaat, of er een getal in invullen. De verbanden die steeds terugkomen:</p>
@@ -254,16 +254,17 @@ Object.assign(NASLAG, {
     tentamen: '"Neem de kruistabel over en vul de ontbrekende getallen in" en daarna "bereken de kans dat een sporter die positief test inderdaad doping gebruikte".',
   },
   'kans-binom': {
-    idee: `<p>Herhaal je iets n keer, onafhankelijk, met elke keer dezelfde kans p op succes, en tel je het aantal successen X? Dan is X <b>binomiaal verdeeld</b>.</p>
+    idee: `<p>Stel: je gooit tien keer met een dobbelsteen en telt hoe vaak je zes gooit. Elke worp heeft dezelfde kans op een zes, en de worpen hebben geen invloed op elkaar. Het aantal zessen noem je X. Zo'n X heet <b>binomiaal verdeeld</b>.</p>
+      <p>Dat werkt altijd als er drie dingen kloppen: je doet iets een <b>vast aantal keer</b> (n), de kans op succes is <b>elke keer hetzelfde</b> (p), en de keren hebben <b>geen invloed op elkaar</b>.</p>
       <p class="nb">\\(P(X = k) = \\binom{n}{k} \\cdot p^k \\cdot (1 - p)^{n - k}\\)</p>
-      <p>Zonder grafische rekenmachine reken je "hoogstens" of "minstens" uit als een som van een paar losse kansen, of via het complement. Verder: \\(E(X) = np\\) en \\(\\sigma(X) = \\sqrt{np(1-p)}\\).</p>`,
-    stappen: ['Controleer: n keer, vaste kans p, onafhankelijk, tel het aantal successen.', 'Schrijf n, p en het gevraagde aantal k op.', 'Precies k: gebruik de formule.', 'Hoogstens of minstens: kies de kortste kant en gebruik het complement.', 'E en σ gevraagd: np en \\(\\sqrt{np(1-p)}\\).'],
+      <p>Het stuk \\(\\binom{n}{k}\\) telt op hoeveel manieren de k successen over de n keer verdeeld kunnen zijn. Bij "hoogstens" en "minstens" tel je een paar losse kansen op, of je rekent via 1 − P(X = 0). Verder geldt \\(E(X) = np\\) en \\(\\sigma(X) = \\sqrt{np(1-p)}\\).</p>`,
+    stappen: ['Check de drie voorwaarden: vast aantal keer, steeds dezelfde kans, geen invloed op elkaar.', 'Schrijf op wat X telt, en wat n, p en k zijn.', 'Precies k keer: gebruik de formule, met nCr voor (n boven k).', 'Hoogstens of minstens: kies de kortste kant, eventueel via 1 − P(X = 0).', 'Gemiddelde of standaardafwijking gevraagd: np en \\(\\sqrt{np(1-p)}\\).'],
     voorbeelden: [
-      { vraag: 'De kans op succes is 0,2. Kans op precies 3 successen in 10 pogingen?', regels: ['P(X = 3) = \\binom{10}{3} \\cdot 0{,}2^3 \\cdot 0{,}8^7', '= 120 \\cdot 0{,}008 \\cdot 0{,}2097', '\\approx 0{,}2013'] },
-      { vraag: 'Kans op minstens 2 successen (n = 10, p = 0,2)?', regels: ['1 - P(X = 0) - P(X = 1)', '= 1 - 0{,}8^{10} - 10 \\cdot 0{,}2 \\cdot 0{,}8^9', '\\approx 0{,}6242'] },
+      { vraag: 'De kans dat een zaadje kiemt, is 0,2. Je zaait er 10. Hoe groot is de kans dat er precies 3 kiemen?', regels: ['P(X = 3) = \\binom{10}{3} \\cdot 0{,}2^3 \\cdot 0{,}8^7', '= 120 \\cdot 0{,}008 \\cdot 0{,}2097', '\\approx 0{,}2013'] },
+      { vraag: 'Hoe groot is de kans dat er minstens 2 kiemen (n = 10, p = 0,2)?', regels: ['1 - P(X = 0) - P(X = 1)', '= 1 - 0{,}8^{10} - 10 \\cdot 0{,}2 \\cdot 0{,}8^9', '\\approx 0{,}6242'] },
     ],
-    fouten: ['De binomiaalcoëfficiënt \\(\\binom{n}{k}\\) vergeten.', 'Bij "minstens 2" alleen P(X = 0) aftrekken.', 'p en 1 − p omdraaien als het "niet" in de vraag staat.'],
-    tentamen: 'In bijna elk tentamen, vaak twee keer: "bereken de kans dat precies 5 van de 10 …" en binnen een toets "bereken de kans dat precies 12 van de 16 … als de claim waar is".',
+    fouten: ['Het stuk \\(\\binom{n}{k}\\) vergeten. Dan reken je maar één volgorde uit.', 'Bij "minstens 2" alleen P(X = 0) van 1 aftrekken. Ook P(X = 1) telt niet mee.', 'p en 1 − p omdraaien. De kans op succes hoort bij het aantal keer succes.'],
+    tentamen: 'Staat in bijna elk tentamen, vaak twee keer. Bijvoorbeeld "Bereken de kans dat precies 5 van de 10 …", en bij een toets "Bereken de kans dat precies 12 van de 16 …, als de bewering klopt".',
   },
   'kans-verwachting': {
     idee: `<p>De <b>verwachtingswaarde</b> is wat je gemiddeld per keer krijgt als je iets heel vaak doet. Maak eerst een kansverdeling: alle mogelijke uitkomsten met hun kans. Dan:</p>

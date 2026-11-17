@@ -1236,29 +1236,38 @@ function buildMachten({ vorm, x, a, b, q }) {
   };
 }
 
-/* ---------- procentuele verandering ---------- */
+/* ---------- procentuele verandering ----------
+ * Een handigheid (STIJLGIDS.md hoofdstuk 8): grote stappen, en de bekende fouten herkent de laatste stap zelf. */
 function randProcent(lvl) {
   return { vorm: pick(lvl === 1 ? ['toename'] : ['toename', 'toename', 'verschil']), c: ri(0, 2), t1: ri(0, 2), dt: ri(1, 3) };
 }
+const PROCENT_MODELLEN = [
+  { f: t => 4 * (5 - 3 * Math.exp(-0.5 * t)), tex: 'T = 4 \\cdot (5 - 3 \\cdot e^{-0{,}5t})', zin: 'Als een verwarming aangaat, stijgt de temperatuur in een kamer. Voor de temperatuur T in °C geldt', t: 'de tijd in uren', wat: 'de temperatuur' },
+  { f: t => 30 / (2 + 3 * Math.exp(-0.2 * t)), tex: 'N = \\dfrac{30}{2 + 3e^{-0{,}2t}}', zin: 'Een nieuwe app krijgt steeds meer gebruikers. Voor het aantal gebruikers N in miljoenen geldt', t: 'de tijd in jaren', wat: 'het aantal gebruikers' },
+  { f: t => 120 * t / (t * t + 16) + 2, tex: 'C = \\dfrac{120t}{t^2 + 16} + 2', zin: 'Iemand neemt een medicijn in. Voor de concentratie C van het medicijn in het bloed, in mg/l, geldt', t: 'de tijd in uren', wat: 'de concentratie' },
+];
+function procentFouten(A, B, ans) {
+  return [
+    { waarde: (B - A) / B * 100, why: 'Je hebt gedeeld door de nieuwe waarde. Een procentuele verandering reken je altijd uit ten opzichte van de waarde waar je vandaan komt.' },
+    { waarde: B / A * 100, why: `Dit is de nieuwe waarde als percentage van de oude. Je zit dus op ${nl(B / A * 100, 1)}% van het begin. Hoeveel procent is dat erbij?` },
+    { waarde: B - A, why: 'Dit is het verschil zelf, nog niet in procenten. Deel het door de oude waarde en vermenigvuldig met 100.' },
+    { waarde: (B - A) / A, why: 'Bijna. Dit is de verandering als deel van de oude waarde. Keer 100 en je hebt het percentage.' },
+  ].filter(f => Math.abs(f.waarde - ans) > 0.05);
+}
 function buildProcent({ vorm, c, t1, dt }) {
-  const M_ = [
-    { f: t => 4 * (5 - 3 * Math.exp(-0.5 * t)), tex: 'T = 4 \\cdot (5 - 3 \\cdot e^{-0{,}5t})', wat: 'de temperatuur T in een kamer', eh: '°C', t: 'uren' },
-    { f: t => 30 / (2 + 3 * Math.exp(-0.2 * t)), tex: 'N = \\dfrac{30}{2 + 3e^{-0{,}2t}}', wat: 'het aantal gebruikers N (in miljoenen) van een app', eh: 'miljoen', t: 'jaren' },
-    { f: t => 120 * t / (t * t + 16) + 2, tex: 'C = \\dfrac{120t}{t^2 + 16} + 2', wat: 'de concentratie C van een medicijn', eh: 'mg/l', t: 'uren' },
-  ][c];
+  const M_ = PROCENT_MODELLEN[c];
   if (vorm === 'verschil') {
     const g = t => 3 + 9 * (1 - Math.exp(-0.4 * t)) + (c === 0 ? 5 : 0);
     const t = t1 + dt, A = M_.f(t), B = g(t), ans = (B - A) / A * 100;
     return {
-      type: 'procent', pts: 4, prompt: `Een eerste model voor ${M_.wat} is \\(${M_.tex}\\). Een tweede model geeft op t = ${t} de waarde ${nl(B, 2)}. Bereken met hoeveel procent het tweede model op t = ${t} verschilt van het eerste model. Geef je antwoord als percentage van het eerste model, afgerond op één decimaal.`,
+      type: 'procent', pts: 4, prompt: `${M_.zin} \\(${M_.tex}\\), met t ${M_.t}. Een tweede model voorspelt voor t = ${t} de waarde ${nl(B, 2)}. Bereken hoeveel procent de voorspelling van het tweede model afwijkt van die van het eerste model. Rond af op één decimaal.`,
       steps: [
-        num('Eerste model', `Bereken de waarde van het eerste model op t = ${t}. Rond af op 2 decimalen.`, [A], { dp: 2, write: [`\\text{model 1: } ${td(A, 2)}`], th: ['procent'] }),
-        mc('Formule', 'Welke berekening geeft het procentuele verschil?', [
-          opt(M(`\\dfrac{${td(B, 2)} - ${td(A, 2)}}{${td(A, 2)}} \\cdot 100\\%`), true, 'Klopt. Je deelt door het model waar het percentage "van" gaat: het eerste.'),
-          opt(M(`\\dfrac{${td(B, 2)} - ${td(A, 2)}}{${td(B, 2)}} \\cdot 100\\%`), false, 'Je deelt door het tweede model. Het percentage gaat van het eerste model.'),
-          opt(M(`(${td(B, 2)} - ${td(A, 2)}) \\cdot 100\\%`), false, 'Een verschil wordt pas een percentage als je deelt door de waarde waar je vanuit gaat.'),
-        ]),
-        num('Antwoord', 'Bereken het procentuele verschil. Rond af op één decimaal (een negatief getal betekent kleiner).', [ans], { dp: 1, write: [`\\dfrac{${td(B, 2)} - ${td(A, 2)}}{${td(A, 2)}} \\cdot 100\\% \\approx ${td(ans, 1)}\\%`] }),
+        num('Eerste model', `Bereken de waarde van het eerste model voor t = ${t}. Rond af op 2 decimalen.`, [A], { dp: 2, hint: `Vul t = ${t} in de formule in.`, goed: 'Dit is je uitgangspunt: het percentage gaat "van" het eerste model.', write: [`\\text{model 1: } ${td(A, 2)}`], th: ['procent'] }),
+        num('Verschil in procenten', 'Bereken het verschil in procenten. Rond af op één decimaal. Is het tweede model lager, dan is je antwoord negatief.', [ans], {
+          dp: 1, intro: 'Nu de vaste formule: verschil gedeeld door waar je vandaan komt, keer 100.',
+          hint: `(${nl(B, 2)} − ${nl(A, 2)}) / ${nl(A, 2)} · 100`, goed: 'Je deelde door het eerste model, want het percentage gaat "van" dat model.',
+          fouten: procentFouten(A, B, ans),
+          write: [`\\dfrac{${td(B, 2)} - ${td(A, 2)}}{${td(A, 2)}} \\cdot 100\\% \\approx ${td(ans, 1)}\\%`] }),
       ],
       final: [{ label: '%', answers: [ans], dp: 1 }],
       verify: () => near(A * (1 + ans / 100), B, 1e-9),
@@ -1266,21 +1275,46 @@ function buildProcent({ vorm, c, t1, dt }) {
   }
   const t2 = t1 + dt, A = M_.f(t1), B = M_.f(t2), ans = (B - A) / A * 100;
   return {
-    type: 'procent', pts: 4, prompt: `Voor ${M_.wat} geldt \\(${M_.tex}\\), met t in ${M_.t}. Bereken algebraïsch met hoeveel procent deze waarde toeneemt tussen t = ${t1} en t = ${t2}. Rond af op één decimaal.`,
+    type: 'procent', pts: 4, prompt: `${M_.zin} \\(${M_.tex}\\), met t ${M_.t}. Bereken met hoeveel procent ${M_.wat} toeneemt tussen t = ${t1} en t = ${t2}. Rond af op één decimaal.`,
     steps: [
-      num('Oude waarde', `Bereken de waarde op t = ${t1}. Rond af op 3 decimalen.`, [A], { dp: 3, hint: `Vul t = ${t1} in.${t1 === 0 ? ' Let op: e^0 = 1.' : ''}`, write: [`t = ${t1}: \; ${td(A, 3)}`], th: ['procent'] }),
-      num('Nieuwe waarde', `Bereken de waarde op t = ${t2}. Rond af op 3 decimalen.`, [B], { dp: 3, write: [`t = ${t2}: \; ${td(B, 3)}`] }),
-      mc('Formule', 'Hoe bereken je de procentuele toename?', [
-        opt('(nieuw − oud) / oud · 100%', true, 'Klopt. Je vergelijkt met de waarde waar je vanuit gaat.'),
-        opt('(nieuw − oud) / nieuw · 100%', false, 'Je deelt door de nieuwe waarde. Een toename reken je ten opzichte van de oude waarde.'),
-        opt('nieuw / oud · 100%', false, 'Dat geeft de nieuwe waarde als percentage van de oude. Haal er nog 100% af voor de toename.'),
-      ], { keepOrder: true }),
-      num('Antwoord', 'Bereken de procentuele toename. Rond af op één decimaal.', [ans], { dp: 1, write: [`\\dfrac{${td(B, 3)} - ${td(A, 3)}}{${td(A, 3)}} \\cdot 100\\% \\approx ${td(ans, 1)}\\%`] }),
+      num('Oude waarde', `Bereken de waarde voor t = ${t1}. Rond af op 3 decimalen.`, [A], { dp: 3, hint: `Vul t = ${t1} in.${t1 === 0 ? ' Let op: e⁰ = 1.' : ''}`, goed: 'Dit is de oude waarde: daar kom je vandaan.', write: [`t = ${t1}: \; ${td(A, 3)}`], th: ['procent'] }),
+      num('Nieuwe waarde', `Bereken de waarde voor t = ${t2}. Rond af op 3 decimalen.`, [B], { dp: 3, hint: `Vul t = ${t2} in.`, goed: 'Dit is de nieuwe waarde.', write: [`t = ${t2}: \; ${td(B, 3)}`] }),
+      num('Toename in procenten', 'Bereken de toename in procenten. Rond af op één decimaal.', [ans], {
+        dp: 1, intro: 'Nu de vaste formule: (nieuw − oud) gedeeld door oud, keer 100.',
+        hint: `(${nl(B, 3)} − ${nl(A, 3)}) / ${nl(A, 3)} · 100`, goed: 'Je deelde door de oude waarde. Zo reken je elke procentuele verandering uit.',
+        fouten: procentFouten(A, B, ans),
+        write: [`\\dfrac{${td(B, 3)} - ${td(A, 3)}}{${td(A, 3)}} \\cdot 100\\% \\approx ${td(ans, 1)}\\%`] }),
     ],
     final: [{ label: '%', answers: [ans], dp: 1 }],
     verify: () => near(A * (1 + ans / 100), B, 1e-9),
   };
 }
+
+/* reeks van 5 voor procenten: vijf soorten korte sommen met nette getallen */
+REEKS.procent = () => zonderDubbel(pick([
+  () => { const oud = pick([200, 250, 400, 500, 800]), pr = pick([5, 10, 15, 20, 25, 40]), nieuw = oud * (1 + pr / 100);
+    return { vraag: `Een fiets kostte € ${oud}. Nu kost hij € ${nl(nieuw)}. Met hoeveel procent is de prijs gestegen?`, answers: [pr], dp: 1,
+      hint: `Het verschil is € ${nl(nieuw - oud)}. Deel dat door de oude prijs en doe keer 100.`, goed: `€ ${nl(nieuw - oud)} erbij op € ${oud} is ${pr}%.`,
+      fouten: [{ waarde: (nieuw - oud) / nieuw * 100, why: 'Je deelde door de nieuwe prijs. Deel door de oude prijs: daar kom je vandaan.' }, { waarde: nieuw / oud * 100, why: `Dat is de nieuwe prijs als percentage van de oude. De stijging is wat er boven de 100% uitkomt.` }] }; },
+  () => { const oud = pick([40, 60, 80, 120, 150]), pr = pick([10, 20, 25, 30, 50]), nieuw = oud * (1 - pr / 100);
+    return { vraag: `Een jas kostte € ${oud}. In de uitverkoop kost hij € ${nl(nieuw)}. Met hoeveel procent is de prijs gedaald?`, answers: [pr], dp: 1,
+      hint: `De prijs ging € ${nl(oud - nieuw)} omlaag. Deel dat door de oude prijs en doe keer 100.`, goed: `€ ${nl(oud - nieuw)} korting op € ${oud} is ${pr}%.`,
+      fouten: [{ waarde: (oud - nieuw) / nieuw * 100, why: 'Je deelde door de nieuwe prijs. Een daling reken je ook uit ten opzichte van de oude prijs.' }, { waarde: nieuw / oud * 100, why: 'Dat is wat er nog over is van de oude prijs. De daling is het stuk dat eraf ging.' }] }; },
+  () => { const oud = pick([600, 750, 800, 900, 1200]), pr = pick([2, 3, 4, 5, 8]), nieuw = oud * (1 + pr / 100);
+    return { vraag: `De huur van een appartement is € ${oud} per maand. De huur stijgt met ${pr}%. Wat wordt de nieuwe huur in euro?`, answers: [nieuw], dp: 2,
+      hint: `Vermenigvuldig met 1,${String(pr).padStart(2, '0')}.`, goed: `€ ${oud} · ${nl(1 + pr / 100)} = € ${nl(nieuw)}.`,
+      fouten: [{ waarde: oud * pr / 100, why: `Dit is alleen de stijging. Tel die nog op bij de oude huur.` }, { waarde: oud * (1 + pr), why: `Je vermenigvuldigde met ${1 + pr}. Bij ${pr}% erbij hoort de factor ${nl(1 + pr / 100)}.` }] }; },
+  () => { const pr = pick([3, 6, 12, 15, 30]), op = Math.random() < 0.5;
+    return { vraag: `Een bedrag ${op ? 'stijgt' : 'daalt'} met ${pr}%. Met welk getal vermenigvuldig je het bedrag?`, answers: [op ? 1 + pr / 100 : 1 - pr / 100], dp: 2,
+      hint: `Je begint bij 100%. Wat blijft er over, of wat komt erbij?`, goed: `${op ? '100% + ' : '100% − '}${pr}% = ${op ? 100 + pr : 100 - pr}%, en dat is ${nl(op ? 1 + pr / 100 : 1 - pr / 100)}.`,
+      fouten: [{ waarde: pr / 100, why: 'Dat is alleen de verandering. Het bedrag zelf (100%) hoort er ook bij.' }, { waarde: op ? 1 - pr / 100 : 1 + pr / 100, why: op ? 'Dat hoort bij een daling. Bij een stijging komt er iets bij.' : 'Dat hoort bij een stijging. Bij een daling gaat er iets af.' }] }; },
+  () => { const oud = pick([8, 12, 16, 20, 40]), pr = pick([25, 50]), nieuw = oud * (1 + pr / 100);
+    return { vraag: `Na een prijsstijging van ${pr}% kost een kaartje € ${nl(nieuw)}. Wat kostte het kaartje eerst, in euro?`, answers: [oud], dp: 2,
+      hint: `De nieuwe prijs is ${nl(1 + pr / 100)} keer de oude. Deel dus door ${nl(1 + pr / 100)}.`, goed: `€ ${nl(nieuw)} : ${nl(1 + pr / 100)} = € ${oud}.`,
+      fouten: [{ waarde: nieuw * (1 - pr / 100), why: `Je haalde ${pr}% van de nieuwe prijs af. Maar de ${pr}% ging over de oude prijs. Deel door ${nl(1 + pr / 100)}.` }] }; },
+])());
+// een denkfout die toevallig hetzelfde getal geeft als het goede antwoord, laten we weg
+function zonderDubbel(S) { S.fouten = (S.fouten || []).filter(f => Math.abs(f.waarde - S.answers[0]) > 0.5 * 10 ** -S.dp); return S; }
 
 const GENS = {
   kwadr: { topic: 'veelterm', rand: randKwadr, build: buildKwadr, w: 1 },

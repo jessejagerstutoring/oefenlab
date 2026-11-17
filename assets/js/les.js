@@ -253,7 +253,6 @@
     warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.5"/></svg>',
     eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
   };
-  const PRAISE = ['Helemaal goed!', 'Goed zo!', 'Precies!', 'Ja, dat klopt!', 'Netjes!'];
   const art = (o, id) => { const f = typeof ILLUSTRATIE !== 'undefined' && (ILLUSTRATIE[id] || null); return f ? f(o.kleur) : `<span class="les-sym" style="color:${o.kleur}">${o.symbool}</span>`; };
 
   function speelLes(id) {
@@ -265,7 +264,7 @@
     document.title = `Les: ${les.titel.replace(/­/g, '')} · ${VAK.titel}`;
     // ?k=3 opent de les bij kaart 4 (handig om een kaart te delen of te testen)
     const st = { i: Math.max(0, Math.min(les.kaarten.length - 1, Number(new URLSearchParams(location.search).get('k')) || 0)), af: new Set(), regels: 0 };
-    const kanVerder = k => ['intro', 'uitleg', 'letop', 'klaar'].includes(k.t) || (k.t === 'speel' && (!k.doel || st.af.has(st.i))) || (k.t === 'voorbeeld' && st.regels >= k.regels.length) || (k.t === 'beurt' && st.af.has(st.i));
+    const kanVerder = k => ['intro', 'uitleg', 'letop', 'klaar'].includes(k.t) || (k.t === 'speel' && (!k.doel || st.af.has(st.i))) || (k.t === 'voorbeeld' && st.regels >= k.regels.length) || (k.t === 'beurt' && st.af.has(st.i)) || (k.t === 'vraag' && st.af.has(st.i));
     const volgende = () => { const ids = Object.keys(VAK.vaardigheden), i = ids.indexOf(id); return ids.slice(i + 1).find(x => VAK.vaardigheden[x].onderdeel === o.id) || null; };
 
     function toon() {
@@ -274,25 +273,37 @@
       $('les-top').style.setProperty('--w', `${(st.i / (les.kaarten.length - 1)) * 100}%`);
       $('les-count').textContent = `${st.i + 1} / ${les.kaarten.length}`;
       let body = '';
-      if (k.t === 'intro') body = `<div class="les-art">${art(o, id)}</div><p class="les-lead">${k.kort}</p><p class="les-chip"><b>Zo herken je het:</b> ${k.herken}</p>`;
+      if (k.t === 'intro') body = k.html
+        ? `<div class="les-art">${art(o, id)}</div><div class="les-tekst">${k.html}</div><p class="les-chip"><b>Zo herken je het:</b> ${k.herken}</p>`
+        : `<div class="les-art">${art(o, id)}</div><p class="les-lead">${k.kort}</p><p class="les-chip"><b>Zo herken je het:</b> ${k.herken}</p>`;
+      if (k.t === 'vraag') body = `<p class="les-vraag">${k.q}</p><div class="les-opties">${k.opties.map((x, q) => `<button type="button" class="opt" data-q="${q}"><span class="k">${'ABCDE'[q]}</span><span class="t">${x.h}</span></button>`).join('')}</div><div id="les-fb" class="les-fb" role="status"></div>`;
       if (k.t === 'uitleg') body = `<div class="les-tekst">${k.html}</div>`;
       if (k.t === 'speel') body = `${k.doel ? `<p class="les-opdracht">${k.doel.tekst}</p>` : `<p class="les-sub">${k.uitleg}</p>`}
         <div class="les-widget"><div class="les-graph"></div><div class="les-side"><div class="les-lees"></div><div class="les-sliders"></div>
         ${k.doel ? '<button class="btn primary" id="les-controleer">Controleer</button>' : ''}</div></div><div id="les-fb" class="les-fb" role="status"></div>`;
-      if (k.t === 'voorbeeld') body = `<p class="les-vraag">${k.vraag}</p><ol class="les-regels">${k.regels.map(r => `<li hidden>\\(${r}\\)</li>`).join('')}</ol><button class="btn" id="les-regel">Volgende regel ${ICON.arrow}</button>`;
+      if (k.t === 'voorbeeld') body = `<p class="les-vraag">${k.vraag}</p><ol class="les-regels">${k.regels.map(r => `<li hidden>\\(${r}\\)</li>`).join('')}</ol><button class="btn" id="les-regel">Volgende regel ${ICON.arrow}</button>${k.valkuil ? `<div class="les-warn" id="les-valkuil" hidden>${ICON.warn}<div><b>Let op</b><p>${k.valkuil}</p></div></div>` : ''}`;
       if (k.t === 'beurt') body = `<div id="les-beurt"></div>`;
       if (k.t === 'letop') body = `<div class="les-warn">${ICON.warn}<div><b>Pas op</b><p>${k.valkuil}</p></div></div>
         <ol class="les-stappen">${k.stappen.map(x => `<li>${x}</li>`).join('')}</ol>`;
-      if (k.t === 'klaar') body = `<div class="les-klaar"><span class="badge">${ICON.check}</span><p class="les-lead">Je kent nu het idee en de aanpak. Tijd voor echte tentamensommen, stap voor stap.</p><p class="les-chip"><b>Op het tentamen:</b> ${k.tentamen}</p>
-        <div class="row"><a class="btn primary big" href="oefenen.html?o=${o.id}#oefen-${id}">Oefen deze vaardigheid ${ICON.arrow}</a>${volgende() ? `<a class="btn big" href="leren.html?v=${volgende()}">Volgende les</a>` : ''}</div></div>`;
+      if (k.t === 'klaar') body = `<div class="les-klaar"><span class="badge">${ICON.check}</span><p class="les-lead">${k.reeks
+          ? 'Dit leer je vooral door het vaak te doen. Begin met een reeks van 5 korte sommen, en ga daarna door met een hele tentamensom.'
+          : 'Je weet nu waar het om draait. Nu ga je oefenen met echte tentamensommen, stap voor stap.'}</p><p class="les-chip"><b>Op het tentamen:</b> ${k.tentamen}</p>
+        <div class="row">${k.reeks ? `<a class="btn primary big" href="oefenen.html?o=${o.id}#reeks-${id}">Reeks van 5 ${ICON.arrow}</a><a class="btn big" href="oefenen.html?o=${o.id}#oefen-${id}">Een hele som</a>`
+          : `<a class="btn primary big" href="oefenen.html?o=${o.id}#oefen-${id}">Oefen deze vaardigheid ${ICON.arrow}</a>`}${volgende() ? `<a class="btn big ghost" href="leren.html?v=${volgende()}">Volgende les</a>` : ''}</div></div>`;
       el.innerHTML = `<article class="les-kaart les-${k.t}" style="--c:${o.kleur};--s:${o.zacht}"><span class="eyebrow" style="color:${o.kleur}">${o.titel}</span><h1>${k.titel}</h1>${body}</article>`;
       if (!reduced) el.firstElementChild.classList.add('view-in');
       if (k.t === 'speel') speelKaart(k);
       if (k.t === 'voorbeeld') {
-        const toonRegel = () => { const li = el.querySelectorAll('.les-regels li')[st.regels]; if (li) { li.hidden = false; li.classList.add('pop'); st.regels++; } if (st.regels >= k.regels.length) { $('les-regel').hidden = true; knop(); } };
+        const toonRegel = () => { const li = el.querySelectorAll('.les-regels li')[st.regels]; if (li) { li.hidden = false; li.classList.add('pop'); st.regels++; } if (st.regels >= k.regels.length) { $('les-regel').hidden = true; if ($('les-valkuil')) { $('les-valkuil').hidden = false; $('les-valkuil').classList.add('pop'); } knop(); } };
         $('les-regel').onclick = toonRegel; toonRegel();
       }
       if (k.t === 'beurt') beurtKaart(k);
+      if (k.t === 'vraag') el.querySelectorAll('.les-opties .opt').forEach(b => b.onclick = () => {
+        const x = k.opties[+b.dataset.q], fb = $('les-fb');
+        if (x.ok) { b.classList.add('right'); el.querySelectorAll('.les-opties .opt').forEach(z => z.disabled = true); st.af.add(st.i); fb.className = 'les-fb ok'; fb.innerHTML = `${ICON.check}<span>${x.why}</span>`; knop(); }
+        else { b.classList.add('wrong'); b.disabled = true; fb.className = 'les-fb no'; fb.innerHTML = `<span>${x.why}</span>`; }
+        typeset(fb);
+      });
       if (k.t === 'klaar') LV.setPrefs({ klaar: { ...klaar(), [id]: Date.now() } });
       knop();
       typeset(el);
@@ -304,7 +315,7 @@
       let pogingen = 0;
       $('les-controleer').onclick = () => {
         const fb = $('les-fb');
-        if (k.doel.check(s)) { st.af.add(st.i); fb.className = 'les-fb ok'; fb.innerHTML = `${ICON.check}<span><b>${PRAISE[Math.floor(Math.random() * PRAISE.length)]}</b> ${k.doel.goed}</span>`; knop(); return; }
+        if (k.doel.check(s)) { st.af.add(st.i); fb.className = 'les-fb ok'; fb.innerHTML = `${ICON.check}<span><b>Klopt.</b> ${k.doel.goed}</span>`; knop(); return; }
         pogingen++;
         fb.className = 'les-fb no';
         fb.innerHTML = `<span><b>Nog niet.</b> ${k.doel.hint}</span>${pogingen >= 2 ? `<button class="linkbtn" id="les-toon">${ICON.eye}Laat zien</button>` : ''}`;
@@ -321,7 +332,7 @@
       const stap = j => {
         if (j >= B.steps.length) {
           st.af.add(st.i);
-          lijst.insertAdjacentHTML('beforeend', `<div class="les-fb ok">${ICON.check}<span><b>Sterk!</b> ${B.alle > B.steps.length ? `Dit waren de eerste ${B.steps.length} van de ${B.alle} stappen. De rest doe je zo bij het oefenen.` : 'Je hebt de hele som opgelost.'}</span></div>`);
+          lijst.insertAdjacentHTML('beforeend', `<div class="les-fb ok">${ICON.check}<span><b>Mooi zo.</b> ${B.alle > B.steps.length ? `Dit waren de eerste ${B.steps.length} van de ${B.alle} stappen. De rest doe je straks bij het oefenen.` : 'Je hebt de hele som zelf opgelost.'}</span></div>`);
           knop(); return;
         }
         const S = B.steps[j], d = document.createElement('div');
@@ -331,10 +342,11 @@
           : `<form class="les-num"><input class="inp" inputmode="decimal" autocomplete="off" aria-label="Jouw antwoord" placeholder="Jouw antwoord"><button class="btn primary">Controleer</button></form>`}<div class="les-fb" role="status"></div>`;
         lijst.appendChild(d);
         const fb = d.querySelector('.les-fb');
-        const goed = extra => { fb.className = 'les-fb ok'; fb.innerHTML = `${ICON.check}<span><b>${PRAISE[Math.floor(Math.random() * PRAISE.length)]}</b> ${extra || ''}</span>`; typeset(fb); stap(j + 1); };
+        const goed = (extra, hersteld) => { fb.className = 'les-fb ok'; fb.innerHTML = `${ICON.check}<span><b>${hersteld ? 'Zie je, zo lukt het wel.' : 'Klopt.'}</b> ${zonderKlopt(extra)}</span>`; typeset(fb); stap(j + 1); };
+        if (S.intro) d.querySelector('.les-vraag').insertAdjacentHTML('beforebegin', `<p class="docent">${S.intro}</p>`);
         if (S.kind === 'mc') d.querySelectorAll('.opt').forEach(b => b.onclick = () => {
           const x = S.options[+b.dataset.q];
-          if (x.ok) { b.classList.add('right'); d.querySelectorAll('.opt').forEach(z => z.disabled = true); goed(x.why); }
+          if (x.ok) { b.classList.add('right'); d.querySelectorAll('.opt').forEach(z => z.disabled = true); goed(x.why, d.querySelector('.opt.wrong')); }
           else { b.classList.add('wrong'); b.disabled = true; fb.className = 'les-fb no'; fb.innerHTML = `<span><b>Nog niet.</b> ${x.why}</span>`; typeset(fb); }
         });
         else {
@@ -343,10 +355,12 @@
           d.querySelector('form').onsubmit = e => {
             e.preventDefault();
             const r = checkAns(S.answers, inp.value, S.dp ?? 3);
-            if (r.ok) { inp.disabled = true; d.querySelector('form button').disabled = true; goed((S.write || []).length ? `\\(${S.write[S.write.length - 1]}\\)` : ''); return; }
+            if (r.ok) { inp.disabled = true; d.querySelector('form button').disabled = true; goed(S.goed || ((S.write || []).length ? `\\(${S.write[S.write.length - 1]}\\)` : ''), fout > 0); return; }
+            if (r.msg === 'Vul eerst een antwoord in.') { fb.className = 'les-fb no'; fb.textContent = r.msg; return; }
             fout++;
+            const diag = typeof diagnose === 'function' ? diagnose(S, inp.value) : null;
             fb.className = 'les-fb no';
-            fb.innerHTML = `<span><b>Nog niet.</b> ${r.msg || (S.hint ? 'Tip: ' + S.hint : 'Kijk nog eens goed.')}${fout >= 2 && S.hint && r.msg ? ' Tip: ' + S.hint : ''}</span>${fout >= 2 ? `<button class="linkbtn" type="button">${ICON.eye}Laat het antwoord zien</button>` : ''}`;
+            fb.innerHTML = `<span><b>Nog niet.</b> ${diag || (fout >= 2 && S.hint ? `${r.msg} Tip: ${S.hint}` : r.msg)}</span>${fout >= 2 ? `<button class="linkbtn" type="button">${ICON.eye}Laat het antwoord zien</button>` : ''}`;
             const t = fb.querySelector('button');
             if (t) t.onclick = () => { inp.value = B.C.ansText(S.answers, S.dp ?? 3); inp.disabled = true; d.querySelector('form button').disabled = true; fb.className = 'les-fb ok'; fb.innerHTML = `<span>Het antwoord is ${B.C.ansText(S.answers, S.dp ?? 3)}.</span>`; stap(j + 1); };
             typeset(fb);

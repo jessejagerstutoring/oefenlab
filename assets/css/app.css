@@ -980,3 +980,25 @@ body.les-modus .les-wrap:has(.les-speel) { max-width: 1040px; }
 .home > .pad { margin: 0; }
 .home > #onderdelen { margin: 0 0 calc(-1 * var(--space-2xl) + 4px); }
 .home > .hub-head + .pad { margin-top: calc(-1 * var(--space-2xl) + var(--space-lg)); }
+/* tussenzin van de docent boven een stap */
+.docent { margin: 0 0 6px; color: var(--ink-2); font-size: 16px; font-style: italic; }
+/* reeks van 5 */
+.reeks { max-width: 680px; padding-top: var(--space-xl); padding-bottom: var(--space-2xl); }
+.reeks-kaart { position: relative; overflow: hidden; background: #fff; border: 2px solid var(--line); border-bottom-width: 6px; border-radius: 24px; padding: 24px; display: grid; gap: 18px; }
+.reeks-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.reeks-stippen { display: inline-flex; gap: 6px; }
+.reeks-stippen i { width: 14px; height: 14px; border-radius: 50%; background: var(--line); }
+.reeks-stippen i.nu { background: var(--c, var(--green)); box-shadow: 0 0 0 4px var(--s, var(--green-soft)); }
+.reeks-stippen i.g { background: var(--green); } .reeks-stippen i.f { background: var(--amber); }
+.reeks-vraag { font-size: 21px; line-height: 1.5; font-weight: 700; margin: 0; }
+.reeks-fb { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 14px 16px; border-radius: 16px; font-weight: 600; }
+.reeks-fb:empty { display: none; }
+.reeks-fb.ok { background: var(--green-soft); color: var(--green-ink); animation: rise .3s var(--ease); }
+.reeks-fb.no { background: var(--red-soft); color: var(--red-ink); }
+.reeks-fb.toon { background: var(--amber-soft); color: var(--amber-ink); }
+.reeks-fb > span { flex: 1 1 260px; }
+.reeks-kaart.klaar { justify-items: center; text-align: center; }
+.reeks-score b { display: block; font-family: var(--display); font-size: 72px; line-height: 1; color: var(--green); }
+.reeks-score span { color: var(--muted); font-weight: 800; }
+.reeks-kaart.klaar .reeks-stippen i { width: 20px; height: 20px; }
+.reeks-kaart .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
