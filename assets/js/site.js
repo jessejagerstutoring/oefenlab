@@ -21,10 +21,10 @@
     });
   }
 
-  // naar de oefenomgeving: ingelogd direct, anders eerst inloggen
+  // naar de oefenomgeving: zonder accounts of ingelogd direct, anders eerst inloggen
   const page = !!$('login-page');
   Account.onChange(() => {
-    document.querySelectorAll('[data-app-link]').forEach(a => { a.href = Account.user ? `${((window.OEFENLAB_VAKKEN || [])[0] || { id: 'wiskunde-a' }).id}/index.html` : 'login.html'; });
+    document.querySelectorAll('[data-app-link]').forEach(a => { a.href = (Account.user || !Account.configured) ? `${((window.OEFENLAB_VAKKEN || [])[0] || { id: 'wiskunde-a' }).id}/index.html` : 'login.html'; });
   });
   Account.init({ courses: [], root: '', page });
 })();
