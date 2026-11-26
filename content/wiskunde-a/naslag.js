@@ -104,8 +104,8 @@ Object.assign(NASLAG, {
       <p>Wat overblijft is een gewone vergelijking, meestal tweedegraads. Die los je op met ontbinden of de abc-formule. Controleer aan het eind dat de noemer niet 0 wordt.</p>`,
     stappen: ['Schrijf de vergelijking als breuk = getal (of breuk = formule).', 'Vermenigvuldig beide kanten met de noemer. Zet haakjes om de hele andere kant.', 'Werk de haakjes uit en zet alles op nul.', 'Los op met ontbinden of de abc-formule.', 'Controleer: geen oplossing waarbij de noemer 0 wordt.'],
     voorbeelden: [
-      { vraag: 'Los algebraïsch op: \\(\\dfrac{10x}{x^2 + 4} = 2\\)', regels: ['10x = 2(x^2 + 4)', '2x^2 - 10x + 8 = 0', 'x^2 - 5x + 4 = 0', '(x - 1)(x - 4) = 0', 'x = 1 \;\\vee\; x = 4'] },
-      { vraag: 'Bereken de snijpunten van \\(f(x) = \\dfrac{6}{x + 1}\\) en \\(y = x + 2\\).', regels: ['\\dfrac{6}{x + 1} = x + 2', '6 = (x + 2)(x + 1)', 'x^2 + 3x - 4 = 0', '(x + 4)(x - 1) = 0', 'x = -4 \;\\vee\; x = 1'] },
+      { vraag: 'Los algebraïsch op: \\(\\dfrac{10x}{x^2 + 4} = 2\\)', regels: ['10x = 2(x^2 + 4)', '2x^2 - 10x + 8 = 0', 'x^2 - 5x + 4 = 0', '(x - 1)(x - 4) = 0', 'x = 1 \\;\\vee\\; x = 4'] },
+      { vraag: 'Bereken de snijpunten van \\(f(x) = \\dfrac{6}{x + 1}\\) en \\(y = x + 2\\).', regels: ['\\dfrac{6}{x + 1} = x + 2', '6 = (x + 2)(x + 1)', 'x^2 + 3x - 4 = 0', '(x + 4)(x - 1) = 0', 'x = -4 \\;\\vee\\; x = 1'] },
     ],
     fouten: ['Alleen de teller met de noemer vermenigvuldigen, of de haakjes vergeten.', 'De noemer weglaten zonder iets met de andere kant te doen.', 'Niet controleren of een oplossing de noemer 0 maakt.'],
     tentamen: 'Vaak verstopt in een contextopgave: "bereken wanneer meer dan 2% ziek is" of "bereken in welke jaren er 4000 besmettingen zijn" bij een formule als \\(\\tfrac{30t}{t^2 + 36}\\). In opgave 1 als snijpunten van een breukfunctie en een lijn.',
@@ -153,8 +153,8 @@ Object.assign(NASLAG, {
       <p>Bij "toon aan dat de afgeleide … is" werk je de regel netjes uit en vereenvoudig je tot de gegeven vorm.</p>`,
     stappen: ['Kijk naar de vorm: product, quotiënt, iets ín een wortel of e-macht?', 'Kies de regel en schrijf de losse stukken en hun afgeleiden op.', 'Vul in in de regel.', 'Vereenvoudig: haakjes uitwerken, gelijke termen samen, e-macht buiten haakjes.'],
     voorbeelden: [
-      { vraag: 'Bereken de afgeleide van \\(W = \\dfrac{q^2 - 4}{q + 4}\\).', regels: ["t = q^2 - 4,\; t' = 2q,\; n = q + 4,\; n' = 1", "W' = \\dfrac{2q(q + 4) - (q^2 - 4)}{(q + 4)^2}", "W' = \\dfrac{q^2 + 8q + 4}{(q + 4)^2}"] },
-      { vraag: 'Bereken de afgeleide van \\(N = 5t \\cdot e^{-0{,}2t}\\).', regels: ["f = 5t,\; f' = 5,\; g = e^{-0{,}2t},\; g' = -0{,}2e^{-0{,}2t}", "N' = 5e^{-0{,}2t} - t e^{-0{,}2t}", "N' = (5 - t)e^{-0{,}2t}"] },
+      { vraag: 'Bereken de afgeleide van \\(W = \\dfrac{q^2 - 4}{q + 4}\\).', regels: ["t = q^2 - 4,\\; t' = 2q,\\; n = q + 4,\\; n' = 1", "W' = \\dfrac{2q(q + 4) - (q^2 - 4)}{(q + 4)^2}", "W' = \\dfrac{q^2 + 8q + 4}{(q + 4)^2}"] },
+      { vraag: 'Bereken de afgeleide van \\(N = 5t \\cdot e^{-0{,}2t}\\).', regels: ["f = 5t,\\; f' = 5,\\; g = e^{-0{,}2t},\\; g' = -0{,}2e^{-0{,}2t}", "N' = 5e^{-0{,}2t} - t e^{-0{,}2t}", "N' = (5 - t)e^{-0{,}2t}"] },
     ],
     fouten: ['In de quotiëntregel de volgorde in de teller omdraaien (dan klopt het teken niet).', 'Bij de e-macht de factor van de exponent vergeten (kettingregel).', 'De noemer in het kwadraat vergeten.'],
     tentamen: '"Toon algebraïsch aan dat de afgeleide gegeven wordt door …" (4 punten) of "toon aan dat de helling op t = 5 gelijk is aan …". Daarna gebruik je die afgeleide in de volgende deelvraag.',
@@ -165,7 +165,7 @@ Object.assign(NASLAG, {
       <p>Die vergelijking geeft de <i>plaats</i> van de top. De <i>waarde</i> (de maximale winst, het maximale percentage) vind je door die x in te vullen in de oorspronkelijke formule, niet in de afgeleide.</p>`,
     stappen: ['Bepaal de afgeleide (machts-, product-, quotiënt- of kettingregel).', 'Stel de afgeleide gelijk aan 0. Bij een breuk: de teller = 0.', 'Los op en kies de oplossing die in de context past.', 'Gevraagd naar de waarde? Vul x in de oorspronkelijke formule in.', 'Rond af zoals gevraagd en geef de eenheid.'],
     voorbeelden: [
-      { vraag: 'Bereken algebraïsch het maximum van \\(P = \\dfrac{40t}{t^2 + 25}\\).', regels: ["P' = \\dfrac{40(t^2 + 25) - 40t \\cdot 2t}{(t^2 + 25)^2}", '40(25 - t^2) = 0', 't = 5 \;(t > 0)', 'P(5) = \\dfrac{200}{50} = 4'] },
+      { vraag: 'Bereken algebraïsch het maximum van \\(P = \\dfrac{40t}{t^2 + 25}\\).', regels: ["P' = \\dfrac{40(t^2 + 25) - 40t \\cdot 2t}{(t^2 + 25)^2}", '40(25 - t^2) = 0', 't = 5 \\;(t > 0)', 'P(5) = \\dfrac{200}{50} = 4'] },
       { vraag: 'Bij welk aantal q is \\(W = -2q^2 + 48q - 100\\) maximaal?', regels: ["W' = -4q + 48 = 0", 'q = 12', 'W(12) = 188'] },
     ],
     fouten: ['De x-waarde geven terwijl de maximale waarde gevraagd wordt.', 'Invullen in de afgeleide in plaats van in de formule zelf.', 'Een negatieve oplossing houden die in de context niet kan.'],
@@ -176,8 +176,8 @@ Object.assign(NASLAG, {
       <p class="nb">meer dan 2%: los op \\(P = 2\\), kijk dan in de grafiek waar \\(P\\) boven 2 ligt.</p>`,
     stappen: ['Maak van de ongelijkheid een vergelijking: formule = grens.', 'Los de vergelijking algebraïsch op (breuk weg, op nul, abc-formule).', 'Kijk in de grafiek of met een testwaarde aan welke kant het "meer dan" geldt.', 'Geef het antwoord zoals gevraagd: een interval, een tijdsduur of een aantal dagen.'],
     voorbeelden: [
-      { vraag: 'Hoeveel weken is \\(P = \\dfrac{30t}{t^2 + 36}\\) meer dan 2?', regels: ['\\dfrac{30t}{t^2 + 36} = 2', '2t^2 - 30t + 72 = 0', 't^2 - 15t + 36 = 0', 't = 3 \;\\vee\; t = 12', '\\text{tussen 3 en 12: 9 weken}'] },
-      { vraag: 'Voor welke q is \\(W = -q^2 + 10q - 16\\) positief?', regels: ['-q^2 + 10q - 16 = 0', 'q^2 - 10q + 16 = 0', 'q = 2 \;\\vee\; q = 8', '2 < q < 8'] },
+      { vraag: 'Hoeveel weken is \\(P = \\dfrac{30t}{t^2 + 36}\\) meer dan 2?', regels: ['\\dfrac{30t}{t^2 + 36} = 2', '2t^2 - 30t + 72 = 0', 't^2 - 15t + 36 = 0', 't = 3 \\;\\vee\\; t = 12', '\\text{tussen 3 en 12: 9 weken}'] },
+      { vraag: 'Voor welke q is \\(W = -q^2 + 10q - 16\\) positief?', regels: ['-q^2 + 10q - 16 = 0', 'q^2 - 10q + 16 = 0', 'q = 2 \\;\\vee\\; q = 8', '2 < q < 8'] },
     ],
     fouten: ['Alleen de grenzen geven terwijl naar een tijdsduur wordt gevraagd (12 − 3 = 9).', 'Niet controleren aan welke kant van de grens het antwoord ligt.', 'De breuk niet goed wegwerken.'],
     tentamen: 'In bijna elk tentamen: "Bereken algebraïsch het aantal dagen waarop meer dan …", "de waarden van q waarvoor de winst positief is" of "het tijdstip waarop … onder de … zakt".',
@@ -288,7 +288,7 @@ Object.assign(NASLAG, {
       <p>Door de symmetrie volgen er meer: boven \\(\\mu\\) ligt 50%, tussen \\(\\mu + \\sigma\\) en \\(\\mu + 2\\sigma\\) ligt (95 − 68)/2 = 13,5%, boven \\(\\mu + 2\\sigma\\) ligt 2,5%.</p>`,
     stappen: ['Schrijf de grenzen als μ ± een aantal keer σ.', 'Schets de klokvorm en arceer het gevraagde stuk.', 'Tel de stukjes op: 34% (μ tot μ+σ), 13,5% (σ tot 2σ), 2,5% (boven 2σ).', 'Aantal gevraagd? Vermenigvuldig met het totaal.'],
     voorbeelden: [
-      { vraag: 'μ = 76,5 en σ = 2,2. Welk percentage ligt tussen 72,1 en 78,7?', regels: ['72{,}1 = \\mu - 2\\sigma,\; 78{,}7 = \\mu + \\sigma', '47{,}5\\% + 34\\% = 81{,}5\\%'] },
+      { vraag: 'μ = 76,5 en σ = 2,2. Welk percentage ligt tussen 72,1 en 78,7?', regels: ['72{,}1 = \\mu - 2\\sigma,\\; 78{,}7 = \\mu + \\sigma', '47{,}5\\% + 34\\% = 81{,}5\\%'] },
       { vraag: '2,5% is minder dan 62,6 en 97,5% minder dan 69. Bepaal μ en σ.', regels: ['\\mu = \\dfrac{62{,}6 + 69}{2} = 65{,}8', '4\\sigma = 6{,}4 \\Rightarrow \\sigma = 1{,}6'] },
     ],
     fouten: ['68% gebruiken voor één kant (dat is 34%).', 'Vergeten dat het om een percentage van een aantal gaat (bijvoorbeeld 108 blokjes).', 'Grenzen verkeerd omrekenen naar μ ± kσ.'],
@@ -299,7 +299,7 @@ Object.assign(NASLAG, {
       <p class="nb">Totaal 1, links en rechts van μ elk 0,5, en de figuur is gespiegeld rond μ.</p>`,
     stappen: ['Schrijf de grenzen als μ + een aantal keer σ (bijvoorbeeld μ − ½σ).', 'Arceer het gevraagde stuk in je schets.', 'Bouw het op uit de stukjes van de figuur, gebruik de symmetrie.', 'Percentage of aantal gevraagd? Omrekenen.'],
     voorbeelden: [
-      { vraag: 'μ = 450, σ = 2. Kans op een inhoud tussen 448 en 451? (Figuur: tussen μ en μ + ½σ ligt 0,191, tussen μ en μ + σ ligt 0,341.)', regels: ['448 = \\mu - \\sigma,\; 451 = \\mu + \\tfrac12\\sigma', 'P = 0{,}341 + 0{,}191 = 0{,}532'] },
+      { vraag: 'μ = 450, σ = 2. Kans op een inhoud tussen 448 en 451? (Figuur: tussen μ en μ + ½σ ligt 0,191, tussen μ en μ + σ ligt 0,341.)', regels: ['448 = \\mu - \\sigma,\\; 451 = \\mu + \\tfrac12\\sigma', 'P = 0{,}341 + 0{,}191 = 0{,}532'] },
     ],
     fouten: ['Vergeten dat de figuur maar één kant laat zien.', 'Een grens verkeerd uitdrukken in σ (bijvoorbeeld 1,5σ in plaats van ½σ).', 'Kans en percentage door elkaar halen.'],
     tentamen: 'Vaste eerste deelvraag van de normale-verdelingsopgave: "Gebruik de figuur om het percentage … te berekenen dat tussen … en … ligt" (4 punten).',
@@ -400,7 +400,7 @@ Object.assign(NASLAG, {
       <p>Algebraïsch: zet de sinus alleen, \\(\\sin(\\ldots) = s\\), en gebruik dat \\(\\sin(\\alpha) = \\sin(\\pi - \\alpha)\\).</p>`,
     stappen: ['Bekend tijdstip gegeven? Bepaal de afstand tot de dichtstbijzijnde top.', 'Spiegel rond die top: dat geeft het tweede tijdstip.', 'Tel er hele periodes bij op voor de volgende tijdstippen.', 'Zelf oplossen: sin alleen, α = sin⁻¹(s) en π − α, dan t uitrekenen.'],
     voorbeelden: [
-      { vraag: 'D = 13,5 + 4 sin((π/3)(t + 2)), en op t = 0,5 is D = 15,5. Geef de eerste drie tijdstippen na t = 0,5 met D = 15,5.', regels: ['\\text{periode} = \\dfrac{2\\pi}{\\pi/3} = 6', '\\text{top: } \\tfrac{\\pi}{3}(t + 2) = \\tfrac{\\pi}{2} \\Rightarrow t = -0{,}5', '\\text{0,5 ligt 1 na de top, het spiegelbeeld ligt 1 ervoor: } t = -1{,}5', '\\text{plus een periode: } t = 4{,}5,\; 6{,}5 \\text{ en } 10{,}5'] },
+      { vraag: 'D = 13,5 + 4 sin((π/3)(t + 2)), en op t = 0,5 is D = 15,5. Geef de eerste drie tijdstippen na t = 0,5 met D = 15,5.', regels: ['\\text{periode} = \\dfrac{2\\pi}{\\pi/3} = 6', '\\text{top: } \\tfrac{\\pi}{3}(t + 2) = \\tfrac{\\pi}{2} \\Rightarrow t = -0{,}5', '\\text{0,5 ligt 1 na de top, het spiegelbeeld ligt 1 ervoor: } t = -1{,}5', '\\text{plus een periode: } t = 4{,}5,\\; 6{,}5 \\text{ en } 10{,}5'] },
     ],
     fouten: ['Alleen de oplossing van de rekenmachine (sin⁻¹) geven en de tweede vergeten.', 'Een halve periode optellen in plaats van spiegelen.', 'Tijd omrekenen vergeten (uur en minuten).'],
     tentamen: '"Bereken algebraïsch de eerste drie tijdstippen na t = 0 waarop …", "de andere tijdstippen op 2 augustus" of "gedurende hoeveel minuten is de intensiteit hoger dan 2700" (4-5 punten).',
@@ -411,7 +411,7 @@ Object.assign(NASLAG, {
       <p>De toppen liggen dus steeds een hele periode uit elkaar, en het minimum ligt een halve periode na het maximum.</p>`,
     stappen: ['Stel het stuk binnen de sinus gelijk aan ½π (maximum) of 1½π (minimum).', 'Los t op.', 'Tel er hele periodes bij op voor de volgende toppen.', 'Staat er een minteken voor b? Dan zijn maximum en minimum omgedraaid.'],
     voorbeelden: [
-      { vraag: 'H = 100 + 30 sin(½(t − ⅓π)). Eerste drie tijdstippen na t = 0 met een maximum?', regels: ['\\tfrac12(t - \\tfrac13\\pi) = \\tfrac12\\pi', 't = \\pi + \\tfrac13\\pi \\approx 4{,}19', '\\text{periode } 4\\pi \\approx 12{,}57: \; t \\approx 16{,}76 \\text{ en } 29{,}32'] },
+      { vraag: 'H = 100 + 30 sin(½(t − ⅓π)). Eerste drie tijdstippen na t = 0 met een maximum?', regels: ['\\tfrac12(t - \\tfrac13\\pi) = \\tfrac12\\pi', 't = \\pi + \\tfrac13\\pi \\approx 4{,}19', '\\text{periode } 4\\pi \\approx 12{,}57: \\; t \\approx 16{,}76 \\text{ en } 29{,}32'] },
     ],
     fouten: ['De top zoeken waar het stuk binnen de sinus 0 is (dat is de evenwichtsstand).', 'Het minteken voor b over het hoofd zien.', 'Een halve periode optellen voor de volgende top.'],
     tentamen: '"Bereken algebraïsch de eerste drie tijdstippen na t = 0 waarop … maximaal is" of "het tijdstip waarop de temperatuur iedere dag maximaal is" (3-5 punten).',
@@ -422,7 +422,7 @@ Object.assign(NASLAG, {
       <p>Van twee waarden naar een groeifactor: \\(g^{\\Delta t} = \\dfrac{\\text{eind}}{\\text{begin}}\\).</p>`,
     stappen: ['Percentage naar factor: 1 + p/100 (afname: 1 − p/100).', 'Andere tijdseenheid? Neem de macht: per 10 jaar g¹⁰, per maand g^(1/12).', 'Uit twee waarden: deel eind door begin en neem de macht 1/(aantal perioden).', 'Terug naar een percentage: (g − 1) · 100%.'],
     voorbeelden: [
-      { vraag: 'Een groei van 1% per week. Met hoeveel procent per jaar (52 weken)?', regels: ['g_{jaar} = 1{,}01^{52} \\approx 1{,}677', '\\text{groei } 67{,}7\\% \\text{ per jaar}'] },
+      { vraag: 'Een groei van 1% per week. Met hoeveel procent per jaar (52 weken)?', regels: ['g_{jaar} = 1{,}01^{52} \\approx 1{,}678', '\\text{groei } 67{,}8\\% \\text{ per jaar}'] },
       { vraag: 'Van 2 naar 15 in 11 jaar. Groeipercentage per jaar?', regels: ['g^{11} = 7{,}5', 'g = 7{,}5^{1/11} \\approx 1{,}201', '\\text{ongeveer } 20{,}1\\% \\text{ per jaar}'] },
     ],
     fouten: ['Percentages vermenigvuldigen met het aantal perioden (1% · 52) in plaats van de factor tot de macht.', 'Bij een afname 1 + p/100 nemen.', 'Het verschil delen in plaats van de verhouding.'],
@@ -457,7 +457,7 @@ Object.assign(NASLAG, {
       <p>Een exponentieel model door twee punten: bereken de factor per tijdseenheid en daarmee de beginwaarde.</p>`,
     stappen: ['Kijk of de tijdstappen even groot zijn.', 'Bereken de toenames (lineair) en de factoren (exponentieel).', 'Gelijke toename: lineair. Gelijke factor: exponentieel. Geen van beide? Zeg dat.', 'Model opstellen: factor per tijdseenheid, dan de beginwaarde.'],
     voorbeelden: [
-      { vraag: '45 otters in 2010, 60 in 2015, 80 in 2020. Lineair of exponentieel?', regels: ['\\text{toenames: } 15 \\text{ en } 20 \\text{ (niet gelijk)}', '\\text{factoren: } \\dfrac{60}{45} \\approx 1{,}333,\; \\dfrac{80}{60} \\approx 1{,}333', '\\text{gelijke factor: exponentieel}'] },
+      { vraag: '45 otters in 2010, 60 in 2015, 80 in 2020. Lineair of exponentieel?', regels: ['\\text{toenames: } 15 \\text{ en } 20 \\text{ (niet gelijk)}', '\\text{factoren: } \\dfrac{60}{45} \\approx 1{,}333,\\; \\dfrac{80}{60} \\approx 1{,}333', '\\text{gelijke factor: exponentieel}'] },
       { vraag: 'Exponentieel: 576 op t = 0 en 720 op t = 1. Geef \\(W = a \\cdot e^{bt}\\).', regels: ['a = 576', 'e^{b} = \\dfrac{720}{576} = 1{,}25', 'b = \\ln 1{,}25 \\approx 0{,}223'] },
     ],
     fouten: ['Alleen naar twee getallen kijken: je hebt er minstens drie nodig om te beslissen.', 'Toenames vergelijken als de tijdstappen ongelijk zijn.', 'Bij "een percentage" vergeten dat het niet boven 100% kan (model kan niet blijven gelden).'],
@@ -481,7 +481,7 @@ Object.assign(NASLAG, {
       <p>De eenheid is "eenheid van de formule per tijdseenheid", bijvoorbeeld kg/m³ per jaar.</p>`,
     stappen: ['Bepaal de afgeleide (kettingregel bij \\(e^{kt}\\), soms product- of quotiëntregel).', 'Vul het gegeven tijdstip in.', 'Geef het antwoord met eenheid; een negatief getal is een afname.'],
     voorbeelden: [
-      { vraag: 'Groeisnelheid van \\(T = 4(5 - 3e^{-0{,}5t})\\) op t = 1?', regels: ["T' = 4 \\cdot (-3) \\cdot (-0{,}5)e^{-0{,}5t} = 6e^{-0{,}5t}", "T'(1) = 6e^{-0{,}5} \\approx 3{,}64 \;°\\text{C per uur}"] },
+      { vraag: 'Groeisnelheid van \\(T = 4(5 - 3e^{-0{,}5t})\\) op t = 1?', regels: ["T' = 4 \\cdot (-3) \\cdot (-0{,}5)e^{-0{,}5t} = 6e^{-0{,}5t}", "T'(1) = 6e^{-0{,}5} \\approx 3{,}64 \\;°\\text{C per uur}"] },
     ],
     fouten: ['De factor k uit de exponent vergeten.', 'Het verschil over een heel jaar uitrekenen in plaats van de afgeleide.', 'De eenheid vergeten.'],
     tentamen: '"Bereken algebraïsch de snelheid in … per jaar waarmee … afnam op t = 2" of "bereken de groeisnelheid op t = 1 (groeisnelheid = afgeleide)" (3-5 punten).',
@@ -491,7 +491,7 @@ Object.assign(NASLAG, {
       <ul><li>rekenkundig: \\(S = \\tfrac{n}{2}(u_1 + u_n)\\)</li><li>meetkundig: \\(S = u_1 \\cdot \\dfrac{r^n - 1}{r - 1}\\)</li></ul>`,
     stappen: ['Rekenkundig of meetkundig? Kijk naar de verschillen of de verhoudingen.', 'Bepaal de eerste term, het verschil of de reden, en het aantal termen.', 'Gebruik de directe formule voor één term, of de somformule voor het totaal.', 'Recursief naar direct: \\(u_n = u_1 + (n - 1)v\\) of \\(u_n = u_1 \\cdot r^{n-1}\\).'],
     voorbeelden: [
-      { vraag: 'Week 1: 10 000 verkocht, daarna elke week 1% meer. Totaal in 52 weken?', regels: ['r = 1{,}01,\; u_1 = 10\\,000,\; n = 52', 'S = 10\\,000 \\cdot \\dfrac{1{,}01^{52} - 1}{0{,}01}', 'S \\approx 677\\,700'] },
+      { vraag: 'Week 1: 10 000 verkocht, daarna elke week 1% meer. Totaal in 52 weken?', regels: ['r = 1{,}01,\\; u_1 = 10\\,000,\\; n = 52', 'S = 10\\,000 \\cdot \\dfrac{1{,}01^{52} - 1}{0{,}01}', 'S \\approx 677\\,700'] },
       { vraag: 'a(n + 1) = a(n) + 4 met a(1) = 1. Geef de directe formule.', regels: ['a(n) = 1 + (n - 1) \\cdot 4', 'a(n) = 4n - 3'] },
     ],
     fouten: ['Het aantal termen fout tellen (52 weken is n = 52).', 'De somformule voor rekenkundig gebruiken bij een meetkundige rij.', 'Bij een lening de rente over de hele schuld nemen in plaats van over de restschuld.'],

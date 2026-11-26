@@ -131,5 +131,24 @@ const grafieken = new Set(Object.values(LES_SPEEL).map(x => x.widget));
 const ongebruikt = Object.keys(LES_WIDGET).filter(w => !grafieken.has(w));
 if (ongebruikt.length) fails.push(`grafieken die in geen enkele les zitten: ${ongebruikt.join(', ')}`);
 
+// lesteksten (route Leren): elk onderwerp heeft een uitleggende intro, een aanpak en een valkuil; voorbeelduitleg past bij de regels
+{
+  const LT = vm.runInContext('typeof LESTEKST !== "undefined" ? LESTEKST : {}', ctx);
+  const NS = vm.runInContext('NASLAG', ctx);
+  const zonderTex = t => String(t).replace(/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g, '');
+  for (const id of Object.keys(VAK.vaardigheden)) {
+    const t = LT[id];
+    if (!t) { fails.push(`${id}: geen lesteksten`); continue; }
+    for (const veld of ['intro', 'stappen', 'valkuil']) if (!t[veld] || (Array.isArray(t[veld]) && !t[veld].length)) fails.push(`${id}: lesteksten mist ${veld}`);
+    const vb = NS[id] && NS[id].voorbeelden && NS[id].voorbeelden[0];
+    if (t.voorbeeldUitleg && vb && t.voorbeeldUitleg.length !== vb.regels.length) fails.push(`${id}: voorbeeldUitleg ${t.voorbeeldUitleg.length} zinnen, voorbeeld heeft ${vb.regels.length} regels`);
+    for (const [veld, w] of Object.entries(t)) for (const tekst of [].concat(w)) {
+      const n = re => (String(tekst).match(re) || []).length;
+      if (n(/\\\(/g) !== n(/\\\)/g) || n(/\\\[/g) !== n(/\\\]/g)) fails.push(`${id}.${veld}: TeX-haakjes niet in paren`);
+      const kaal = zonderTex(tekst).replace(/<[^>]+>/g, ' ').match(/(^|[\s(])[a-zA-Z]\s?[=<>]\s?[−-]?\d/);
+      if (kaal) fails.push(`${id}.${veld}: wiskunde zonder TeX: "${kaal[0].trim()}"`);
+    }
+  }
+}
 if (fails.length) { console.log(`✗ ${fails.length} problemen:`); fails.slice(0, 40).forEach(f => console.log('  - ' + f)); process.exit(1); }
 console.log(`✓ ${Object.keys(VAK.vaardigheden).length} lessen, ${kaarten} kaarten, ${metGrafiek} met een grafiek (${grafieken.size} soorten), ${opdrachten} opdrachten oplosbaar, ${standen} grafiekstanden zonder fouten; ${reeksSommen} reekssommen en ${fouten} denkfouten nagelopen.`);
