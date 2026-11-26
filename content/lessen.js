@@ -215,23 +215,30 @@ function maakLes(id) {
   const st = (n && n.stappen) || v.stappen, valkuil = (n && n.fouten && n.fouten[0]) || v.valkuil;
   const speel = () => sp && { t: 'speel', widget: sp.widget, start: { ...sp.start }, doel: sp.doel || null,
     titel: sp.doel ? 'Probeer het zelf' : 'Ontdek het zelf', uitleg: sp.doel ? '' : 'Schuif maar eens, en kijk wat er met de grafiek gebeurt.' };
+  const LT = (typeof LESTEKST !== 'undefined' && LESTEKST[id]) || {};
+  const intro = LT.intro ? { t: 'intro', titel: v.titel, html: LT.intro, herken: LT.herken || v.herken } : null;
+  const voorbeeld = () => vb && { t: 'voorbeeld', titel: 'Stap voor stap', vraag: LT.voorbeeldVraag || vb.vraag, regels: vb.regels || [], uitleg: LT.voorbeeldUitleg || vb.uitleg || [] };
+  const opRij = { t: 'letop', titel: 'Alles op een rij', stappen: LT.stappen || st, valkuil: LT.valkuil || valkuil, tentamen: n ? n.tentamen : v.herken };
   const kaarten = [];
   if (T && soort === 'handigheid') {
-    kaarten.push({ t: 'intro', titel: v.titel, kort: v.kort, herken: v.herken, html: T.zo });
-    if (vb) kaarten.push({ t: 'voorbeeld', titel: 'Kijk even mee', vraag: vb.vraag, regels: vb.regels || [], uitleg: vb.uitleg || [], valkuil: T.valkuil });
+    if (intro) { kaarten.push(intro); if (T.zo) kaarten.push({ t: 'uitleg', titel: 'Het idee', html: LT.idee || T.zo }); }
+    else kaarten.push({ t: 'intro', titel: v.titel, kort: v.kort, herken: LT.herken || v.herken, html: T.zo });
+    if (vb) kaarten.push({ ...voorbeeld(), valkuil: T.valkuil });
     kaarten.push({ t: 'beurt', titel: 'Nu jij', vaardigheid: id });
-    kaarten.push({ t: 'klaar', titel: 'Les klaar', tentamen: n ? n.tentamen : v.herken, reeks: typeof REEKS !== 'undefined' && !!REEKS[id] });
+    kaarten.push(opRij);
+    kaarten.push({ t: 'klaar', titel: 'Je bent door de les heen', tentamen: n ? n.tentamen : v.herken, reeks: typeof REEKS !== 'undefined' && !!REEKS[id] });
   } else {
-    kaarten.push({ t: 'intro', titel: v.titel, kort: v.kort, herken: v.herken });
+    kaarten.push(intro || { t: 'intro', titel: v.titel, kort: v.kort, herken: LT.herken || v.herken });
     if (T && T.waarom) kaarten.push({ t: 'uitleg', titel: 'Stel je voor', html: T.waarom });
-    if (T && T.idee) kaarten.push({ t: 'uitleg', titel: 'Het idee', html: T.idee });
+    if (LT.idee) kaarten.push({ t: 'uitleg', titel: 'Het idee', html: LT.idee });
+    else if (T && T.idee) kaarten.push({ t: 'uitleg', titel: 'Het idee', html: T.idee });
     else if (n && n.idee) kaarten.push({ t: 'uitleg', titel: 'Het idee', html: kortIdee(n.idee) });
     if (sp) kaarten.push(speel());
     if (T && T.valkuil && T.valkuil.opties) kaarten.push({ t: 'vraag', titel: 'Wat denk jij?', q: T.valkuil.q, opties: T.valkuil.opties });
-    if (vb) kaarten.push({ t: 'voorbeeld', titel: 'Kijk even mee', vraag: vb.vraag, regels: vb.regels || [], uitleg: vb.uitleg || [] });
+    if (vb) kaarten.push(voorbeeld());
     kaarten.push({ t: 'beurt', titel: 'Nu jij', vaardigheid: id });
-    kaarten.push({ t: 'letop', titel: 'Even op een rij', stappen: st, valkuil });
-    kaarten.push({ t: 'klaar', titel: 'Les klaar', tentamen: n ? n.tentamen : v.herken });
+    kaarten.push(opRij);
+    kaarten.push({ t: 'klaar', titel: 'Je bent door de les heen', tentamen: n ? n.tentamen : v.herken });
   }
   return { id, titel: v.titel, soort, onderdeel: o, kaarten };
 }

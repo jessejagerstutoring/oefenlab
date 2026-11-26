@@ -283,9 +283,9 @@
         ${k.doel ? '<button class="btn primary" id="les-controleer">Controleer</button>' : ''}</div></div><div id="les-fb" class="les-fb" role="status"></div>`;
       if (k.t === 'voorbeeld') body = `<p class="les-vraag">${k.vraag}</p><ol class="les-regels">${k.regels.map((r, i) => `<li hidden>${k.uitleg && k.uitleg[i] ? `<p class="les-regel-uitleg">${k.uitleg[i]}</p>` : ''}\\(${r}\\)</li>`).join('')}</ol><button class="btn" id="les-regel">Laat de volgende stap zien ${ICON.arrow}</button>${k.valkuil ? `<div class="les-warn" id="les-valkuil" hidden>${ICON.warn}<div><b>Let op</b><p>${k.valkuil}</p></div></div>` : ''}`;
       if (k.t === 'beurt') body = `<div id="les-beurt"></div>`;
-      if (k.t === 'letop') body = `<div class="les-warn">${ICON.warn}<div><b>Hier gaat het vaak mis</b><p>${k.valkuil}</p></div></div>
-        <ol class="les-stappen">${k.stappen.map(x => `<li>${x}</li>`).join('')}</ol>`;
-      if (k.t === 'klaar') body = `<div class="les-klaar"><span class="badge">${ICON.check}</span><p class="les-lead">Je weet nu waar het om draait. Wil je het echt vastzetten? Oefen dan met dit onderwerp: met vragen uit echte tentamens en met extra oefensommen.</p><p class="les-chip"><b>Op het tentamen:</b> ${k.tentamen}</p>
+      if (k.t === 'letop') body = `<p class="les-sub">Zo pak je het aan, van begin tot eind.</p><ol class="les-stappen">${k.stappen.map(x => `<li>${x}</li>`).join('')}</ol>
+        <div class="les-warn">${ICON.warn}<div><b>Hier gaat het vaak mis</b><p>${k.valkuil}</p></div></div>${k.tentamen ? `<p class="les-chip"><b>Op het tentamen:</b> ${k.tentamen}</p>` : ''}`;
+      if (k.t === 'klaar') body = `<div class="les-klaar"><span class="badge">${ICON.check}</span><p class="les-lead">Dit was de les over <b>${les.titel}</b>. Het beste onthoud je het door het zelf te doen. Kies hieronder hoe je verdergaat: met de volgende les, of met vragen over dit onderwerp uit echte tentamens.</p>
         <div class="row">${volgende() ? `<a class="btn primary big" href="leren.html?v=${volgende()}">Volgende les: ${VAK.vaardigheden[volgende()].titel} ${ICON.arrow}</a>` : `<a class="btn primary big" href="leren.html">Terug naar Leren ${ICON.arrow}</a>`}<a class="btn big" href="onderwerp.html?v=${id}">Meer oefenen met dit onderwerp</a></div></div>`;
       el.innerHTML = `<article class="les-kaart les-${k.t}" style="--c:${o.kleur};--s:${o.zacht}"><span class="eyebrow" style="color:${o.kleur}">${o.titel}</span><h1>${k.titel}</h1>${body}</article>`;
       if (!reduced) el.firstElementChild.classList.add('view-in');

@@ -6,7 +6,7 @@
 // getal); elk voorbeeld heeft regels; het idee is kort. Per grafiek-opdracht: de oplossing is te bereiken met de
 // schuifjes (binnen het bereik, op de stapgrootte), de beginstand lost de opdracht nog niet op, en de grafiek en de tekst
 // eronder tonen nergens NaN of undefined, ook niet bij honderden willekeurige standen.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 
 const lees = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
@@ -22,8 +22,9 @@ const ctx = vm.createContext({
   Voortgang: { cursus: () => ({ prefs: {}, setPrefs() {} }), onChange() {} }, Account: { init() {} },
 });
 ctx.window = ctx;
+const LESTEKSTEN = readdirSync(new URL('../content/wiskunde-a/lesteksten/', import.meta.url)).filter(f => f.endsWith('.js')).sort().map(f => `content/wiskunde-a/lesteksten/${f}`);
 const BOUWERS = ['algebra', 'optimaliseren', 'kansrekening', 'normaal-en-toetsen', 'periodiek', 'groeimodellen'].map(x => `content/wiskunde-a/${x}.js`);
-vm.runInContext(['content/gedeeld.js', 'content/wiskunde-a/vak.js', 'content/wiskunde-a/naslag.js', ...BOUWERS, 'content/lessen.js', 'assets/js/illustraties.js', 'assets/js/les.js'].map(lees).join('\n;\n')
+vm.runInContext(['content/gedeeld.js', 'content/wiskunde-a/vak.js', 'content/wiskunde-a/naslag.js', ...LESTEKSTEN, ...BOUWERS, 'content/lessen.js', 'assets/js/illustraties.js', 'assets/js/les.js'].map(lees).join('\n;\n')
   + ';this.VAK = VAK; this.maakLes = maakLes; this.lesBeurt = lesBeurt; this.LES_SPEEL = LES_SPEEL; this.ILLUSTRATIE = ILLUSTRATIE; this.REEKS = REEKS; this.LES_TEKST = LES_TEKST; this.lesSoort = lesSoort; this.diagnose = diagnose; this.ONDERDEEL = ONDERDEEL; this.checkAns = checkAns;', ctx);
 const { VAK, maakLes, lesBeurt, LES_SPEEL, LES_WIDGET, ILLUSTRATIE, REEKS, LES_TEKST, lesSoort, diagnose, ONDERDEEL, checkAns } = ctx;
 

@@ -29,7 +29,9 @@
 
   function renderArticle(id) {
     const v = VAK.vaardigheden[id], n = NASLAG[id], o = ond(id), x = info(id);
-    const voorbeelden = n ? n.voorbeelden : [{ vraag: v.voorbeeld.vraag, regels: null, tekst: v.voorbeeld.regels }];
+    const LT = (typeof LESTEKST !== 'undefined' && LESTEKST[id]) || {};
+    const voorbeelden = (n ? n.voorbeelden : [{ vraag: v.voorbeeld.vraag, regels: null, tekst: v.voorbeeld.regels }])
+      .map((e, i) => (i ? e : { ...e, vraag: LT.voorbeeldVraag || e.vraag, uitleg: LT.voorbeeldUitleg || e.uitleg }));
     $('ns-article').innerHTML = `
       <header class="ns-head" style="--c:${o.kleur};--s:${o.zacht}">
         <div class="ns-head-t">
