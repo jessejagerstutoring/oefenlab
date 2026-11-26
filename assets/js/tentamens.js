@@ -128,7 +128,7 @@
         </div>
       </article>
       ${TW.bron('Tentamen en uitwerkingen: CCVX')}`;
-    Wiskunde.zet(el);
+    TW.bronFiguren(el); Wiskunde.zet(el);
     el.querySelectorAll('[data-antw]').forEach(t => t.addEventListener('input', () => { s.antwoorden[t.dataset.antw] = t.value; bewaar(); }));
     el.querySelectorAll('[data-opg]').forEach(b => b.onclick = () => { s.opg = +b.dataset.opg; bewaar(true); renderMaken(); window.scrollTo(0, 0); });
     el.querySelectorAll('[data-tip]').forEach(b => b.onclick = () => { const t = $(`tip-${b.dataset.tip}`); t.hidden = !t.hidden; });
@@ -156,9 +156,9 @@
     stopKlok();
     let laatst = Date.now();
     timer = setInterval(() => {
-      const nu = Date.now(), dt = Math.round((nu - laatst) / 1000);
+      const nu = Date.now(), dt = Math.floor((nu - laatst) / 1000);
       if (dt < 1) return;
-      laatst = nu; s.rest = Math.max(0, s.rest - dt);
+      laatst += dt * 1000; s.rest = Math.max(0, s.rest - dt); // de rest van een seconde telt bij de volgende tik
       const k = $('klok'); if (k) { k.querySelector('b').textContent = tijd(s.rest); k.classList.toggle('bijna', s.rest <= 600); }
       if (s.rest % 15 === 0) bewaar(true);
       if (!s.rest) { stopKlok(); s.fase = 'nakijken'; s.tijdOm = true; bewaar(true); renderNakijken(); }
@@ -189,7 +189,7 @@
         </article>`; }).join('')}</section>`).join('')}
       <div class="tm-nav"><span class="note">${gedaan} van ${alles.length} vragen nagekeken</span><button class="btn primary big" type="button" id="b-klaar2">Klaar, bekijk je cijfer ${arrow}</button></div>
       ${TW.bron('Tentamen en uitwerkingen: CCVX')}`;
-    Wiskunde.zet(el);
+    TW.bronFiguren(el); Wiskunde.zet(el);
     scoreKlik(el);
     const af = () => {
       const open = dvs().filter(x => s.scores[x.k] === undefined).length;

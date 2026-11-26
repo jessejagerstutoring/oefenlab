@@ -9,9 +9,12 @@ const COURSE = (() => {
 })();
 (() => {
   const od = VAK.onderdelen.find(x => x.id === COURSE.onderdeel);
-  const titel = COURSE.tentamen ? 'Oefententamen' : od.titel;
+  // geopend vanaf de pagina van een onderwerp: toon dat onderwerp, in de kleur van zijn hoofdstuk
+  const m = (location.hash || '').match(/^#(?:oefen|reeks|leer)-([\w-]+)$/), v = m && VAK.vaardigheden[m[1]];
+  const h = v && VAK.hoofdstukVan ? VAK.hoofdstukVan(m[1]) : null;
+  const titel = COURSE.tentamen ? 'Nieuw tentamen (bèta)' : v ? v.titel.replace(/\u00AD/g, '') : od.titel;
   document.title = `${titel} · ${VAK.titel}`;
   const b = document.getElementById('h-brand-t'), l = document.getElementById('h-logo');
   if (b) b.textContent = titel;
-  if (l) { l.textContent = COURSE.tentamen ? '✓' : od.symbool; l.style.background = COURSE.tentamen ? '#1b1d2a' : od.kleur; }
+  if (l) { l.textContent = COURSE.tentamen ? '✓' : h ? h.symbool : od.symbool; l.style.background = COURSE.tentamen ? '#1b1d2a' : h ? h.kleur : od.kleur; }
 })();

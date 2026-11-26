@@ -6,8 +6,9 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const ids = Object.keys(VAK.vaardigheden);
-  const ond = id => VAK.onderdelen.find(o => o.id === VAK.vaardigheden[id].onderdeel);
+  const ids = VAK.volgorde;
+  // naslag volgt de vier hoofdstukken en hun kleuren, net als Leren en Oefenen per onderwerp
+  const ond = id => VAK.hoofdstukVan(id);
   const info = id => EXAMENANALYSE.vaardigheden[id];
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
@@ -18,11 +19,12 @@
   }
 
   function renderNav(cur) {
-    $('ns-nav').innerHTML = VAK.onderdelen.map(o => `
-      <div class="ns-group"><span class="eyebrow" style="color:${o.kleur}">${o.titel}</span>
-        ${ids.filter(id => VAK.vaardigheden[id].onderdeel === o.id).map(id => `<a href="#${id}" class="${id === cur ? 'on' : ''}" style="--c:${o.kleur}">${VAK.vaardigheden[id].titel}${NASLAG[id] ? '' : ' <small>kort</small>'}</a>`).join('')}
+    const lijst = h => h.groepen.flatMap(g => g.ids);
+    $('ns-nav').innerHTML = VAK.hoofdstukken.map(h => `
+      <div class="ns-group"><span class="eyebrow" style="color:${h.kleur}">${h.titel}</span>
+        ${lijst(h).map(id => `<a href="#${id}" class="${id === cur ? 'on' : ''}" style="--c:${h.kleur}">${VAK.vaardigheden[id].titel}${NASLAG[id] ? '' : ' <small>kort</small>'}</a>`).join('')}
       </div>`).join('');
-    $('ns-select').innerHTML = VAK.onderdelen.map(o => `<optgroup label="${o.titel}">${ids.filter(id => VAK.vaardigheden[id].onderdeel === o.id).map(id => `<option value="${id}"${id === cur ? ' selected' : ''}>${VAK.vaardigheden[id].titel}</option>`).join('')}</optgroup>`).join('');
+    $('ns-select').innerHTML = VAK.hoofdstukken.map(h => `<optgroup label="${h.titel}">${lijst(h).map(id => `<option value="${id}"${id === cur ? ' selected' : ''}>${VAK.vaardigheden[id].titel.replace(/\u00AD/g, '')}</option>`).join('')}</optgroup>`).join('');
   }
 
   function renderArticle(id) {
@@ -46,7 +48,7 @@
       <section class="ns-warn"><h2>Veelgemaakte fouten</h2><ul>${(n ? n.fouten : [v.valkuil]).map(f => `<li>${f}</li>`).join('')}</ul></section>
       <section><h2>Op het tentamen</h2><p>${n ? n.tentamen : v.herken}</p>${x ? `<p class="note">Kwam voor in ${x.tentamens} van de ${EXAMENANALYSE.tentamens} voorbeeldtentamens.</p>` : ''}</section>
       ${n ? '' : '<p class="note ns-soon">De uitgebreide uitleg van dit onderwerp volgt nog. Hierboven staat de korte versie.</p>'}
-      <div class="ns-act"><a class="btn primary big" href="${o.pagina}#oefen-${id}">Oefen dit onderwerp ${arrow}</a></div>`;
+      <div class="ns-act"><a class="btn primary big" href="onderwerp.html?v=${id}">Oefen dit onderwerp ${arrow}</a><a class="btn big" href="leren.html?v=${id}">Volg de les</a></div>`;
     typeset($('ns-article'));
   }
 

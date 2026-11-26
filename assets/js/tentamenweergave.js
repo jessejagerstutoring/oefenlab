@@ -58,5 +58,14 @@ const TW = (() => {
       `<button type="button" role="radio" aria-checked="${waarde === p}" data-score="${naam}" data-p="${p}">${p}</button>`).join('')}<span class="score-max">van ${max}</span></div>`;
   }
 
-  return { laad, index, kortDatum, Hoofd, context, cijfer, komma, totaal, onderwerp, bron, scoreKnoppen, MAANDEN };
+  // bij elke figuur uit een tentamen de bron vermelden (ook nagetekende figuren zijn gebaseerd op de CCVX)
+  function bronFiguren(el) {
+    (el || document).querySelectorAll('.tfig').forEach(f => {
+      if (f.querySelector('.fig-bron')) return;
+      const p = document.createElement('p'); p.className = 'fig-bron'; p.textContent = 'Bron: CCVX';
+      f.appendChild(p);
+    });
+  }
+
+  return { bronFiguren, laad, index, kortDatum, Hoofd, context, cijfer, komma, totaal, onderwerp, bron, scoreKnoppen, MAANDEN };
 })();

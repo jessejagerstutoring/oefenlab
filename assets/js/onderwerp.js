@@ -58,28 +58,45 @@
     </div>`;
 
   /* ---------- Tentamenvragen ---------- */
+  // één vraag tegelijk, met een nummerbalk en vorige/volgende; #T22-3b opent die vraag direct
+  let TT = null, cur = Math.max(0, vragen.findIndex(q => `#${q.key}` === location.hash));
   function renderVragen(T) {
-    const g = gemaakt(), af = vragen.filter(q => g[q.key]).length;
+    TT = T || TT;
+    const g = gemaakt(), af = vragen.filter(q => g[q.key]).length, q = vragen[cur];
+    const opg = TT[`T${q.nr}`].opgaven.find(o => o.nr === q.opg), d = opg.deelvragen.find(x => x.deel === q.deel);
+    const ctx = TW.context(opg, q.deel);
     $('paneel-tentamen').innerHTML = `
-      <p class="note tv-intro">Deze ${vragen.length === 1 ? 'vraag is' : `${vragen.length} vragen zijn`} echt op een CCVX-tentamen gevraagd, de nieuwste eerst. Maak de vraag eerst zelf op papier. Kijk daarna naar de uitwerking.${af ? ` <b>${af} van ${vragen.length} gemaakt.</b>` : ''}</p>
-      ${vragen.map((q, i) => {
-        const opg = T[`T${q.nr}`].opgaven.find(o => o.nr === q.opg), d = opg.deelvragen.find(x => x.deel === q.deel);
-        const ctx = TW.context(opg, q.deel);
-        return `<article class="card tv" id="${q.key}" style="--i:${Math.min(i, 6)}">
-          <header class="tv-kop"><span class="tv-bron">${TW.Hoofd(TW.kortDatum(q.datum))} · opgave ${q.opg}${q.deel}</span><span class="pill">${q.punten} ${q.punten === 1 ? 'punt' : 'punten'}</span>
-            <button type="button" class="gemaakt${g[q.key] ? ' aan' : ''}" data-gemaakt="${q.key}" aria-pressed="${!!g[q.key]}">${check}<span>${g[q.key] ? 'Gemaakt' : 'Markeer als gemaakt'}</span></button></header>
-          ${ctx ? `<details class="tv-ctx" open><summary>Het verhaal van opgave ${q.opg}: ${opg.titel}</summary><div class="tt">${ctx}</div></details>` : ''}
-          <div class="tv-vraag tt"><span class="tv-nr">${q.deel}</span><div>${d.tekst}</div></div>
-          <div class="tv-act"><button class="btn" type="button" data-uitw="${q.key}">Bekijk de uitwerking</button><a class="btn ghost" href="tentamen.html?t=${q.nr}">Heel tentamen maken</a></div>
-          <div class="tv-uitw tt" id="u-${q.key}" hidden><h3>Uitwerking</h3>${d.uitwerking}</div>
-        </article>`;
-      }).join('')}
+      <p class="note tv-intro">${vragen.length === 1 ? 'Deze vraag is' : `Deze ${vragen.length} vragen zijn`} echt op een CCVX-tentamen gevraagd, de nieuwste eerst. Maak de vraag eerst zelf op papier. Kijk daarna naar de uitwerking.</p>
+      ${vragen.length > 1 ? `<nav class="tv-pager" aria-label="Kies een vraag">${vragen.map((x, i) => `<button type="button" data-ga="${i}" class="${g[x.key] ? 'af' : ''}" aria-current="${i === cur ? 'true' : 'false'}" aria-label="Vraag ${i + 1}${g[x.key] ? ', gemaakt' : ''}">${i + 1}</button>`).join('')}<span class="tv-telling">${af} van ${vragen.length} gemaakt</span></nav>` : ''}
+      <article class="card tv" id="${q.key}">
+        <header class="tv-kop"><span class="tv-bron">Vraag ${cur + 1} van ${vragen.length} · ${TW.Hoofd(TW.kortDatum(q.datum))}, opgave ${q.opg}${q.deel}</span><span class="pill">${q.punten} ${q.punten === 1 ? 'punt' : 'punten'}</span>
+          <button type="button" class="gemaakt${g[q.key] ? ' aan' : ''}" data-gemaakt="${q.key}" aria-pressed="${!!g[q.key]}">${check}<span>${g[q.key] ? 'Gemaakt' : 'Markeer als gemaakt'}</span></button></header>
+        ${ctx ? `<details class="tv-ctx" open><summary>Het verhaal van opgave ${q.opg}: ${opg.titel}</summary><div class="tt">${ctx}</div></details>` : ''}
+        <div class="tv-vraag tt"><span class="tv-nr">${q.deel}</span><div>${d.tekst}</div></div>
+        <div class="tv-act"><button class="btn" type="button" data-uitw="${q.key}">Bekijk de uitwerking</button><a class="btn ghost" href="tentamen.html?t=${q.nr}">Dit hele tentamen maken</a></div>
+        <div class="tv-uitw tt" id="u-${q.key}" hidden><h3>Uitwerking</h3>${d.uitwerking}</div>
+      </article>
+      <div class="tm-nav">
+        ${cur > 0 ? `<button class="btn big" type="button" data-ga="${cur - 1}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Vorige vraag</button>` : '<span></span>'}
+        ${cur < vragen.length - 1 ? `<button class="btn primary big" type="button" data-ga="${cur + 1}">Volgende vraag ${arrow}</button>` : `<button class="btn big" type="button" data-tab="extra">Verder met extra oefenen ${arrow}</button>`}
+      </div>
       ${nogNiet ? `<p class="note">Er ${nogNiet === 1 ? 'komt' : 'komen'} nog vragen bij uit ${nogNiet} ${nogNiet === 1 ? 'ouder tentamen' : 'oudere tentamens'}.</p>` : ''}
       ${TW.bron('Tentamenvragen en uitwerkingen: CCVX')}`;
+    TW.bronFiguren($('paneel-tentamen'));
     Wiskunde.zet($('paneel-tentamen'));
+  }
+  function gaNaar(i) {
+    cur = Math.max(0, Math.min(vragen.length - 1, i));
+    try { history.replaceState(null, '', `?v=${id}&tab=tentamen#${vragen[cur].key}`); } catch (er) {}
+    renderVragen();
+    $('tab-tentamen').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   main.addEventListener('click', e => {
+    const ga = e.target.closest('[data-ga]');
+    if (ga) { gaNaar(+ga.dataset.ga); return; }
+    const nt = e.target.closest('[data-tab]');
+    if (nt) { $(`tab-${nt.dataset.tab}`).click(); return; }
     const u = e.target.closest('[data-uitw]');
     if (u) { const box = $(`u-${u.dataset.uitw}`); box.hidden = !box.hidden; u.textContent = box.hidden ? 'Bekijk de uitwerking' : 'Verberg de uitwerking'; return; }
     const g = e.target.closest('[data-gemaakt]');
@@ -87,7 +104,7 @@
       const k = g.dataset.gemaakt, nu = { ...gemaakt() };
       if (nu[k]) delete nu[k]; else nu[k] = Date.now();
       GV.setPrefs({ gemaakt: nu });
-      g.classList.toggle('aan', !!nu[k]); g.setAttribute('aria-pressed', !!nu[k]); g.querySelector('span').textContent = nu[k] ? 'Gemaakt' : 'Markeer als gemaakt';
+      renderVragen();
       return;
     }
     const t = e.target.closest('[role=tab]');

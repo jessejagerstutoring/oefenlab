@@ -35,6 +35,8 @@
     fout: 'Nog niet',
   };
   const HIER = location.pathname + location.search; // ?o=kans hoort bij de pagina
+  // de oefenmodule opent altijd vanaf de pagina van één onderwerp (Extra oefenen); sluiten gaat daarheen terug
+  let TERUG = null;
 
   const st = {
     view: 'home', source: 'new', topic: 'mix', level: V.prefs.level || '2', mode: V.prefs.mode || 'step',
@@ -91,6 +93,7 @@
 
   /* ---------- schermen ---------- */
   function setView(v, push = true) {
+    if (v === 'home' && TERUG && st.view !== 'home') { location.replace(TERUG); return; }
     st.view = v;
     ['home', 'practice', 'learn', 'reeks'].forEach(k => { if ($('v-' + k)) $('v-' + k).hidden = v !== k; });
     const prac = v === 'practice';
@@ -459,7 +462,7 @@
     const cur = ex.built.delen[ex.idx], b = ex.built.opgaven ? ex.built.opgaven[cur.opgIdx] : ex.built;
     const delen = ex.built.delen.slice(0, ex.idx + 1).filter(d => d.opgIdx === cur.opgIdx);
     el.hidden = false; el.open = st.ctxOpen !== false;
-    el.innerHTML = `<summary><span class="eyebrow">${ex.built.opgaven ? `Opgave ${cur.opgIdx + 1} · ${b.soort}` : b.soort}</span><b>${b.titel}</b><span class="ctx-toggle">${el.open ? 'Verberg' : 'Toon'} het verhaal</span></summary>
+    el.innerHTML = `<summary><span class="eyebrow">${ex.built.opgaven ? `Opgave ${cur.opgIdx + 1}${/^opgave/i.test(b.soort) ? '' : ` · ${b.soort}`}` : b.soort}</span><b>${b.titel}</b><span class="ctx-toggle">${el.open ? 'Verberg' : 'Toon'} het verhaal</span></summary>
       <div class="ctx-body">${b.intro}${figHtml(b.figuur)}${delen.map(d => (d.info ? `<div class="ctx-info">${d.info}${figHtml(d.infoFig)}</div>` : '')).join('')}</div>`;
     el.querySelector('summary').onclick = () => setTimeout(() => { el.querySelector('.ctx-toggle').textContent = `${el.open ? 'Verberg' : 'Toon'} het verhaal`; });
     typeset(el);
@@ -821,6 +824,9 @@
     if (st.view === 'home') renderHome(); else if (st.prob) renderStats();
   });
   const deep = (location.hash || '').match(/^#(leer|oefen|reeks)-([\w-]+)$/);
+  // zonder onderwerp hoort deze pagina niet meer bij de site (het oude menu per onderdeel): naar Oefenen per onderwerp
+  if (!C.tentamen && !deep) { location.replace('onderwerpen.html'); return; }
+  TERUG = deep && !C.tentamen ? `onderwerp.html?v=${deep[2]}&tab=extra` : null;
   try { if (location.hash) history.replaceState(null, '', HIER); } catch (e) {}
   setView('home', false);
   if (deep && deep[1] === 'reeks' && heeftReeks(deep[2]) && skillInfo(deep[2])) startReeks(deep[2]);
