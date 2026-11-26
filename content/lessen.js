@@ -176,7 +176,7 @@ const LES_TEKST = {
       <p>Het getal zelf is de snelheid. Is \\(f'(5) = 3\\), dan komen er op dat moment 3 bij per tijdseenheid.</p>`,
     valkuil: { q: 'Voor het aantal gebruikers geldt \\(N = 200 + 30t - t^2\\). Je wilt weten of \\(N\\) op \\(t = 20\\) nog toeneemt. Waar vul je \\(t = 20\\) in?', opties: [
       { h: 'In de formule \\(N\\) zelf', ok: false, why: 'Dan weet je hoeveel gebruikers er zijn, maar niet of het aantal stijgt of daalt. Daarvoor heb je de helling nodig.' },
-      { h: 'In de afgeleide \\(N\\)′', ok: true, why: 'Precies. De afgeleide is \\(30 - 2t\\), en op \\(t = 20\\) is dat \\(-10\\). Negatief, dus het aantal gebruikers daalt dan al.' },
+      { h: "In de afgeleide \\(N'\\)", ok: true, why: 'Precies. De afgeleide is \\(30 - 2t\\), en op \\(t = 20\\) is dat \\(-10\\). Negatief, dus het aantal gebruikers daalt dan al.' },
       { h: 'Ik vergelijk \\(t = 19\\) en \\(t = 21\\)', ok: false, why: 'Dat geeft een aardige indruk. Maar op het tentamen staat er vaak "gebruik de afgeleide", en dan levert dit geen punten op.' },
     ] },
   },
