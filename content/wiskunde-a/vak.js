@@ -24,6 +24,27 @@ const VAK = {
     { id: 'groei', titel: 'Lineaire en exponentiële groei', sub: 'Contextopgave', blurb: 'Groeifactoren, logaritmen en grenswaarden.', kleur: '#0d9488', zacht: '#e0f7f5', pagina: 'oefenen.html?o=groei', symbool: 'gᵗ' },
   ],
 
+  /* De vier hoofdstukken waarin de onderwerpen op de site staan (Leren, Oefenen per onderwerp, tips bij tentamens).
+   * Indeling op eindterm; binnen een hoofdstuk en groep in leervolgorde. Zie GLOSSARY.md (Hoofdstuk, Onderwerp). */
+  hoofdstukken: [
+    { id: 'algebra', titel: 'Algebra en calculus', kleur: '#2563eb', zacht: '#e6f0ff', symbool: 'f′',
+      blurb: 'Rekenen met formules, vergelijkingen oplossen, functies en grafieken, en differentiëren.',
+      groepen: [
+        { titel: 'Rekenen en vergelijkingen', ids: ['procent', 'machten', 'veelterm', 'gebroken', 'wortel', 'expo', 'formules', 'opt-formule', 'opt-vergelijking', 'opt-meetkunde'] },
+        { titel: 'Functies en grafieken', ids: ['lijnen', 'groei-factor', 'groei-model', 'groei-verdubbel', 'groei-tijdstip', 'groei-grens', 'sin-minmax', 'sin-abcd', 'sin-top', 'sin-tijdstip'] },
+        { titel: 'Differentiëren', ids: ['afgeleide', 'opt-afgeleide', 'opt-helling', 'opt-extreem', 'groei-snelheid'] },
+      ] },
+    { id: 'rijen', titel: 'Rijen en telproblemen', kleur: '#0d9488', zacht: '#e0f7f5', symbool: 'uₙ',
+      blurb: 'Systematisch tellen: hoe getallen in een rij verder gaan, en op hoeveel manieren iets kan.',
+      groepen: [{ titel: '', ids: ['rijen', 'groei-rij', 'kans-tellen'] }] },
+    { id: 'kans', titel: 'Kansrekening', kleur: '#c26a00', zacht: '#fff4e2', symbool: 'P',
+      blurb: 'Kansen berekenen met een rooster, een kansboom of een kruistabel, en de binomiale verdeling.',
+      groepen: [{ titel: '', ids: ['kans-dobbel', 'kans-boom', 'kans-kruistabel', 'kans-verwachting', 'kans-binom'] }] },
+    { id: 'statistiek', titel: 'Statistiek', kleur: '#7c3aed', zacht: '#efe7ff', symbool: 'σ',
+      blurb: 'De normale verdeling, de wortel-n-wet en hypothesen toetsen.',
+      groepen: [{ titel: '', ids: ['nv-vuistregels', 'nv-figuur', 'nv-vergelijk', 'nv-binom', 'nv-som', 'toets-hyp', 'toets-param', 'toets-conclusie'] }] },
+  ],
+
   vaardigheden: {
     /* ---------------- Algebra (opgave 1) ---------------- */
     'veelterm': { onderdeel: 'algebra', titel: 'Tweede- en hogeregraads\u00ADvergelijkingen', hover: 'Herleid op nul, ontbind in factoren of gebruik de abc-formule.',
@@ -284,3 +305,7 @@ const VAK = {
       valkuil: 'Het aantal termen verkeerd: van maand 1 tot en met maand 24 zijn 24 termen.' },
   },
 };
+
+/* hulpjes bij de hoofdstukken: de leervolgorde van alle onderwerpen, en het hoofdstuk van een onderwerp */
+VAK.volgorde = VAK.hoofdstukken.flatMap(h => h.groepen.flatMap(g => g.ids));
+VAK.hoofdstukVan = id => VAK.hoofdstukken.find(h => h.groepen.some(g => g.ids.includes(id)));

@@ -258,14 +258,14 @@
   function speelLes(id) {
     const les = maakLes(id);
     if (!les) return renderLijst();
-    const o = les.onderdeel, el = $('les');
+    const od = les.onderdeel, h = VAK.hoofdstukVan(id), o = { ...od, kleur: h.kleur, zacht: h.zacht, titel: h.titel }, el = $('les');
     document.body.classList.add('les-modus');
     document.documentElement.style.setProperty('--les-c', o.kleur); document.documentElement.style.setProperty('--les-s', o.zacht);
     document.title = `Les: ${les.titel.replace(/­/g, '')} · ${VAK.titel}`;
     // ?k=3 opent de les bij kaart 4 (handig om een kaart te delen of te testen)
     const st = { i: Math.max(0, Math.min(les.kaarten.length - 1, Number(new URLSearchParams(location.search).get('k')) || 0)), af: new Set(), regels: 0 };
     const kanVerder = k => ['intro', 'uitleg', 'letop', 'klaar'].includes(k.t) || (k.t === 'speel' && (!k.doel || st.af.has(st.i))) || (k.t === 'voorbeeld' && st.regels >= k.regels.length) || (k.t === 'beurt' && st.af.has(st.i)) || (k.t === 'vraag' && st.af.has(st.i));
-    const volgende = () => { const ids = Object.keys(VAK.vaardigheden), i = ids.indexOf(id); return ids.slice(i + 1).find(x => VAK.vaardigheden[x].onderdeel === o.id) || null; };
+    const volgende = () => VAK.volgorde[VAK.volgorde.indexOf(id) + 1] || null;
 
     function toon() {
       const k = les.kaarten[st.i];
@@ -285,11 +285,8 @@
       if (k.t === 'beurt') body = `<div id="les-beurt"></div>`;
       if (k.t === 'letop') body = `<div class="les-warn">${ICON.warn}<div><b>Pas op</b><p>${k.valkuil}</p></div></div>
         <ol class="les-stappen">${k.stappen.map(x => `<li>${x}</li>`).join('')}</ol>`;
-      if (k.t === 'klaar') body = `<div class="les-klaar"><span class="badge">${ICON.check}</span><p class="les-lead">${k.reeks
-          ? 'Dit leer je vooral door het vaak te doen. Begin met een reeks van 5 korte sommen, en ga daarna door met een hele tentamensom.'
-          : 'Je weet nu waar het om draait. Nu ga je oefenen met echte tentamensommen, stap voor stap.'}</p><p class="les-chip"><b>Op het tentamen:</b> ${k.tentamen}</p>
-        <div class="row">${k.reeks ? `<a class="btn primary big" href="oefenen.html?o=${o.id}#reeks-${id}">Reeks van 5 ${ICON.arrow}</a><a class="btn big" href="oefenen.html?o=${o.id}#oefen-${id}">Een hele som</a>`
-          : `<a class="btn primary big" href="oefenen.html?o=${o.id}#oefen-${id}">Oefen deze vaardigheid ${ICON.arrow}</a>`}${volgende() ? `<a class="btn big ghost" href="leren.html?v=${volgende()}">Volgende les</a>` : ''}</div></div>`;
+      if (k.t === 'klaar') body = `<div class="les-klaar"><span class="badge">${ICON.check}</span><p class="les-lead">Je weet nu waar het om draait. Wil je het echt vastzetten? Oefen dan met dit onderwerp: met vragen uit echte tentamens en met extra oefensommen.</p><p class="les-chip"><b>Op het tentamen:</b> ${k.tentamen}</p>
+        <div class="row">${volgende() ? `<a class="btn primary big" href="leren.html?v=${volgende()}">Volgende les: ${VAK.vaardigheden[volgende()].titel} ${ICON.arrow}</a>` : `<a class="btn primary big" href="leren.html">Terug naar Leren ${ICON.arrow}</a>`}<a class="btn big" href="onderwerp.html?v=${id}">Meer oefenen met dit onderwerp</a></div></div>`;
       el.innerHTML = `<article class="les-kaart les-${k.t}" style="--c:${o.kleur};--s:${o.zacht}"><span class="eyebrow" style="color:${o.kleur}">${o.titel}</span><h1>${k.titel}</h1>${body}</article>`;
       if (!reduced) el.firstElementChild.classList.add('view-in');
       if (k.t === 'speel') speelKaart(k);
@@ -393,19 +390,22 @@
   function renderLijst() {
     document.body.classList.remove('les-modus');
     $('les-nav').hidden = true; $('les-top').hidden = true; $('les-count').textContent = '';
-    const k = klaar(), ids = Object.keys(VAK.vaardigheden), gedaan = ids.filter(x => k[x]).length, nx = ids.find(x => !k[x]);
+    const k = klaar(), ids = VAK.volgorde, gedaan = ids.filter(x => k[x]).length, nx = ids.find(x => !k[x]);
+    const kaart = (h, x, i) => { const w = VAK.vaardigheden[x], sp = LES_SPEEL[x];
+      return `<div class="card les-card${k[x] ? ' af' : ''}" style="--i:${i};--c:${h.kleur};--s:${h.zacht}"><a class="les-card-hoofd" href="leren.html?v=${x}"><span class="les-card-art">${art(h, x)}</span><b>${w.titel}</b><span class="meta">${k[x] ? `${ICON.check} gevolgd` : `${sp ? 'met grafiek · ' : ''}± 3 min`}</span></a><a class="les-card-naslag" href="naslag.html#${x}">Naslag</a></div>`; };
     $('les').innerHTML = `
       <section class="home-hero">
-        <div class="hero-t"><span class="eyebrow">Eerst snappen, dan oefenen</span><h1>Leren</h1>
-          <p>Korte lessen van een paar minuten: één idee per scherm, een grafiek om mee te spelen en meteen zelf een som proberen.</p></div>
+        <div class="hero-t"><span class="eyebrow">Begin bij de basis</span><h1>Leren</h1>
+          <p>Alle onderwerpen van ${VAK.titel}, uitgelegd in korte lessen. Volg ze op volgorde, of kies zelf een onderwerp. Elke les eindigt met een som om het meteen te proberen.</p></div>
         <div class="card resume" style="--i:1"><span class="eyebrow">Jouw lessen</span>
-          <div class="resume-row"><span class="les-big">${gedaan}<small>/${ids.length}</small></span><div><b>${gedaan ? 'lessen gevolgd' : 'Nog geen les gevolgd'}</b><span>${gedaan ? 'Ga verder waar je was' : 'Begin waar je wilt, of bij de eerste'}</span></div></div>
+          <div class="resume-row"><span class="les-big">${gedaan}<small>/${ids.length}</small></span><div><b>${gedaan ? 'lessen gevolgd' : 'Nog geen les gevolgd'}</b><span>${nx ? (gedaan ? `Hierna: ${VAK.vaardigheden[nx].titel}` : 'We beginnen bij de basis') : 'Je hebt alle lessen gevolgd'}</span></div></div>
           <div class="bar"><i style="--w:${gedaan / ids.length * 100}%"></i></div>
-          ${nx ? `<a class="btn primary big" href="leren.html?v=${nx}">${gedaan ? 'Volgende les' : 'Begin met de eerste les'} ${ICON.arrow}</a>` : '<b>Alles gevolgd. Knap!</b>'}</div>
+          ${nx ? `<a class="btn primary big" href="leren.html?v=${nx}">${gedaan ? 'Ga verder waar je was' : 'Begin met de eerste les'} ${ICON.arrow}</a>` : '<b>Alles gevolgd. Mooi werk.</b>'}</div>
       </section>
-      ${VAK.onderdelen.map(o => `<section class="les-groep"><div class="section-h"><h2><span class="od-dot" style="background:${o.kleur}"></span>${o.titel}</h2><span class="note">${ids.filter(x => VAK.vaardigheden[x].onderdeel === o.id && k[x]).length} van ${ids.filter(x => VAK.vaardigheden[x].onderdeel === o.id).length} gevolgd</span></div>
-        <div class="les-grid">${ids.filter(x => VAK.vaardigheden[x].onderdeel === o.id).map((x, i) => { const w = VAK.vaardigheden[x], sp = LES_SPEEL[x];
-          return `<a class="card les-card${k[x] ? ' af' : ''}" href="leren.html?v=${x}" style="--i:${i};--c:${o.kleur};--s:${o.zacht}"><span class="les-card-art">${art(o, x)}</span><b>${w.titel}</b><span class="meta">${k[x] ? `${ICON.check} gevolgd` : `${sp ? 'met grafiek · ' : ''}± 3 min`}</span></a>`; }).join('')}</div></section>`).join('')}`;
+      ${VAK.hoofdstukken.map((h, hi) => { const hid = h.groepen.flatMap(g => g.ids), af = hid.filter(x => k[x]).length;
+        return `<section class="les-groep" id="h-${h.id}"><div class="section-h"><h2><span class="hs-nr" style="--c:${h.kleur};--s:${h.zacht}">${hi + 1}</span>${h.titel}</h2><span class="note">${af} van ${hid.length} gevolgd</span></div>
+        <p class="hs-blurb">${h.blurb}</p>
+        ${h.groepen.map(g => `${g.titel ? `<h3 class="hs-groep">${g.titel}</h3>` : ''}<div class="les-grid">${g.ids.map((x, i) => kaart(h, x, i)).join('')}</div>`).join('')}</section>`; }).join('')}`;
     document.title = `Leren · ${VAK.titel}`;
   }
 
