@@ -1,6 +1,6 @@
 /* Formulelijst Wiskunde A, zoals achterin elk tentamen. Bron: CCVX (ccvx.nl). Zie docs/adr/0002. */
-window.FORMULELIJST = window.FORMULELIJST || {};
-window.FORMULELIJST['wiskunde-a'] = [
+var FORMULELIJST = (typeof window !== 'undefined' ? window : globalThis).FORMULELIJST = (typeof window !== 'undefined' ? window : globalThis).FORMULELIJST || {};
+FORMULELIJST['wiskunde-a'] = [
   {
     kop: 'Tweedegraadsvergelijkingen',
     html: String.raw`<p>De oplossingen van de vergelijking \(ax^2 + bx + c = 0\) met \(a \ne 0\) en \(b^2 - 4ac \ge 0\) zijn</p>

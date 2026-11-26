@@ -67,7 +67,7 @@
       <a class="backlink btn ghost" href="tentamens.html">${back}Alle tentamens</a>
       <section class="vg-top">
         <div><span class="eyebrow">Voorbeeldtentamen</span><h1 class="vg-h">${TW.Hoofd(T.datum)}</h1>
-          <p class="hub-sub">${uren(T.duur)} · ${T.opgaven.length} opgaven · ${TW.totaal(T)} punten${t && t.uitschieter ? ' · dit tentamen was korter dan normaal' : ''}. Je cijfer is je aantal punten gedeeld door ${T.cijfer.deler}, plus ${T.cijfer.plus}. Met een 5,5 ben je geslaagd.</p></div>
+          <p class="hub-sub">${uren(T.duur)} · ${T.opgaven.length} opgaven · ${TW.totaal(T)} punten${t && t.uitschieter ? ' · dit tentamen was korter dan normaal' : ''}. ${Number.isInteger(T.cijfer.deler) ? `Je cijfer is je aantal punten gedeeld door ${T.cijfer.deler}, plus ${T.cijfer.plus}.` : 'Je cijfer reken je uit met de formule van het voorblad: alle punten goed is een 10.'} Met een 5,5 ben je geslaagd.</p></div>
       </section>
       ${oud && oud.fase !== 'klaar' ? `<div class="card verder-card"><span class="eyebrow">Je was hiermee bezig</span><b>${oud.modus === 'echt' ? 'Voor het echt' : 'Met hulp'}${oud.fase === 'nakijken' ? ', aan het nakijken' : oud.rest !== null ? `, nog ${tijd(oud.rest)} over` : ''}</b>
         <div class="row"><button class="btn primary big" type="button" id="b-verder">Ga verder waar je was ${arrow}</button><button class="btn big ghost" type="button" id="b-opnieuw">Opnieuw beginnen</button></div></div>` : ''}
