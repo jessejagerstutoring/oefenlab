@@ -128,7 +128,8 @@ Object.assign(NASLAG, {
       <p>Komt er een negatief getal uit? Dan is de waarde gedaald. Vergelijk je twee modellen ("hoeveel procent wijkt model B af van model A")? Dan deel je door het model achter het woordje <i>van</i>.</p>`,
     stappen: ['Zoek de oude en de nieuwe waarde. Vaak vul je daarvoor twee keer iets in een formule in.', 'Neem het verschil: nieuw − oud.', 'Deel door de oude waarde en doe keer 100.', 'Rond pas aan het eind af, zoals gevraagd.'],
     voorbeelden: [
-      { vraag: 'Voor de temperatuur geldt \\(T = 4(5 - 3e^{-0{,}5t})\\). Met hoeveel procent neemt T toe tussen t = 0 en t = 2?', regels: ['T(0) = 4(5 - 3) = 8', 'T(2) = 4(5 - 3e^{-1}) \\approx 15{,}585', '\\dfrac{15{,}585 - 8}{8} \\cdot 100 \\approx 94{,}8\\%'] },
+      { vraag: 'Voor de temperatuur geldt \\(T = 4(5 - 3e^{-0{,}5t})\\). Met hoeveel procent neemt T toe tussen t = 0 en t = 2?', regels: ['T(0) = 4(5 - 3) = 8', 'T(2) = 4(5 - 3e^{-1}) \\approx 15{,}585', '\\dfrac{15{,}585 - 8}{8} \\cdot 100 \\approx 94{,}8\\%'],
+        uitleg: ['Eerst heb je de beginwaarde nodig. Vul \\(t = 0\\) in; \\(e^0 = 1\\).', 'Dan de eindwaarde, op \\(t = 2\\). Hier mag de rekenmachine helpen.', 'Nieuw min oud, gedeeld door oud. Je deelt altijd door waar je vandaan komt.'] },
       { vraag: 'Model A voorspelt 240, model B voorspelt 228. Hoeveel procent wijkt model B af van model A?', regels: ['\\dfrac{228 - 240}{240} \\cdot 100', '= -5\\%', '\\text{model B ligt 5\\% lager}'] },
     ],
     fouten: ['Delen door de nieuwe waarde. Deel altijd door de waarde waar je vandaan komt.', 'Het verschil vergeten: nieuw / oud · 100 geeft 194,8% in plaats van een stijging van 94,8%.', 'Tussendoor al afronden. Dan schuift je antwoord net een beetje op.'],
@@ -184,12 +185,14 @@ Object.assign(NASLAG, {
   'opt-helling': {
     idee: `<p>De afgeleide vertelt hoe snel iets verandert. Is de afgeleide op een moment <b>positief</b>, dan stijgt de grafiek daar; is hij <b>negatief</b>, dan daalt hij. Het getal zelf is de veranderingssnelheid, met als eenheid "eenheid van de formule per eenheid van de tijd".</p>
       <p class="nb">\\(f'(5) > 0\\): op t = 5 neemt f nog toe.</p>`,
-    stappen: ['Bepaal de afgeleide.', 'Vul het gegeven moment in.', 'Positief: stijgend, negatief: dalend. Of geef de snelheid met eenheid.', 'Schrijf een conclusie in de context.'],
+    stappen: ['Bepaal de afgeleide.', 'Vul het gevraagde moment in de afgeleide in, niet in de formule zelf.', 'Positief betekent stijgen, negatief betekent dalen. Wordt er naar de snelheid gevraagd? Zet er dan de eenheid bij.', 'Sluit af met een zin over de situatie, zoals: "Op \\(t = 5\\) neemt het aantal al af."'],
     voorbeelden: [
-      { vraag: 'Neemt \\(B = t \\cdot e^{-0{,}25t + 6}\\) op t = 5 nog toe?', regels: ["B' = (1 - 0{,}25t)e^{-0{,}25t + 6}", "B'(5) = -0{,}25e^{4{,}75} < 0", '\\text{Nee, op t = 5 neemt B al af.}'] },
-      { vraag: 'Hoe snel daalt \\(H = 1{,}8 - 0{,}002t^2\\) op t = 10 (H in m, t in min)?', regels: ["H' = -0{,}004t", "H'(10) = -0{,}04", '\\text{4 cm per minuut}'] },
+      { vraag: 'Neemt \\(B = t \\cdot e^{-0{,}25t + 6}\\) op \\(t = 5\\) nog toe?', regels: ["B' = (1 - 0{,}25t)e^{-0{,}25t + 6}", "B'(5) = -0{,}25 \\cdot e^{4{,}75} < 0", '\\text{Nee, op } t = 5 \\text{ neemt } B \\text{ al af.}'],
+        uitleg: ['Of iets toeneemt, zie je aan de afgeleide. \\(B\\) is \\(t\\) keer een e-macht, dus je gebruikt de productregel.', 'Nu vul je \\(t = 5\\) in de afgeleide in. Precies uitrekenen hoeft niet: \\(e^{4{,}75}\\) is altijd positief, en \\(1 - 0{,}25 \\cdot 5\\) is negatief. Dus het geheel is negatief.', 'Een negatieve afgeleide betekent: de grafiek gaat daar omlaag. Schrijf je conclusie altijd in een zin op, dat levert op het tentamen ook punten op.'] },
+      { vraag: 'Hoe snel daalt \\(H = 1{,}8 - 0{,}002t^2\\) op \\(t = 10\\)? Hier is \\(H\\) in meter en \\(t\\) in minuten.', regels: ["H' = -0{,}004t", "H'(10) = -0{,}04", '\\text{Op } t = 10 \\text{ daalt } H \\text{ met 4 cm per minuut.}'],
+        uitleg: ['"Hoe snel" vraagt om de afgeleide. De 1,8 valt weg, en \\(-0{,}002t^2\\) wordt \\(-0{,}004t\\).', 'Vul \\(t = 10\\) in. Het minteken vertelt je dat \\(H\\) daalt.', 'Let op de eenheid: 0,04 meter is 4 centimeter, en dat per minuut.'] },
     ],
-    fouten: ['Alleen de afgeleide uitrekenen en geen conclusie geven.', 'De eenheid vergeten of verkeerd omrekenen (m naar cm).', 'Invullen in de formule zelf in plaats van in de afgeleide.'],
+    fouten: ['Je rekent de afgeleide netjes uit, maar vergeet de conclusie. Op het tentamen kost dat punten.', 'De eenheid vergeten, of verkeerd omrekenen van meter naar centimeter.', 'Het moment invullen in de formule zelf in plaats van in de afgeleide.'],
     tentamen: '"Gebruik de afgeleide om te onderzoeken of … op t = 5 nog toeneemt" (vaak 4-6 punten) of "bereken de snelheid waarmee … daalt".',
   },
   'opt-meetkunde': {
@@ -260,8 +263,10 @@ Object.assign(NASLAG, {
       <p>Het stuk \\(\\binom{n}{k}\\) telt op hoeveel manieren de k successen over de n keer verdeeld kunnen zijn. Bij "hoogstens" en "minstens" tel je een paar losse kansen op, of je rekent via 1 − P(X = 0). Verder geldt \\(E(X) = np\\) en \\(\\sigma(X) = \\sqrt{np(1-p)}\\).</p>`,
     stappen: ['Check de drie voorwaarden: vast aantal keer, steeds dezelfde kans, geen invloed op elkaar.', 'Schrijf op wat X telt, en wat n, p en k zijn.', 'Precies k keer: gebruik de formule, met nCr voor (n boven k).', 'Hoogstens of minstens: kies de kortste kant, eventueel via 1 − P(X = 0).', 'Gemiddelde of standaardafwijking gevraagd: np en \\(\\sqrt{np(1-p)}\\).'],
     voorbeelden: [
-      { vraag: 'De kans dat een zaadje kiemt, is 0,2. Je zaait er 10. Hoe groot is de kans dat er precies 3 kiemen?', regels: ['P(X = 3) = \\binom{10}{3} \\cdot 0{,}2^3 \\cdot 0{,}8^7', '= 120 \\cdot 0{,}008 \\cdot 0{,}2097', '\\approx 0{,}2013'] },
-      { vraag: 'Hoe groot is de kans dat er minstens 2 kiemen (n = 10, p = 0,2)?', regels: ['1 - P(X = 0) - P(X = 1)', '= 1 - 0{,}8^{10} - 10 \\cdot 0{,}2 \\cdot 0{,}8^9', '\\approx 0{,}6242'] },
+      { vraag: 'De kans dat een zaadje kiemt, is 0,2. Je zaait er 10. Hoe groot is de kans dat er precies 3 kiemen?', regels: ['P(X = 3) = \\binom{10}{3} \\cdot 0{,}2^3 \\cdot 0{,}8^7', '= 120 \\cdot 0{,}008 \\cdot 0{,}2097', '\\approx 0{,}2013'],
+        uitleg: ['Je zaait een vast aantal zaadjes, en elk zaadje heeft dezelfde kans. Dat is binomiaal, met \\(n = 10\\) en \\(p = 0{,}2\\). Drie kiemen wel, dus zeven niet.', 'Reken de drie stukken apart uit. \\(\\binom{10}{3} = 120\\) is het aantal manieren om te kiezen welke drie zaadjes kiemen.', 'Vermenigvuldig ze. Rond pas aan het eind af.'] },
+      { vraag: 'Hoe groot is de kans dat er minstens 2 kiemen (n = 10, p = 0,2)?', regels: ['1 - P(X = 0) - P(X = 1)', '= 1 - 0{,}8^{10} - 10 \\cdot 0{,}2 \\cdot 0{,}8^9', '\\approx 0{,}6242'],
+        uitleg: ['"Minstens 2" zijn veel gevallen: 2, 3, 4, tot en met 10. Sneller is het omgekeerde: alles behalve 0 en 1.', 'Vul de formule twee keer in: één keer voor 0 kiemen, één keer voor 1.', 'Trek beide kansen af van 1, en je hebt je antwoord.'] },
     ],
     fouten: ['Het stuk \\(\\binom{n}{k}\\) vergeten. Dan reken je maar één volgorde uit.', 'Bij "minstens 2" alleen P(X = 0) van 1 aftrekken. Ook P(X = 1) telt niet mee.', 'p en 1 − p omdraaien. De kans op succes hoort bij het aantal keer succes.'],
     tentamen: 'Staat in bijna elk tentamen, vaak twee keer. Bijvoorbeeld "Bereken de kans dat precies 5 van de 10 …", en bij een toets "Bereken de kans dat precies 12 van de 16 …, als de bewering klopt".',

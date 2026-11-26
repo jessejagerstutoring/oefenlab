@@ -43,7 +43,7 @@
       <section><h2>Zo pak je het aan</h2><ol class="ns-steps">${(n ? n.stappen : v.stappen).map(s => `<li>${s}</li>`).join('')}</ol></section>
       <section><h2>${voorbeelden.length > 1 ? 'Voorbeelden' : 'Voorbeeld'}</h2>
         ${voorbeelden.map((e, i) => `<div class="ns-ex"><span class="ns-ex-n">${i + 1}</span><p class="ns-q">${e.vraag}</p>
-          <ol class="ns-lines">${e.regels ? e.regels.map(r => `<li>\\(\\displaystyle ${r}\\)</li>`).join('') : e.tekst.map(r => `<li>${r}</li>`).join('')}</ol></div>`).join('')}
+          <ol class="ns-lines">${e.regels ? e.regels.map((r, j) => `<li>${e.uitleg && e.uitleg[j] ? `<p class="les-regel-uitleg">${e.uitleg[j]}</p>` : ''}\\(\\displaystyle ${r}\\)</li>`).join('') : e.tekst.map(r => `<li>${r}</li>`).join('')}</ol></div>`).join('')}
       </section>
       <section class="ns-warn"><h2>Veelgemaakte fouten</h2><ul>${(n ? n.fouten : [v.valkuil]).map(f => `<li>${f}</li>`).join('')}</ul></section>
       <section><h2>Op het tentamen</h2><p>${n ? n.tentamen : v.herken}</p>${x ? `<p class="note">Kwam voor in ${x.tentamens} van de ${EXAMENANALYSE.tentamens} voorbeeldtentamens.</p>` : ''}</section>

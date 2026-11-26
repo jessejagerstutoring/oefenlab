@@ -1242,3 +1242,5 @@ body.tentamen-bezig .nav-link { display: none; }
 .tv-pager button[aria-current=true] { border-color: var(--hc, var(--ink)); color: var(--ink); }
 .tv-telling { margin-left: 8px; font-size: 14px; font-weight: 700; color: var(--muted); }
 .tabs { scroll-margin-top: 84px; }
+.les-regel-uitleg { margin: 0 0 4px; font-family: var(--body, inherit); font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--ink-2); }
+.les-regels li, .ns-lines li { padding-top: 4px; }

@@ -281,9 +281,9 @@
       if (k.t === 'speel') body = `${k.doel ? `<p class="les-opdracht">${k.doel.tekst}</p>` : `<p class="les-sub">${k.uitleg}</p>`}
         <div class="les-widget"><div class="les-graph"></div><div class="les-side"><div class="les-lees"></div><div class="les-sliders"></div>
         ${k.doel ? '<button class="btn primary" id="les-controleer">Controleer</button>' : ''}</div></div><div id="les-fb" class="les-fb" role="status"></div>`;
-      if (k.t === 'voorbeeld') body = `<p class="les-vraag">${k.vraag}</p><ol class="les-regels">${k.regels.map(r => `<li hidden>\\(${r}\\)</li>`).join('')}</ol><button class="btn" id="les-regel">Volgende regel ${ICON.arrow}</button>${k.valkuil ? `<div class="les-warn" id="les-valkuil" hidden>${ICON.warn}<div><b>Let op</b><p>${k.valkuil}</p></div></div>` : ''}`;
+      if (k.t === 'voorbeeld') body = `<p class="les-vraag">${k.vraag}</p><ol class="les-regels">${k.regels.map((r, i) => `<li hidden>${k.uitleg && k.uitleg[i] ? `<p class="les-regel-uitleg">${k.uitleg[i]}</p>` : ''}\\(${r}\\)</li>`).join('')}</ol><button class="btn" id="les-regel">Laat de volgende stap zien ${ICON.arrow}</button>${k.valkuil ? `<div class="les-warn" id="les-valkuil" hidden>${ICON.warn}<div><b>Let op</b><p>${k.valkuil}</p></div></div>` : ''}`;
       if (k.t === 'beurt') body = `<div id="les-beurt"></div>`;
-      if (k.t === 'letop') body = `<div class="les-warn">${ICON.warn}<div><b>Pas op</b><p>${k.valkuil}</p></div></div>
+      if (k.t === 'letop') body = `<div class="les-warn">${ICON.warn}<div><b>Hier gaat het vaak mis</b><p>${k.valkuil}</p></div></div>
         <ol class="les-stappen">${k.stappen.map(x => `<li>${x}</li>`).join('')}</ol>`;
       if (k.t === 'klaar') body = `<div class="les-klaar"><span class="badge">${ICON.check}</span><p class="les-lead">Je weet nu waar het om draait. Wil je het echt vastzetten? Oefen dan met dit onderwerp: met vragen uit echte tentamens en met extra oefensommen.</p><p class="les-chip"><b>Op het tentamen:</b> ${k.tentamen}</p>
         <div class="row">${volgende() ? `<a class="btn primary big" href="leren.html?v=${volgende()}">Volgende les: ${VAK.vaardigheden[volgende()].titel} ${ICON.arrow}</a>` : `<a class="btn primary big" href="leren.html">Terug naar Leren ${ICON.arrow}</a>`}<a class="btn big" href="onderwerp.html?v=${id}">Meer oefenen met dit onderwerp</a></div></div>`;

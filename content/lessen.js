@@ -167,6 +167,19 @@ const lesSoort = id => (LES_BEGRIP.has(id) ? 'begrip' : 'handigheid');
  *   begrip:      waarom (een herkenbare situatie), idee, valkuil (keuzevraag die de verkeerde aanpak uitlokt)
  *   handigheid:  zo (het hele idee op één scherm), valkuil (één zin onder het voorbeeld) */
 const LES_TEKST = {
+  // proef met de nieuwe toon (november 2026): direct tegen de leerling, met een situatie en een voorbeeld dat vertelt wat je doet
+  'opt-helling': {
+    waarom: `<p>Een nieuwe app wint in het begin snel gebruikers. Daarna gaat het langzamer, en na een tijdje haken er zelfs mensen af.</p>
+      <p>Stel dat je wilt weten of het aantal gebruikers op een bepaald moment nog groeit. Dan hoef je niet de hele grafiek te tekenen. De afgeleide vertelt het je in één keer.</p>`,
+    idee: `<p>De afgeleide \\(f'(t)\\) is de helling van de grafiek op tijdstip \\(t\\). Zo lees je hem:</p>
+      <ul><li>\\(f'(t) > 0\\): de grafiek gaat omhoog. Er komt iets bij.</li><li>\\(f'(t) < 0\\): de grafiek gaat omlaag. Er gaat iets af.</li></ul>
+      <p>Het getal zelf is de snelheid. Is \\(f'(5) = 3\\), dan komen er op dat moment 3 bij per tijdseenheid.</p>`,
+    valkuil: { q: 'Voor het aantal gebruikers geldt \\(N = 200 + 30t - t^2\\). Je wilt weten of \\(N\\) op \\(t = 20\\) nog toeneemt. Waar vul je \\(t = 20\\) in?', opties: [
+      { h: 'In de formule \\(N\\) zelf', ok: false, why: 'Dan weet je hoeveel gebruikers er zijn, maar niet of het aantal stijgt of daalt. Daarvoor heb je de helling nodig.' },
+      { h: 'In de afgeleide \\(N\\)′', ok: true, why: 'Precies. De afgeleide is \\(30 - 2t\\), en op \\(t = 20\\) is dat \\(-10\\). Negatief, dus het aantal gebruikers daalt dan al.' },
+      { h: 'Ik vergelijk \\(t = 19\\) en \\(t = 21\\)', ok: false, why: 'Dat geeft een aardige indruk. Maar op het tentamen staat er vaak "gebruik de afgeleide", en dan levert dit geen punten op.' },
+    ] },
+  },
   'kans-binom': {
     waarom: `<p>Je gooit tien keer met een dobbelsteen. Hoe groot is de kans dat je precies twee keer zes gooit?</p>
       <p>Je zou kunnen denken: \\((\\tfrac16)^2 \\cdot (\\tfrac56)^8\\). Dat is de kans dat de eerste twee worpen een zes zijn en de rest niet.</p>
@@ -201,24 +214,24 @@ function maakLes(id) {
   const vb = n && n.voorbeelden && n.voorbeelden.length ? n.voorbeelden[0] : null;
   const st = (n && n.stappen) || v.stappen, valkuil = (n && n.fouten && n.fouten[0]) || v.valkuil;
   const speel = () => sp && { t: 'speel', widget: sp.widget, start: { ...sp.start }, doel: sp.doel || null,
-    titel: sp.doel ? 'Probeer het zelf' : 'Speel ermee', uitleg: sp.doel ? '' : 'Verschuif de schuifjes en kijk wat er gebeurt.' };
+    titel: sp.doel ? 'Probeer het zelf' : 'Ontdek het zelf', uitleg: sp.doel ? '' : 'Schuif maar eens, en kijk wat er met de grafiek gebeurt.' };
   const kaarten = [];
   if (T && soort === 'handigheid') {
     kaarten.push({ t: 'intro', titel: v.titel, kort: v.kort, herken: v.herken, html: T.zo });
-    if (vb) kaarten.push({ t: 'voorbeeld', titel: 'Zo gaat het', vraag: vb.vraag, regels: vb.regels || [], valkuil: T.valkuil });
-    kaarten.push({ t: 'beurt', titel: 'Jouw beurt', vaardigheid: id });
-    kaarten.push({ t: 'klaar', titel: 'Nu oefenen', tentamen: n ? n.tentamen : v.herken, reeks: typeof REEKS !== 'undefined' && !!REEKS[id] });
+    if (vb) kaarten.push({ t: 'voorbeeld', titel: 'Kijk even mee', vraag: vb.vraag, regels: vb.regels || [], uitleg: vb.uitleg || [], valkuil: T.valkuil });
+    kaarten.push({ t: 'beurt', titel: 'Nu jij', vaardigheid: id });
+    kaarten.push({ t: 'klaar', titel: 'Les klaar', tentamen: n ? n.tentamen : v.herken, reeks: typeof REEKS !== 'undefined' && !!REEKS[id] });
   } else {
     kaarten.push({ t: 'intro', titel: v.titel, kort: v.kort, herken: v.herken });
-    if (T && T.waarom) kaarten.push({ t: 'uitleg', titel: 'Eerst een situatie', html: T.waarom });
+    if (T && T.waarom) kaarten.push({ t: 'uitleg', titel: 'Stel je voor', html: T.waarom });
     if (T && T.idee) kaarten.push({ t: 'uitleg', titel: 'Het idee', html: T.idee });
     else if (n && n.idee) kaarten.push({ t: 'uitleg', titel: 'Het idee', html: kortIdee(n.idee) });
     if (sp) kaarten.push(speel());
-    if (T && T.valkuil && T.valkuil.opties) kaarten.push({ t: 'vraag', titel: 'Even checken', q: T.valkuil.q, opties: T.valkuil.opties });
-    if (vb) kaarten.push({ t: 'voorbeeld', titel: 'Zo gaat het', vraag: vb.vraag, regels: vb.regels || [] });
-    kaarten.push({ t: 'beurt', titel: 'Jouw beurt', vaardigheid: id });
-    kaarten.push({ t: 'letop', titel: 'Onthoud dit', stappen: st, valkuil });
-    kaarten.push({ t: 'klaar', titel: 'Klaar voor de oefensommen', tentamen: n ? n.tentamen : v.herken });
+    if (T && T.valkuil && T.valkuil.opties) kaarten.push({ t: 'vraag', titel: 'Wat denk jij?', q: T.valkuil.q, opties: T.valkuil.opties });
+    if (vb) kaarten.push({ t: 'voorbeeld', titel: 'Kijk even mee', vraag: vb.vraag, regels: vb.regels || [], uitleg: vb.uitleg || [] });
+    kaarten.push({ t: 'beurt', titel: 'Nu jij', vaardigheid: id });
+    kaarten.push({ t: 'letop', titel: 'Even op een rij', stappen: st, valkuil });
+    kaarten.push({ t: 'klaar', titel: 'Les klaar', tentamen: n ? n.tentamen : v.herken });
   }
   return { id, titel: v.titel, soort, onderdeel: o, kaarten };
 }

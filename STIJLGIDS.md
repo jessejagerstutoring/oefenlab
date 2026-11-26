@@ -203,6 +203,25 @@ De leerling moet het gevoel hebben dat er een vriendelijke docent naast zit: iem
 waarschijnlijk dacht, en je net genoeg helpt om zelf verder te kunnen. De begrippen (les, naslag, begeleiding,
 tentamentaal, docententaal, begripsvaardigheid, handigheid) staan in `GLOSSARY.md`.
 
+### 8.0 De toon in één zin (bijgesteld 26 november 2026)
+
+Een mix van Duolingo en Brilliant: vriendelijk, beschrijvend en direct tegen de leerling, alsof iemand naast je zit en
+met je meedenkt. Nooit betuttelend en nooit kinderachtig: het blijft een plek waar volwassenen serieus oefenen.
+
+- **Praat tegen de leerling**, niet over de stof. "Je ziet het aan de afgeleide" in plaats van "De afgeleide toont".
+- **Geen losse formules zonder woorden.** Elke stap in een voorbeeld krijgt een korte zin: wat doe je, en waarom.
+  Wiskunde staat altijd in TeX, ook losse letters en getallen in een zin (\(t = 5\), niet "t = 5").
+- **Kopjes zijn uitnodigend**, geen labels: "Kijk even mee" in plaats van "Zo gaat het", "Nu jij" in plaats van
+  "Jouw beurt", "Laat de volgende stap zien" in plaats van "Volgende regel".
+- **Begin met iets herkenbaars** (een app die gebruikers wint, een zaadje dat kiemt) en kom dan bij de wiskunde.
+
+| Voor | Na |
+|---|---|
+| **Zo gaat het** · *Neemt \(B = t \cdot e^{-0{,}25t+6}\) op t = 5 nog toe?* · 1: \(B' = (1 - 0{,}25t)e^{-0{,}25t+6}\) · *Volgende regel* | **Kijk even mee** · *Neemt \(B\) op \(t = 5\) nog toe?* · "Of iets toeneemt, zie je aan de afgeleide. \(B\) is \(t\) keer een e-macht, dus je gebruikt de productregel." \(B' = …\) · *Laat de volgende stap zien* |
+
+Technisch: een voorbeeld in `naslag.js` heeft naast `regels` een lijst `uitleg` (even lang). De les en de naslag tonen
+die zin boven elke regel. De toon aanpassen is zo alleen tekst bewerken.
+
 ### 8.1 Wie praat er
 
 - De docent zegt **je** tegen de leerling, en **we** als jullie samen een stap zetten ("We kijken eerst wat je telt").
