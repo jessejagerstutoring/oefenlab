@@ -11,10 +11,11 @@
 // de vakken van CCVX Oefenen; het eerste is het standaardvak (menu, inloggen)
 window.OEFENLAB_VAKKEN = [{ id: 'wiskunde-a', titel: 'Wiskunde A' }];
 
+// Pas je dit bestand aan? Verhoog dan ?v= bij config.js in alle html-bestanden (nu open-1).
 // Accounts staan uit (besluit 26 november 2026: eerst een open versie zonder inloggen).
 // Weer aanzetten: zet hier de Project URL en de publishable sleutel terug, zie git-geschiedenis.
 // Was: supabaseUrl 'https://uycvaepnemwrynjzxied.supabase.co'
 window.OEFENLAB_CONFIG = {
   supabaseUrl: '',
-  supabaseAnonKey: 'sb_publishable_13TbiJNpoLo-8xGgLoiR3A_EppNz4am',
+  supabaseAnonKey: '',
 };
