@@ -131,7 +131,7 @@ function buildCToon({ c, P }) {
 
 ONDERDEEL['sinus'] = maakOnderdeel({
   onderdeel: 'sinus',
-  home: { titel: 'Periodieke functies', tekst: 'Begin met wat het vaakst gevraagd wordt.' },
+  home: { titel: 'Periodieke functies', tekst: 'Weet je niet waar je moet beginnen? Kies dan de groene knop. Je begint met wat het vaakst op het tentamen staat.' },
   gens: {
     sAbcd: { topic: 'sin-abcd', rand: randAbcd, build: buildAbcd, w: 3 },
     sCToon: { topic: 'sin-abcd', rand: randCToon, build: buildCToon, w: 0.5 },

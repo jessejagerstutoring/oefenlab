@@ -96,13 +96,13 @@ const BINOM_CTX = [
   { laag: false, p: () => 1 / 6, ptxt: '1/6', opzet: n => `Bij een bordspel gooi je ${n} keer met een gewone dobbelsteen.`, kans: p => `De kans op een zes is bij elke worp ${p}.`,
     X: 'het aantal keer dat je zes gooit', een: 'keer zes', vraag: k => `je precies ${k} keer zes gooit`, hoog: 'je hoogstens 1 keer zes gooit', min: 'je minstens 1 keer zes gooit' },
   { laag: false, p: () => pick([0.7, 0.8]), opzet: n => `Een tuinder zaait ${n} zaadjes van een nieuwe tomatensoort.`, kans: p => `De kans dat een zaadje kiemt, is ${p}.`,
-    X: 'het aantal zaadjes dat kiemt', vraag: k => `precies ${k} zaadjes kiemen`, hoog: '', min: '' },
+    X: 'het aantal zaadjes dat kiemt', vraag: k => k === 1 ? 'precies 1 zaadje kiemt' : `precies ${k} zaadjes kiemen`, hoog: '', min: '' },
   { laag: false, p: () => pick([0.7, 0.8, 0.9]), opzet: n => `Een vakantiepark heeft voor het weekend ${n} bungalows verhuurd.`, kans: p => `De kans dat een huurder ook echt komt, is ${p}.`,
-    X: 'het aantal huurders dat komt', vraag: k => `precies ${k} huurders komen`, hoog: '', min: '' },
+    X: 'het aantal huurders dat komt', vraag: k => k === 1 ? 'precies 1 huurder komt' : `precies ${k} huurders komen`, hoog: '', min: '' },
   { laag: true, p: () => pick([0.05, 0.1, 0.15, 0.2]), opzet: n => `Een fabriek verpakt lampjes in dozen van ${n}.`, kans: p => `De kans dat een lampje kapot is, is ${p}.`,
-    X: 'het aantal kapotte lampjes in een doos', vraag: k => `er precies ${k} lampjes in een doos kapot zijn`, hoog: 'er hoogstens 1 lampje in een doos kapot is', min: 'er minstens 1 lampje in een doos kapot is' },
+    X: 'het aantal kapotte lampjes in een doos', vraag: k => k === 1 ? 'er precies 1 lampje in een doos kapot is' : `er precies ${k} lampjes in een doos kapot zijn`, hoog: 'er hoogstens 1 lampje in een doos kapot is', min: 'er minstens 1 lampje in een doos kapot is' },
   { laag: true, p: () => 0.25, ptxt: '0,25', opzet: n => `Mila maakt een toets met ${n} meerkeuzevragen. Ze weet geen enkel antwoord en gokt bij elke vraag. Elke vraag heeft vier antwoorden, waarvan er één goed is.`, kans: () => '',
-    X: 'het aantal vragen dat Mila goed heeft', vraag: k => `Mila precies ${k} vragen goed heeft`, hoog: 'Mila hoogstens 1 vraag goed heeft', min: 'Mila minstens 1 vraag goed heeft' },
+    X: 'het aantal vragen dat Mila goed heeft', vraag: k => `Mila precies ${k} ${k === 1 ? 'vraag' : 'vragen'} goed heeft`, hoog: 'Mila hoogstens 1 vraag goed heeft', min: 'Mila minstens 1 vraag goed heeft' },
 ];
 function randBinom(lvl) {
   const vorm = pick(lvl === 1 ? ['precies'] : ['precies', 'precies', 'hoogstens', 'minstens']);
@@ -231,7 +231,7 @@ function buildTellen({ vorm, n, k }) {
 
 ONDERDEEL['kans'] = maakOnderdeel({
   onderdeel: 'kans',
-  home: { titel: 'Kansrekening en combinatoriek', tekst: 'Begin met wat het vaakst gevraagd wordt.' },
+  home: { titel: 'Kansrekening en combinatoriek', tekst: 'Weet je niet waar je moet beginnen? Kies dan de groene knop. Je begint met wat het vaakst op het tentamen staat.' },
   gens: {
     kBoom: { topic: 'kans-boom', rand: randBoom, build: buildBoom, w: 2.5 },
     kVerwacht: { topic: 'kans-verwachting', rand: randVerwacht, build: buildVerwacht, w: 2 },

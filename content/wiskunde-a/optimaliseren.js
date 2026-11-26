@@ -314,7 +314,7 @@ function buildInvullen({ vorm, a, b, k, v, c }) {
 
 ONDERDEEL['opt'] = maakOnderdeel({
   onderdeel: 'opt',
-  home: { titel: 'Differentiëren en optimaliseren', tekst: 'Begin met wat het vaakst gevraagd wordt.' },
+  home: { titel: 'Differentiëren en optimaliseren', tekst: 'Weet je niet waar je moet beginnen? Kies dan de groene knop. Je begint met wat het vaakst op het tentamen staat.' },
   gens: {
     oExtreem: { topic: 'opt-extreem', rand: randExtreem, build: buildExtreem, w: 3 },
     oVergelijking: { topic: 'opt-vergelijking', rand: randVergelijking, build: buildVergelijking, w: 2 },

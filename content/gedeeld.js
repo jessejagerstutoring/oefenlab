@@ -115,10 +115,10 @@ function checkAns(expected, txt, dp = 3) {
   const t = txt.trim().toLowerCase();
   const exps = uniqSort(expected);
   if (!t) return { ok: false, msg: 'Vul eerst een antwoord in.' };
-  if (!exps.length) return /geen|∅/.test(t) ? { ok: true } : { ok: false, msg: 'Kijk nog eens goed: deze vergelijking heeft geen oplossing. Typ dan "geen".' };
-  if (/geen/.test(t)) return { ok: false, msg: 'Toch wel! Er zijn oplossingen. Probeer het nog eens.' };
+  if (!exps.length) return /geen|∅/.test(t) ? { ok: true } : { ok: false, msg: 'Deze vergelijking heeft geen oplossing. Dan typ je "geen".' };
+  if (/geen/.test(t)) return { ok: false, msg: 'Er zijn wel oplossingen. Kijk nog eens rustig naar je vergelijking.' };
   const vals = parseNums(t);
-  if (!vals || !vals.length) return { ok: false, msg: 'Ik kan dit niet goed lezen. Typ alleen getallen met een puntkomma ertussen, bijvoorbeeld 0 ; 1/3 ; -2 of 1,683.' };
+  if (!vals || !vals.length) return { ok: false, msg: 'We kunnen je antwoord nog niet goed lezen. Typ alleen getallen, met een puntkomma ertussen. Bijvoorbeeld: 0 ; 1/3 ; -2 of 1,683.' };
   const u = uniqSort(vals);
   if (u.length !== exps.length) return { ok: false, msg: `Je gaf ${u.length} ${u.length === 1 ? 'getal' : 'getallen'}, maar er ${exps.length === 1 ? 'hoort er maar 1 te zijn' : `horen er ${exps.length} te zijn`}. ${u.length < exps.length ? 'Mis je er nog een?' : 'Klopt er eentje niet?'}` };
   // goed: de exacte breuk, of netjes afgerond op het gevraagde aantal decimalen

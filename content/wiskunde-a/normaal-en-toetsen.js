@@ -228,7 +228,7 @@ function buildConclusie({ c, m, sd, n, a, x }) {
 
 ONDERDEEL['normaal'] = maakOnderdeel({
   onderdeel: 'normaal',
-  home: { titel: 'Normale verdeling en hypothesetoetsen', tekst: 'Begin met wat het vaakst gevraagd wordt.' },
+  home: { titel: 'Normale verdeling en hypothesetoetsen', tekst: 'Weet je niet waar je moet beginnen? Kies dan de groene knop. Je begint met wat het vaakst op het tentamen staat.' },
   gens: {
     tConclusie: { topic: 'toets-conclusie', rand: randConclusie, build: buildConclusie, w: 2.5 },
     tHyp: { topic: 'toets-hyp', rand: randHyp, build: buildHyp, w: 1.5 },

@@ -30,8 +30,8 @@
    * eronder zegt wát er goed of fout was. Warme zinnen alleen op vaste momenten (zie kopGoed). */
   const KOP = {
     goed: 'Klopt',
-    hersteld: ['Zie je, zo lukt het wel', 'Nu klopt het', 'Goed dat je doorzette'],
-    rij: ['Drie goed op rij', 'Je zit lekker in je ritme', 'Dit gaat goed'],
+    hersteld: ['Zie je, zo lukt het wel', 'Nu klopt het', 'Goed dat je doorzette', 'Gelukt, mooi zo'],
+    rij: ['Drie goed op rij', 'Je zit lekker in je ritme', 'Dit gaat goed', 'Je hebt het door'],
     fout: 'Nog niet',
   };
   const HIER = location.pathname + location.search; // ?o=kans hoort bij de pagina
@@ -95,6 +95,7 @@
     ['home', 'practice', 'learn', 'reeks'].forEach(k => { if ($('v-' + k)) $('v-' + k).hidden = v !== k; });
     const prac = v === 'practice';
     $('h-home').hidden = prac; $('h-close').hidden = !prac;
+    document.body.classList.toggle('oefent', prac);
     if (v === 'learn' || v === 'reeks') { $('h-home').hidden = false; }
     $('h-bar').hidden = !prac || st.mode !== 'step'; $('h-count').hidden = !prac || st.mode !== 'step'; $('h-mode').hidden = !prac || st.mode === 'step';
     if (!prac) hideBar();
@@ -123,7 +124,7 @@
   function topicCard(t, i) {
     const pr = t.id === 'mix' ? null : V.topic(t.id), stt = pr ? Voortgang.status(pr) : null, info = examInfo(t.id), sk = skillInfo(t.id);
     const meta = pr ? `<span class="st st-${stt}">${Voortgang.STATUS[stt].teken} ${Voortgang.STATUS[stt].kort}</span>${pr.n ? dots(pr.r) : ''}` : '';
-    const tekst = t.id === 'mix' ? 'Alles door elkaar, net als op het tentamen.' : (sk ? sk.hover : t.blurb || '');
+    const tekst = t.id === 'mix' ? 'Alles door elkaar, net als op het tentamen. Goed om te kijken wat je al kunt.' : (sk ? sk.hover : t.blurb || '');
     const learn = t.id !== 'mix' && sk ? `<button type="button" class="topic-learn" data-learn="${t.id}" aria-label="Uitleg: ${t.title}">${ICON.book}</button>` : '';
     return `<div class="card topic reveal-card" style="--i:${i};--c:${t.color};--s:${t.soft}">
       <button type="button" class="topic-go" data-topic="${t.id}" aria-label="Oefen ${t.title}">
@@ -147,13 +148,13 @@
     }
     if (!V.stats.n) return `<div class="card resume" style="--i:1">
         <span class="eyebrow">Nieuw hier? Zo werkt het</span>
-        <ol class="steps3"><li><i>1</i>Kies een vaardigheid</li><li><i>2</i>Los de som op in kleine stappen</li><li><i>3</i>Schrijf de uitwerking over, net als op je tentamen</li></ol>
+        <ol class="steps3"><li><i>1</i>Kies hieronder een vaardigheid</li><li><i>2</i>We lossen de som samen op, in kleine stappen</li><li><i>3</i>Je ziet meteen hoe je het op je tentamen opschrijft</li></ol>
         <button class="btn primary big" data-topic="${C.topics[0].id}">Begin met de belangrijkste ${ICON.arrow}</button></div>`;
     const t = nextTopic();
-    if (!t) return `<div class="card resume" style="--i:1"><span class="eyebrow">Alles onder de knie</span><b style="font-size:18px">Klaar voor het echte werk?</b><span style="color:var(--muted);font-weight:700">Maak een heel oefententamen, met alle onderdelen en een cijfer.</span><a class="btn primary big" href="oefenen.html?o=tentamen">Oefententamen maken ${ICON.arrow}</a></div>`;
+    if (!t) return `<div class="card resume" style="--i:1"><span class="eyebrow">Alles onder de knie</span><b style="font-size:18px">Mooi werk. Klaar voor een heel tentamen?</b><span style="color:var(--muted);font-weight:700">In het oefententamen komen alle onderdelen langs, en je krijgt een cijfer.</span><a class="btn primary big" href="oefenen.html?o=tentamen">Oefententamen maken ${ICON.arrow}</a></div>`;
     const pr = V.topic(t.id), stt = Voortgang.status(pr);
     return `<div class="card resume" style="--i:1">
-      <span class="eyebrow">Aanrader voor nu</span>
+      <span class="eyebrow">Dit raden we je nu aan</span>
       <div class="resume-row"><span class="art" style="--s:${t.soft}">${artFor(t)}</span><div><b>${t.title}</b><span>${Voortgang.STATUS[stt].label}${pr.n ? ` · ${pr.n} keer geoefend` : ''}</span></div></div>
       <button class="btn primary big" data-topic="${t.id}">Oefen deze vaardigheid ${ICON.arrow}</button></div>`;
   }
@@ -182,22 +183,22 @@
     const el = $('v-home');
     el.innerHTML = `
       <section class="home-hero">
-        <div class="hero-t"><h1>${C.home ? C.home.titel : C.title}</h1><p>${C.home ? C.home.tekst : 'Elke som los je op in kleine stappen.'}</p></div>
+        <div class="hero-t"><h1>${C.home ? C.home.titel : C.title}</h1><p>${C.home ? C.home.tekst : 'Weet je niet waar je moet beginnen? Kies dan de groene knop. Je begint met wat het vaakst op het tentamen staat.'}</p></div>
         ${heroCard()}
       </section>
-      ${Object.keys(OPG).length ? `<section>
-        <div class="section-h"><h2>Tentamenopgaven</h2></div>
-        <p class="note" style="margin:0 0 16px">Een hele opgave zoals op het tentamen: één verhaal, met vragen die op elkaar voortbouwen.</p>
-        <div class="opgaven">${Object.entries(OPG).map(([k, O], i) => `<button type="button" class="card opgave" data-opg="${k}" style="--i:${i}"><span class="eyebrow">${O.soort}</span><b>${O.titel}</b><span>${O.vragen} vragen · ${O.punten} punten</span>${ICON.arrow}</button>`).join('')}</div>
-      </section>` : ''}
       <section>
         <div class="section-h"><h2>Vaardigheden</h2>
-          <div class="settings"><span class="setting"><span class="lab">Werkwijze</span>${seg(MODES, st.mode, 'mode')}</span><span class="setting"><span class="lab">Niveau</span>${seg(LEVELS, st.level, 'level')}</span></div>
+          <div class="settings"><span class="setting"><span class="lab" title="Stap voor stap: we helpen je per stap. Helemaal zelf: je werkt de som zelf uit en vult het antwoord in.">Werkwijze</span>${seg(MODES, st.mode, 'mode')}</span><span class="setting"><span class="lab" title="Basis is makkelijker dan het tentamen, Pittig is iets moeilijker.">Niveau</span>${seg(LEVELS, st.level, 'level')}</span></div>
         </div>
         <div class="topics">${[MIX, ...C.topics].map(topicCard).join('')}</div>
       </section>
+      ${Object.keys(OPG).length ? `<section>
+        <div class="section-h"><h2>Tentamenopgaven</h2></div>
+        <p class="note" style="margin:0 0 16px">Wil je het oefenen zoals op het echte tentamen? Een tentamenopgave is één verhaal, met vragen die op elkaar voortbouwen.</p>
+        <div class="opgaven">${Object.entries(OPG).map(([k, O], i) => `<button type="button" class="card opgave" data-opg="${k}" style="--i:${i}"><span class="eyebrow">${O.soort}</span><b>${O.titel}</b><span>${O.vragen} vragen · ${O.punten} punten</span>${ICON.arrow}</button>`).join('')}</div>
+      </section>` : ''}
       <section class="extras">
-        <a class="card dark extra" href="oefenen.html?o=tentamen" style="--i:2"><span><b>Oefententamen</b><span>Alle onderdelen achter elkaar, zoals op het echte tentamen, met een cijfer</span></span>${ICON.arrow}</a>
+        <a class="card dark extra" href="oefenen.html?o=tentamen" style="--i:2"><span><b>Oefententamen</b><span>Benieuwd hoe ver je bent? Maak een heel tentamen en krijg een cijfer.</span></span>${ICON.arrow}</a>
       </section>`;
     el.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => kiesStart(b.dataset.topic));
     el.querySelectorAll('[data-learn]').forEach(b => b.onclick = () => openLearn(b.dataset.learn));
@@ -219,10 +220,10 @@
     if (!d) { d = document.createElement('dialog'); d.id = 'les-keuze'; d.setAttribute('aria-labelledby', 'lk-h'); document.body.appendChild(d); d.addEventListener('click', e => { if (e.target === d) d.close(); }); }
     const v = skillInfo(id), t = topicOf(id);
     d.innerHTML = `<div class="dlg-h"><h2 id="lk-h">${v.titel}</h2><button class="btn iconbtn" id="lk-x" aria-label="Sluiten">${ICON.cross}</button></div>
-      <p class="dlg-intro">Je hebt deze vaardigheid nog niet geoefend. Hoe wil je beginnen?</p>
+      <p class="dlg-intro">Dit heb je nog niet eerder geoefend. Wil je eerst even zien hoe het werkt?</p>
       <div class="les-keuze">
-        <a class="card" href="leren.html?v=${id}" style="--c:${t.color};--s:${t.soft}"><span class="art" style="--s:${t.soft}">${artFor(t)}</span><span><b>Eerst de les</b><span>Een paar minuten: het idee, een grafiek om mee te spelen en een voorbeeld</span></span>${ICON.arrow}</a>
-        <button class="card" id="lk-go" type="button"><span class="art ic" style="--s:#e8f8ef">${ICON.check}</span><span><b>Meteen oefenen</b><span>Ik weet hoe het werkt; geef me een som</span></span>${ICON.arrow}</button>
+        <a class="card" href="leren.html?v=${id}" style="--c:${t.color};--s:${t.soft}"><span class="art" style="--s:${t.soft}">${artFor(t)}</span><span><b>Eerst de les</b><span>Een paar minuten. We leggen het idee uit, met een grafiek en een voorbeeld.</span></span>${ICON.arrow}</a>
+        <button class="card" id="lk-go" type="button"><span class="art ic" style="--s:#e8f8ef">${ICON.check}</span><span><b>Meteen oefenen</b><span>Ik weet hoe het werkt. Geef me maar een som.</span></span>${ICON.arrow}</button>
       </div>`;
     $('lk-x').onclick = () => d.close();
     $('lk-go').onclick = () => { V.setPrefs({ zonderLes: { ...(V.prefs.zonderLes || {}), [id]: 1 } }); d.close(); startPractice({ source: 'new', topic: id }); };
@@ -586,7 +587,7 @@
     // bekende denkfout herkennen: dan zeggen we wat je waarschijnlijk deed, in plaats van een algemene zin
     const diag = !empty && C.diagnose ? C.diagnose(s, $('inp').value) : null;
     const tekst = diag || (st.tries >= 2 && s.hint ? `${r.msg} Tip: ${s.hint}` : r.msg);
-    if (st.tries >= 2) showBar('bad', KOP.fout, tekst, 'Laat het antwoord zien', reveal);
+    if (st.tries >= 2) showBar('bad', KOP.fout, tekst, 'Laat zien hoe het moet', reveal);
     else showBar('bad', empty ? 'Even je antwoord nog' : KOP.fout, tekst, 'Probeer opnieuw', () => { hideBar(); $('inp').focus(); });
   }
   function reveal() {
@@ -614,7 +615,7 @@
     showBar('ok', kopGoed(), [zonderKlopt(msg), s.explain].filter(Boolean).join(' '), last ? 'Bekijk je resultaat' : 'Volgende stap', nextStep);
   }
   function kopGoed() {
-    if (st.getoond) { st.getoond = false; st.rij = 0; return 'Zo zit het'; }
+    if (st.getoond) { st.getoond = false; st.rij = 0; return 'Geen probleem, zo zit het'; }
     if (st.tries > 0) { st.rij = 0; return pickOne(KOP.hersteld); }
     st.rij = (st.rij || 0) + 1;
     return st.rij % 3 === 0 ? pickOne(KOP.rij) : KOP.goed;
@@ -690,7 +691,7 @@
     const p = st.prob;
     if (st.finished) return;
     const res = p.final.map((f, i) => C.checkAns(f.answers, $('fin' + i).value, f.dp || 3));
-    if (res.some(r => r.msg === 'Vul eerst een antwoord in.')) return showBar('bad', 'Even je antwoord nog', 'Vul eerst alle vakjes in.', 'Oké', hideBar);
+    if (res.some(r => r.msg === 'Vul eerst een antwoord in.')) return showBar('bad', 'Even je antwoord nog', 'Vul eerst alle vakjes in.', 'Terug naar de som', hideBar);
     if (res.every(r => r.ok)) {
       p.final.forEach((_, i) => $('fin' + i).classList.add('good'));
       return showSolution(true);
@@ -709,7 +710,7 @@
     renderSheet(0); renderStats(true); renderMeta(); renderTools();
     const next = st.exam ? [partLabel(), nextPart] : ['Volgende som', newProblem];
     const ans = p.final.map(f => `${f.label} = ${C.ansText(f.answers, f.dp || 3)}`).join(', ');
-    if (won) showBar('ok', st.tries ? 'Gelukt!' : 'Goed in één keer!', `Vergelijk je uitwerking met die bij <b>Jouw uitwerking</b>. Heb je elke stap opgeschreven?`, next[0], next[1]);
+    if (won) showBar('ok', st.tries ? 'Gelukt, goed dat je doorzette' : 'Goed in één keer', `Vergelijk je eigen uitwerking nog even met <b>Jouw uitwerking</b>. Staat elke stap erin?`, next[0], next[1]);
     else showBar('bad', 'Geen probleem, zo zit het', `Het antwoord is ${ans}. Lees de uitwerking rustig door. Daarna lukt de volgende vast.`, next[0], next[1]);
     if (innerWidth < 1180) $('v-practice').querySelector('.side').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   }

@@ -249,7 +249,7 @@ function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
 ONDERDEEL['groei'] = maakOnderdeel({
   onderdeel: 'groei',
-  home: { titel: 'Lineaire en exponentiële groei', tekst: 'Begin met wat het vaakst gevraagd wordt.' },
+  home: { titel: 'Lineaire en exponentiële groei', tekst: 'Weet je niet waar je moet beginnen? Kies dan de groene knop. Je begint met wat het vaakst op het tentamen staat.' },
   gens: {
     gTijdstip: { topic: 'groei-tijdstip', rand: randTijdstip, build: buildTijdstip, w: 3 },
     gFactor: { topic: 'groei-factor', rand: randGFactor, build: buildGFactor, w: 2 },

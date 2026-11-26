@@ -1002,3 +1002,50 @@ body.les-modus .les-wrap:has(.les-speel) { max-width: 1040px; }
 .reeks-score span { color: var(--muted); font-weight: 800; }
 .reeks-kaart.klaar .reeks-stippen i { width: 20px; height: 20px; }
 .reeks-kaart .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+/* ---------- zoeken naar een onderwerp (vakpagina en Alle onderwerpen) ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.hub-t { flex: 1 1 420px; min-width: 0; max-width: 640px; }
+.zoek { margin-top: 18px; }
+.zoek-veld { display: flex; align-items: center; gap: 10px; padding: 0 14px; min-height: 54px; border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 16px; background: var(--bg); cursor: text; transition: border-color .15s; }
+.zoek-veld:focus-within { border-color: var(--green); }
+.zoek-veld svg { width: 20px; height: 20px; flex: none; color: var(--muted); }
+.zoek-veld input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 17px; font-weight: 700; color: var(--ink); padding: 12px 0; }
+.zoek-veld input::placeholder { color: var(--muted); font-weight: 600; }
+.zoek-res { margin-top: 10px; border: 2px solid var(--line); border-radius: 16px; background: var(--bg); overflow: hidden; }
+.zoek-res ul { list-style: none; margin: 0; padding: 0; }
+.zoek-res li { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-top: 2px solid var(--soft); flex-wrap: wrap; }
+.zoek-res li:first-child { border-top: 0; }
+.zr-t { flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.zr-t b { font-size: 16px; line-height: 1.3; }
+.zr-t small { font-size: 13px; font-weight: 700; color: var(--muted); }
+.zr-act { display: flex; gap: 8px; }
+.zr-act .btn, .vg-act .btn { min-height: 38px; padding: 6px 14px; font-size: 14px; border-radius: 12px; }
+.zr-leeg { margin: 0; padding: 14px 16px; color: var(--ink-2); font-weight: 600; }
+
+/* Alle onderwerpen */
+.vg-top { display: flex; flex-direction: column; gap: 14px; }
+.vg-top .zoek { margin-top: 0; max-width: 640px; }
+.vg-act { gap: 8px; }
+.vg-block[hidden], .vg-list li[hidden] { display: none; }
+#vg-leeg { border: 2px dashed var(--line); border-radius: 16px; }
+
+/* kaarten die even groot horen te zijn */
+@media (max-width: 700px) { .ring-card { flex: 1 1 100%; } }
+@supports (grid-template-rows: subgrid) {
+  .opgaven { grid-auto-rows: auto; }
+  .opgave { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; row-gap: 6px; }
+  .opgave .eyebrow { align-self: end; }
+}
+
+/* tijdens het oefenen alleen de oefenbalk in de kop */
+body.oefent .nav-link { display: none; }
+
+/* in een les op de telefoon: ruimte voor de voortgangsbalk, alleen de knop naar Wiskunde A blijft */
+@media (max-width: 560px) { .top:has(#les-top:not([hidden])) .nav-link:not([href="index.html"]) { display: none; } }
+/* Alle onderwerpen: lijst dichter bij het zoekveld */
+.home.vg { gap: var(--space-md); }
+.home.vg .vg-top { margin-bottom: var(--space-sm, 8px); }
+/* vakpagina: voortgangskaart blijft bovenaan staan, ook als er zoekresultaten verschijnen */
+.hub-head { align-items: flex-start; }
+@media (min-width: 701px) { .hub-head .ring-card { margin-top: 44px; } }
