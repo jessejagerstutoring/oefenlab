@@ -5,7 +5,7 @@ naslag en een volledig oefententamen. De werkwijze en de begrippen staan in `doc
 
 ## Openen
 
-- **Online:** https://jessejagerstutoring.github.io/oefenlab/ (inloggen nodig)
+- **Online:** https://jessejagerstutoring.github.io/oefenlab/ (gratis, zonder account; drie routes: Leren, Oefenen per onderwerp, Tentamens oefenen; voorbeeldtentamens: bron CCVX)
 - **Lokaal:** start een webserver in deze map (`python3 -m http.server`) en open `index.html`. Laat je in
   `assets/js/config.js` de Supabase-sleutels leeg, dan werkt alles zonder account.
 
