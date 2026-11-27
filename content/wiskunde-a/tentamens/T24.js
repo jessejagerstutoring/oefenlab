@@ -169,7 +169,7 @@
         {
           deel: 'b',
           punten: 6,
-          voor: String.raw`<p>De kans dat een deelnemer geen prijs wint is ongeveer 0,884.</p>`,
+          voor: String.raw`<p>De kans dat een deelnemer geen prijs wint is ongeveer \(0{,}844\).</p>`,
           tekst: String.raw`<p>Bereken deze kans afgerond op 5 cijfers achter de komma.</p>`,
           uitwerking: String.raw`<p>\[ P(\text{geen prijs}) = 1 - \big(P(\text{Grand Slam}) + P(\text{Twee Paren})\big) \]</p>
 <p>\[ P(\text{2 keer een 1 en twee keer een 2}) = \binom{4}{2} \cdot \left(\frac{1}{4}\right)^2 \cdot \left(\frac{1}{4}\right)^2 \]</p>
@@ -181,8 +181,7 @@
 <p class="alt">Kan ook (voor het berekenen van \(P(\text{Twee Paren})\)):</p>
 <p>Er zijn \(4^4 = 256\) mogelijke uitkomsten voor het vier keer werpen met deze dobbelsteen.<br>Er zijn \(\binom{4}{2} = 6\) combinaties van twee getallen uit vier getallen.<br>Voor ieder van deze 6 combinaties zijn er \(\binom{4}{2} = 6\) volgordes waarin deze geworpen kan worden.<br>Er zijn dus \(6 \cdot 6 = 36\) gunstige uitkomsten voor <i>Twee Paren</i>.</p>
 <p>Dit geeft</p>
-<p>\[ P(\text{Twee Paren}) = \frac{36}{256} = \frac{9}{64} \]</p>
-<p><i>Let op: in de opgave staat 'ongeveer 0,884', maar de exacte kans \(0{,}84375\) is afgerond \(0{,}844\). Het getal in de opgave is waarschijnlijk een tikfout.</i></p>`,
+<p>\[ P(\text{Twee Paren}) = \frac{36}{256} = \frac{9}{64} \]</p>`,
         },
         {
           deel: 'c',
@@ -196,16 +195,7 @@
 <p class="alt">Kan ook:</p>
 <p>De winst voor het buurthuis is 5 euro bij geen prijs, is \(5 - 10 = -5\) euro bij <i>Twee Paren</i> en is \(5 - 100 = -95\) euro bij <i>Grand Slam</i> (verlies = negatieve winst).<br>De verwachte winst per spel voor het buurthuis is dus</p>
 <p>\[ 5 \cdot \frac{54}{64} - 5 \cdot \frac{9}{64} - 95 \cdot \frac{1}{64} = \frac{130}{64} \approx 2{,}03 \text{ euro} \]</p>
-<p><i>Uitwerking met gebruik van de bij vraag a en b gegeven kansen:</i></p>
-<p>De verwachte uitbetaling per spel is \(100 \cdot P(\text{Grand Slam}) + 10 \cdot P(\text{Twee Paren})\).</p>
-<p>\[ P(\text{Twee Paren}) = 1 - \big(P(\text{Grand Slam}) + P(\text{geen prijs})\big) = 1 - (0{,}016 + 0{,}884) = 0{,}100 \]</p>
-<p>De verwachte uitbetaling per spel is zodoende \(100 \cdot 0{,}016 + 10 \cdot 0{,}100 = 2{,}60\) euro.<br>De verwachte winst per spel is dan \(5{,}00 - 2{,}60 = 2{,}40\) euro.</p>
-<p class="alt">Kan ook:</p>
-<p>De winst voor het buurthuis is 5 euro bij geen prijs, is \(5 - 10 = -5\) euro bij <i>Twee Paren</i> en is \(5 - 100 = -95\) euro bij <i>Grand Slam</i> (verlies = negatieve winst).</p>
-<p>\[ P(\text{Twee Paren}) = 1 - \big(P(\text{Grand Slam}) + P(\text{geen prijs})\big) = 1 - (0{,}016 + 0{,}884) = 0{,}100 \]</p>
-<p>De verwachte winst per spel voor het buurthuis is dus</p>
-<p>\[ 5 \cdot 0{,}884 - 5 \cdot 0{,}100 - 95 \cdot 0{,}016 = 2{,}40 \text{ euro} \]</p>
-<p><i>Let op: het verschil tussen 2,03 en 2,40 euro komt doordat de gegeven kans 0,884 niet klopt (de exacte kans op geen prijs is 0,84375). Met de exacte kansen is het antwoord 2,03 euro.</i></p>`,
+<p><i>Reken je met de afgeronde kansen \(0{,}016\) en \(0{,}844\), dan krijg je \(P(\text{Twee Paren}) = 1 - (0{,}016 + 0{,}844) = 0{,}140\) en een verwachte winst van ongeveer \(2{,}00\) euro. Het exacte antwoord is \(2{,}03\) euro: rond daarom pas aan het eind af.</i></p>`,
         },
       ],
     },
