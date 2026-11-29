@@ -82,7 +82,7 @@ function buildSom({ k, mu, sd, vorm, n, md, sdd }) {
         num('Gemiddelde', 'Wat is E(X̄)?', [mu], { hint: 'Het gemiddelde van n stuks heeft hetzelfde gemiddelde.', write: [`E(\\bar X) = ${mu}`], th: ['nv-som'] }),
         num('Standaardafwijking', 'Wat is σ(X̄)? Rond af op 2 decimalen.', [s], { dp: 2, hint: `σ / √${n}`, write: [`\\sigma(\\bar X) = \\dfrac{${sd}}{\\sqrt{${n}}} ${eqd(s, 2)}`] }),
       ],
-      final: [{ label: 'σ', answers: [s], dp: 2 }], verify: () => near(s * Math.sqrt(n), sd, 1e-9),
+      final: [{ label: 'E(X̄)', answers: [mu], dp: 2 }, { label: 'σ(X̄)', answers: [s], dp: 2 }], verify: () => near(s * Math.sqrt(n), sd, 1e-9),
     };
   }
   const steps = [
@@ -97,9 +97,9 @@ function buildSom({ k, mu, sd, vorm, n, md, sdd }) {
   if (vorm === 'doos') {
     const ET = ES + md, sT = Math.sqrt(sS * sS + sdd * sdd);
     steps.push(num('Met verpakking', `De lege verpakking weegt gemiddeld ${md} met σ = ${sdd}. Wat is de standaardafwijking van het totaal met verpakking? Rond af op 2 decimalen.`, [sT], { dp: 2, hint: '√(σ₁² + σ₂²)', write: [`E = ${ES} + ${md} = ${ET}`, `\\sigma = \\sqrt{${td(sS, 2)}^2 + ${sdd}^2} \\approx ${dec(sT, 2).replace(',', '{,}')}`] }));
-    return { type: 'normaal', pts: 5, prompt: `${C.Lid} van ${C.wat} is normaal verdeeld met \\(\\mu = ${mu}\\) en \\(\\sigma = ${sd}\\). Een verpakking bevat ${n} ${C.wat}. Bereken het gemiddelde en de standaardafwijking van ${C.tot}, eerst zonder en dan met verpakking.`, steps, final: [{ label: 'σ', answers: [sT], dp: 2 }], verify: () => near(sT * sT, n * sd * sd + sdd * sdd, 1e-9) };
+    return { type: 'normaal', pts: 5, prompt: `${C.Lid} van ${C.wat} is normaal verdeeld met \\(\\mu = ${mu}\\) en \\(\\sigma = ${sd}\\). Een verpakking bevat ${n} ${C.wat}. Bereken het gemiddelde en de standaardafwijking van ${C.tot}, eerst zonder en dan met verpakking.`, steps, final: [{ label: 'E', answers: [ET], dp: 2 }, { label: 'σ', answers: [sT], dp: 2 }], verify: () => near(sT * sT, n * sd * sd + sdd * sdd, 1e-9) };
   }
-  return { type: 'normaal', pts: 4, prompt: `${C.Lid} van ${C.wat} is normaal verdeeld met \\(\\mu = ${mu}\\) en \\(\\sigma = ${sd}\\). Een verpakking bevat ${n} ${C.wat}. Bereken het gemiddelde en de standaardafwijking van ${C.tot}.`, steps, final: [{ label: 'σ', answers: [sS], dp: 2 }], verify: () => near(sS * sS, n * sd * sd, 1e-9) };
+  return { type: 'normaal', pts: 4, prompt: `${C.Lid} van ${C.wat} is normaal verdeeld met \\(\\mu = ${mu}\\) en \\(\\sigma = ${sd}\\). Een verpakking bevat ${n} ${C.wat}. Bereken het gemiddelde en de standaardafwijking van ${C.tot}.`, steps, final: [{ label: 'E(S)', answers: [ES], dp: 2 }, { label: 'σ(S)', answers: [sS], dp: 2 }], verify: () => near(sS * sS, n * sd * sd, 1e-9) };
 }
 
 /* ---------- normaal en binomiaal ---------- */
@@ -137,7 +137,7 @@ function buildVergelijk({ g, A, B }) {
         opt('Land B', Bmeer, Bmeer ? 'Klopt: in B ligt de grens meer σ boven het gemiddelde, dus valt er meer onder.' : 'In A ligt de grens meer σ boven het gemiddelde.'),
       ], { keepOrder: true }),
     ],
-    final: [{ label: 'z', answers: [Bmeer ? zB : zA], dp: 2 }],
+    final: [], // zonder hulp is de conclusie (de laatste stap, meerkeuze) het antwoord
     verify: () => (zB > zA) === Bmeer,
   };
 }
@@ -179,7 +179,7 @@ function buildParam({ bin, m, sd, n, p, nb }) {
         num('Verwachting', 'E(X) = n · p = …', [E], { dp: 2, write: [`E(X) = ${nb} \\cdot ${td(p)} = ${td(E)}`], th: ['toets-param', 'kans-binom'] }),
         num('Standaardafwijking', 'σ(X) = √(n · p · (1 − p)). Rond af op 3 decimalen.', [s], { dp: 3, write: [`\\sigma(X) = \\sqrt{${nb} \\cdot ${td(p)} \\cdot ${td(1 - p)}} \\approx ${dec(s, 3).replace(',', '{,}')}`] }),
       ],
-      final: [{ label: 'σ', answers: [s], dp: 3 }], verify: () => near(s * s, E * (1 - p), 1e-9),
+      final: [{ label: 'E(X)', answers: [E], dp: 2 }, { label: 'σ(X)', answers: [s], dp: 3 }], verify: () => near(s * s, E * (1 - p), 1e-9),
     };
   }
   const sT = sd / Math.sqrt(n);
@@ -189,7 +189,7 @@ function buildParam({ bin, m, sd, n, p, nb }) {
       num('μ_T', 'Wat is μ_T?', [m], { hint: 'Het gemiddelde uit H₀.', write: [`\\mu_T = ${m}`], th: ['toets-param'] }),
       num('σ_T', 'Wat is σ_T? Rond af op 3 decimalen.', [sT], { dp: 3, hint: `σ / √${n}`, write: [`\\sigma_T = \\dfrac{${td(sd)}}{\\sqrt{${n}}} ${eqd(sT, 3)}`] }),
     ],
-    final: [{ label: 'σT', answers: [sT], dp: 3 }], verify: () => near(sT * Math.sqrt(n), sd, 1e-9),
+    final: [{ label: 'μ_T', answers: [m], dp: 2 }, { label: 'σ_T', answers: [sT], dp: 3 }], verify: () => near(sT * Math.sqrt(n), sd, 1e-9),
   };
 }
 function randConclusie(lvl) {
@@ -220,7 +220,7 @@ function buildConclusie({ c, m, sd, n, a, x }) {
         opt('H₀ niet verwerpen', !inGebied, !inGebied ? `Klopt: ${nl(x, 1)} ligt niet in het verwerpingsgebied. Er is dus geen reden om de bewering te verwerpen.` : `${nl(x, 1)} ligt wel in het verwerpingsgebied.`),
       ], { keepOrder: true, write: [inGebied ? `${nl(x, 1)} \\text{ ligt in het verwerpingsgebied: } H_0 \\text{ verwerpen}` : `${nl(x, 1)} \\text{ ligt niet in het verwerpingsgebied: } H_0 \\text{ niet verwerpen}`] }),
     ],
-    final: [{ label: 'g', answers: gs, dp: 2 }],
+    final: [{ label: gs.length > 1 ? 'grenzen' : 'grens', answers: gs, dp: 2 }],
     plot: { curves: [{ f: dens(m, sT), tex: `\\mu_T = ${m},\\; \\sigma_T \\approx ${td(sT, 3)}` }], keys: [m - 3.5 * sT, m + 3.5 * sT], marks: [{ x, y: 0, lab: `${nl(x, 1)}` }], shade: kant === 'links' ? { from: m - 5 * sT, to: gs[0] } : kant === 'rechts' ? { from: gs[0], to: m + 5 * sT } : { from: gs[1], to: m + 5 * sT }, before: 'Het gekleurde stuk is het verwerpingsgebied.', after: inGebied ? 'De uitkomst ligt in het verwerpingsgebied.' : 'De uitkomst ligt erbuiten.' },
     verify: () => { const Phi = t => 0.5 * (1 + erf(t / Math.SQRT2)); const zz = (x - m) / sT, pOver = kant === 'links' ? Phi(zz) : kant === 'rechts' ? 1 - Phi(zz) : 2 * (1 - Phi(Math.abs(zz))); return (pOver < a) === inGebied; },
   };

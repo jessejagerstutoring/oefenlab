@@ -39,7 +39,9 @@ for (const f of files) {
         if (!C.checkAns(s.answers, typed, s.dp).ok) bad(`stap ${j + 1}: eigen antwoord "${typed}" wordt afgekeurd`);
       } else bad(`stap ${j + 1}: onbekend soort ${s.kind}`);
     });
-    if (!p.final || !p.final.length || p.final.some(fl => !fl.answers.length || fl.answers.some(v => !Number.isFinite(v)))) bad('ongeldig eindantwoord');
+    // een leeg eindantwoord mag als de laatste stap een meerkeuzevraag is (zonder hulp kies je dan de conclusie)
+    const laatsteKeuze = p.steps.length && p.steps[p.steps.length - 1].kind === 'mc';
+    if (!p.final || (!p.final.length && !laatsteKeuze) || p.final.some(fl => !fl.answers.length || fl.answers.some(v => !Number.isFinite(v)))) bad('ongeldig eindantwoord');
     else p.final.forEach(fl => { if (!C.checkAns(fl.answers, C.ansText(fl.answers, fl.dp || 3), fl.dp || 3).ok) bad(`eindantwoord ${fl.label} wordt afgekeurd`); });
     if (typeof p.verify !== 'function') bad('geen verify()');
     else { let r; try { r = p.verify(); } catch (e) { r = false; } if (!r) bad('verify() keurt het antwoord af'); }

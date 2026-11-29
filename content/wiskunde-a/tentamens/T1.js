@@ -9,8 +9,8 @@
     {
       nr: 1,
       titel: 'Algebraïsche berekeningen',
-      intro: String.raw`<p>Bij het <b>algebraïsch</b> uitwerken van opgaven moet de berekening volledig op papier worden gegeven. Het aflezen van functiewaarden uit een al dan niet met een rekenmachine gemaakte tabel is geen algebraïsche berekening.<br>De rekenmachine mag wel gebruikt worden voor eenvoudige berekeningen en voor het benaderen van getallen zoals \(\sqrt{2}\) en \(\log(3)\).</p>
-<p>Los onderstaande vergelijkingen algebraïsch op en geef als er een wortel of een logaritme in uw antwoord staat, een benadering van uw antwoord afgerond op drie cijfers achter de decimale komma.</p>`,
+      instructie: String.raw`<p>Bij het algebraïsch uitwerken van opgaven moet de berekening volledig op papier worden gegeven. Het aflezen van functiewaarden uit een al dan niet met een rekenmachine gemaakte tabel is geen algebraïsche berekening. De rekenmachine mag wel gebruikt worden voor eenvoudige berekeningen en voor het benaderen van getallen zoals \(\sqrt{2}\) en \(\log(3)\).</p>`,
+      intro: String.raw`<p>Los onderstaande vergelijkingen algebraïsch op en geef als er een wortel of een logaritme in uw antwoord staat, een benadering van uw antwoord afgerond op drie cijfers achter de decimale komma.</p>`,
       deelvragen: [
         {
           deel: 'a',

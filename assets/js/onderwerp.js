@@ -1,7 +1,7 @@
 /*
  * Oefenen per onderwerp: de pagina van één onderwerp (wiskunde-a/onderwerp.html?v=<id>).
  * Twee tabbladen: Tentamenvragen (deelvragen uit de voorbeeldtentamens met dit onderwerp als hoofdvaardigheid, met het
- * verhaal van de opgave en de uitwerking) en Extra oefenen (de oefensommen van de bouwers, in de trainer).
+ * verhaal van de opgave, de uitwerking en de algemene aanwijzing achter een i-knop) en Extra oefenen (de oefensommen van de bouwers, in de trainer: zonder hulp #zelf- of met hulp #oefen-).
  */
 (() => {
   'use strict';
@@ -49,13 +49,22 @@
     <section id="paneel-extra" role="tabpanel" ${tab === 'extra' ? '' : 'hidden'}></section>`;
 
   /* ---------- Extra oefenen ---------- */
+  const hulp = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>';
+  const pen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   $('paneel-extra').innerHTML = `
-    <div class="card extra-card">
-      <b>Oefen met nieuwe sommen</b>
-      <p>Sommen zoals op het tentamen, maar met steeds andere getallen en verhalen. We lossen ze stap voor stap samen op. Loop je vast, dan krijg je een tip of uitleg.</p>
-      <div class="row"><a class="btn primary big" href="oefenen.html?o=${od.id}#oefen-${id}">Start met oefenen ${arrow}</a></div>
-      ${rec.n ? `<span class="note">Je hebt hier ${rec.n} ${rec.n === 1 ? 'som' : 'sommen'} gemaakt, ${rec.c} zonder hulp.</span>` : ''}
-    </div>`;
+    <p class="note tv-intro">Nieuwe sommen zoals op het tentamen, met steeds andere getallen en verhalen. Kies hoe je wilt oefenen.</p>
+    <div class="extra-keuze">
+      <a class="card extra-optie" href="oefenen.html?o=${od.id}#zelf-${id}">
+        <span class="extra-ic">${pen}</span>
+        <span><b>Zonder hulp</b><span>Je krijgt een som, werkt hem uit op papier en vult je eindantwoord in. We kijken het meteen na. Daarna zie je de hele uitwerking.</span></span>${arrow}
+      </a>
+      <a class="card extra-optie" href="oefenen.html?o=${od.id}#oefen-${id}">
+        <span class="extra-ic">${hulp}</span>
+        <span><b>Met hulp</b><span>We lossen de som stap voor stap samen op. Loop je vast, dan krijg je een tip of uitleg. Handig als het onderwerp nog niet helemaal zit.</span></span>${arrow}
+      </a>
+    </div>
+    ${rec.n ? `<p class="note">Je hebt hier ${rec.n} ${rec.n === 1 ? 'som' : 'sommen'} gemaakt, ${rec.c} zonder hulp.</p>` : ''}
+    <p class="note">Wil je het onderwerp eerst (opnieuw) uitgelegd krijgen? Volg dan de <a href="leren.html?v=${id}">les</a>.</p>`;
 
   /* ---------- Tentamenvragen ---------- */
   // één vraag tegelijk, met een nummerbalk en vorige/volgende; #T22-3b opent die vraag direct
@@ -65,13 +74,17 @@
     const g = gemaakt(), af = vragen.filter(q => g[q.key]).length, q = vragen[cur];
     const opg = TT[`T${q.nr}`].opgaven.find(o => o.nr === q.opg), d = opg.deelvragen.find(x => x.deel === q.deel);
     const ctx = TW.context(opg, q.deel);
+    // de algemene aanwijzing staat bij opgave 1, maar geldt voor het hele tentamen
+    const instructie = TT[`T${q.nr}`].opgaven[0].instructie || '';
     $('paneel-tentamen').innerHTML = `
       <p class="note tv-intro">${vragen.length === 1 ? 'Deze vraag is' : `Deze ${vragen.length} vragen zijn`} echt op een CCVX-tentamen gevraagd, de nieuwste eerst. Maak de vraag eerst zelf op papier. Kijk daarna naar de uitwerking.</p>
       ${vragen.length > 1 ? `<nav class="tv-pager" aria-label="Kies een vraag">${vragen.map((x, i) => `<button type="button" data-ga="${i}" class="${g[x.key] ? 'af' : ''}" aria-current="${i === cur ? 'true' : 'false'}" aria-label="Vraag ${i + 1}${g[x.key] ? ', gemaakt' : ''}">${i + 1}</button>`).join('')}<span class="tv-telling">${af} van ${vragen.length} gemaakt</span></nav>` : ''}
       <article class="card tv" id="${q.key}">
         <header class="tv-kop"><span class="tv-bron">Vraag ${cur + 1} van ${vragen.length} · ${TW.Hoofd(TW.kortDatum(q.datum))}, opgave ${q.opg}${q.deel}</span><span class="pill">${q.punten} ${q.punten === 1 ? 'punt' : 'punten'}</span>
+          ${instructie ? `<button type="button" class="info-knop" data-info="${q.key}" aria-expanded="false" aria-controls="info-${q.key}" title="Wat betekent algebraïsch uitwerken?" aria-label="Algemene aanwijzing: wat betekent algebraïsch uitwerken?">i</button>` : ''}
           <button type="button" class="gemaakt${g[q.key] ? ' aan' : ''}" data-gemaakt="${q.key}" aria-pressed="${!!g[q.key]}">${check}<span>${g[q.key] ? 'Gemaakt' : 'Markeer als gemaakt'}</span></button></header>
-        ${ctx ? `<details class="tv-ctx" open><summary>Het verhaal van opgave ${q.opg}: ${opg.titel}</summary><div class="tt">${ctx}</div></details>` : ''}
+        ${instructie ? `<div class="info-box tt" id="info-${q.key}" hidden><b>Algemene aanwijzing van de CCVX</b>${instructie}</div>` : ''}
+        ${ctx ? `<div class="tv-ctx tt">${ctx}</div>` : ''}
         <div class="tv-vraag tt"><span class="tv-nr">${q.deel}</span><div>${d.tekst}</div></div>
         <div class="tv-act"><button class="btn" type="button" data-uitw="${q.key}">Bekijk de uitwerking</button><a class="btn ghost" href="tentamen.html?t=${q.nr}">Dit hele tentamen maken</a></div>
         <div class="tv-uitw tt" id="u-${q.key}" hidden><h3>Uitwerking</h3>${d.uitwerking}</div>
@@ -97,6 +110,8 @@
     if (ga) { gaNaar(+ga.dataset.ga); return; }
     const nt = e.target.closest('[data-tab]');
     if (nt) { $(`tab-${nt.dataset.tab}`).click(); return; }
+    const inf = e.target.closest('[data-info]');
+    if (inf) { const box = $(`info-${inf.dataset.info}`), open = box.hidden; box.hidden = !open; inf.setAttribute('aria-expanded', open); return; }
     const u = e.target.closest('[data-uitw]');
     if (u) { const box = $(`u-${u.dataset.uitw}`); box.hidden = !box.hidden; u.textContent = box.hidden ? 'Bekijk de uitwerking' : 'Verberg de uitwerking'; return; }
     const g = e.target.closest('[data-gemaakt]');

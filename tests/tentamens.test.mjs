@@ -18,13 +18,15 @@ for (const f of files) {
   if (!T) { meld(key, 'laadt niet'); continue; }
   if (T.nr !== nr) meld(key, `nr ${T.nr} past niet bij de bestandsnaam`);
   if (!T.duur || !T.cijfer || !T.cijfer.deler) meld(key, 'duur of cijferformule ontbreekt');
+  if (!T.opgaven[0].instructie) meld(key, 'opgave 1 heeft geen instructie (algebraïsch uitwerken)');
   for (const o of T.opgaven) {
+    if (/uitwerken van opgaven|Tenzij anders vermeld/.test(o.intro || '')) meld(key, `opgave ${o.nr}: de algemene aanwijzing staat nog in de intro`);
     const som = o.deelvragen.reduce((s, d) => s + d.punten, 0);
     if (som !== T.puntentabel[o.nr]) meld(key, `opgave ${o.nr}: punten ${som}, puntentabel ${T.puntentabel[o.nr]}`);
     for (const d of o.deelvragen) {
       if (!d.tekst || !d.uitwerking) meld(key, `${o.nr}${d.deel}: tekst of uitwerking ontbreekt`);
-      for (const veld of ['intro', 'voor', 'tekst', 'uitwerking']) {
-        const s = veld === 'intro' ? (d === o.deelvragen[0] ? o.intro || '' : '') : d[veld] || '';
+      for (const veld of ['instructie', 'intro', 'voor', 'tekst', 'uitwerking']) {
+        const s = veld === 'intro' || veld === 'instructie' ? (d === o.deelvragen[0] ? o[veld] || '' : '') : d[veld] || '';
         const n = (re) => (s.match(re) || []).length;
         if (n(/\\\(/g) !== n(/\\\)/g) || n(/\\\[/g) !== n(/\\\]/g)) meld(key, `${o.nr}${d.deel} ${veld}: TeX-haakjes niet in paren`);
       }

@@ -108,6 +108,7 @@
       <article class="tm-opgave">
         <span class="eyebrow">Opgave ${o.nr} van ${T.opgaven.length}</span>
         <h1>${o.titel}</h1>
+        ${o.instructie ? `<div class="info-box tt"><b>Algemene aanwijzing</b>${o.instructie}</div>` : ''}
         ${o.intro ? `<div class="tt">${o.intro}</div>` : ''}
         ${o.deelvragen.map(d => {
           const k = `${o.nr}${d.deel}`, ow = TW.onderwerp(nr, o.nr, d.deel), v = ow && VAK.vaardigheden[ow];

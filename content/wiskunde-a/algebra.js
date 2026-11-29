@@ -1056,7 +1056,7 @@ function buildLogf({ T, p, q, r, s, vars }) {
 function randRij(lvl) {
   const kind = lvl === 1 ? 'rek' : lvl === 2 ? pick(['rek', 'meet']) : pick(['meet', 'machten']);
   if (kind === 'rek') { const v = pick([2, 3, 5, 7]), lo = pick([10, 20, 50, 100]), hi = pick([100, 200, 500, 1000]); return { kind, v, lo, hi, odd: v === 2 && Math.random() < 0.6 }; }
-  if (kind === 'meet') for (;;) { const r = pick([2, 3, 0.5, 4, 1.5]), u1 = pick([3, 5, 10, 64, 80, 160, 1024, 10240]), i = pick([1, 2, 3]), j = i + pick([2, 3]), n = pick([6, 8, 10]); const ui = u1 * r ** (i - 1), uj = u1 * r ** (j - 1); if (nice(ui) && nice(uj) && Number.isInteger(ui) && Number.isInteger(uj)) return { kind, i, j, ui, uj, n }; }
+  if (kind === 'meet') for (;;) { const r = pick([2, 3, 0.5, 4, 1.5]), u1 = pick([3, 5, 10, 64, 80, 160, 1024, 10240]), i = pick([1, 2, 3]), j = i + pick([2, 3]), n = pick([6, 8, 10]); const ui = u1 * r ** (i - 1), uj = u1 * r ** (j - 1); const som = u1 * (r ** n - 1) / (r - 1); if (nice(ui) && nice(uj) && Number.isInteger(ui) && Number.isInteger(uj) && som <= 5e6) return { kind, i, j, ui, uj, n }; } // som niet groter dan een paar miljoen, zoals op het tentamen
   return { kind, g: pick([2, 3, 5]), lo: pick([10, 20, 100]), hi: pick([100000, 1000000, 10000000]) };
 }
 function buildRij(P) {
@@ -1457,7 +1457,9 @@ const OPGAVEN_ALGEBRA = {
       return { delen: keys.map(k => [k, GENS[k].rand(lvl)]) };
     },
     build: ({ delen }) => ({
-      intro: '<p>Bij algebraïsch uitwerken moet de hele berekening op papier staan. Een functiewaarde aflezen uit een tabel op de rekenmachine telt niet als algebraïsche berekening. De rekenmachine mag je wel gebruiken voor eenvoudige berekeningen en om getallen zoals √2 en log(3) te benaderen.</p>',
+      // net als op het tentamen heeft opgave 1 geen verhaal; de algemene aanwijzing staat achter het i-bolletje
+      intro: '',
+      instructie: '<p>Bij algebraïsch uitwerken moet de hele berekening op papier staan. Een functiewaarde aflezen uit een tabel op de rekenmachine telt niet als algebraïsche berekening. De rekenmachine mag je wel gebruiken voor eenvoudige berekeningen en om getallen zoals √2 en log(3) te benaderen.</p>',
       figuur: null,
       delen: delen.map(([k, prm], i) => {
         const p = GENS[k].build(JSON.parse(JSON.stringify(prm)));

@@ -18,7 +18,7 @@ function sinParams(lvl) {
 // zodat een leerling die met de formule uit de vraag rekent ook precies goed uitkomt.
 const cOf = P => Math.round(twoPi / P * 1000) / 1000;
 const sinF = ({ a, b, P, d }) => t => a + b * Math.sin(cOf(P) * (t - d));
-const sinTex = ({ a, b, P, d }, y) => `${y} = ${td(a)} + ${td(b)} \\sin(${td(cOf(P))}(t - ${td(d)}))`;
+const sinTex = ({ a, b, P, d }, y) => `${y} = ${td(a)} ${b < 0 ? '-' : '+'} ${td(Math.abs(b))} \\sin(${td(cOf(P))}(t - ${td(d)}))`;
 const sinPlot = (q, y, keys, marks, before, after, extra = []) => ({ curves: [{ f: sinF(q), tex: sinTex(q, y) }, ...extra], keys, marks, before, after });
 
 /* ---------- a, b, c en d bepalen ---------- */
@@ -39,7 +39,7 @@ function buildAbcd(q) {
       ], { keepOrder: true }),
       num('d', 'Bereken d.', [q.d], { dp: 2, hint: `${nl(tmax)} − ${nl(q.P)}/4`, write: [`d = ${td(tmax)} - \\dfrac{${td(q.P)}}{4} = ${td(q.d)}`] }),
     ],
-    final: [{ label: 'd', answers: [q.d], dp: 2 }],
+    final: [{ label: 'a', answers: [q.a], dp: 2 }, { label: 'b', answers: [q.b], dp: 2 }, { label: 'c', answers: [c], dp: 3 }, { label: 'd', answers: [q.d], dp: 2 }],
     plot: sinPlot(q, C.y, [0, q.P * 1.5], [{ x: tmax, y: M, lab: 'max' }, { x: q.d, y: q.a, lab: 'd' }], 'Zoek het midden, de uitslag en de periode in de grafiek.', 'Het beginpunt d ligt een kwart periode vóór de top.', [{ f: () => q.a, tex: `y = ${td(q.a)}` }]),
     verify: () => { const f = t => q.a + q.b * Math.sin(c * (t - q.d)); return near(f(tmax), M, 1e-9) && near(f(tmax + q.P / 2), m, 1e-9) && near(f(q.d), q.a, 1e-9); },
   };
@@ -56,7 +56,7 @@ function buildMinmax(q) {
   ];
   return {
     type: 'sinus', pts: 4, prompt: `${C.tekst}, wordt gegeven door \\(${sinTex(q, C.y)}\\). Bereken de minimale en de maximale waarde en de periode.`,
-    steps, final: [{ label: 'periode', answers: [Pe], dp: 2 }],
+    steps, final: [{ label: 'max', answers: [M], dp: 2 }, { label: 'min', answers: [m], dp: 2 }, { label: 'periode', answers: [Pe], dp: 2 }],
     plot: sinPlot(q, C.y, [0, 2 * q.P], [], 'Hoe hoog en hoe laag komt de grafiek?', `Tussen ${nl(m)} en ${nl(M)}, en na ${nl(q.P)} ${C.t} herhaalt het zich.`),
     verify: () => { const f = sinF(q); let hi = -1e9, lo = 1e9; for (let i = 0; i <= 4000; i++) { const y = f(i * q.P / 2000); hi = Math.max(hi, y); lo = Math.min(lo, y); } return near(hi, M, 1e-3) && near(lo, m, 1e-3) && near(f(1.234 + Pe), f(1.234), 1e-9) && !!(perMin === null || perMin > 0); },
   };

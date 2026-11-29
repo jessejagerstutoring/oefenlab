@@ -166,7 +166,8 @@ function buildBinom({ vorm, n, p, c }) {
 }
 
 /* ---------- kansverdeling en verwachte winst ---------- */
-function randVerwacht(lvl) { return { inzet: pick([1, 2, 3, 5]), A: pick([10, 15, 20, 25]), B: pick([2, 3, 4, 5]), org: lvl >= 2 && Math.random() < 0.5 }; }
+// inzet en prijzen passen bij elkaar: de verwachte uitbetaling ligt tussen de helft van de inzet en iets meer dan de inzet
+function randVerwacht(lvl) { for (;;) { const inzet = pick([1, 2, 3, 4, 5]), A = pick([20, 25, 30, 50, 100]), B = pick([2, 3, 4, 5, 6]), uit = (A + 5 * B) / 36; if (uit >= inzet * 0.5 && uit <= inzet * 1.1) return { inzet, A, B, org: lvl >= 2 && Math.random() < 0.5 }; } }
 function buildVerwacht({ inzet, A, B, org }) {
   // twee dobbelstenen: dubbel zes geeft A, een ander dubbel geeft B, de rest niets
   const pA = 1 / 36, pB = 5 / 36, p0 = 30 / 36, E = (A - inzet) * pA + (B - inzet) * pB - inzet * p0, ans = org ? -E : E;
@@ -209,7 +210,7 @@ function buildDobbel({ vorm, s, m, d }) {
 }
 
 /* ---------- systematisch tellen ---------- */
-function randTellen(lvl) { return { vorm: pick(lvl === 1 ? ['volgorde', 'groep'] : ['volgorde', 'groep', 'serie']), n: ri(5, 10), k: ri(2, 4) }; }
+function randTellen(lvl) { const vorm = pick(lvl === 1 ? ['volgorde', 'groep'] : ['volgorde', 'groep', 'serie']); return { vorm, n: vorm === 'groep' ? ri(18, 30) : ri(5, 10), k: ri(2, 4) }; } // een klas heeft 18 tot 30 leerlingen
 function buildTellen({ vorm, n, k }) {
   let ans, prompt, telt, regel;
   if (vorm === 'volgorde') { ans = fact(k + 2); prompt = `Op hoeveel verschillende manieren kun je ${k + 2} verschillende boeken naast elkaar op een plank zetten?`; telt = true; regel = `${k + 2}! = ${Array.from({ length: k + 2 }, (_, i) => k + 2 - i).join(' \\cdot ')} = ${ans}`; }

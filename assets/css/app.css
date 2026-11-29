@@ -234,8 +234,23 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.0
 .exstrip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 800; font-size: 14px; color: var(--muted); }
 .pills { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .exstrip > span:first-child { flex-basis: 100%; }
-.pills span { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 14px; border: 2px solid var(--line); border-bottom-width: 4px; color: var(--muted); }
+.pills > span, .pills > button { position: relative; width: 32px; height: 32px; padding: 0; border-radius: 10px; display: grid; place-items: center; font: inherit; font-weight: 800; font-size: 14px; border: 2px solid var(--line); border-bottom-width: 4px; background: var(--bg); color: var(--muted); }
+.pills > button { cursor: pointer; transition: transform .15s var(--ease), border-color .15s; }
+.pills > button:hover { border-color: var(--ink-3, #b9bfcc); transform: translateY(-1px); }
+.pills > button:focus-visible { outline: 3px solid var(--blue, #2563eb); outline-offset: 2px; }
 .pills .cur { border-color: var(--green); color: var(--green-d); }
+.pills .cur.ok, .pills .cur.half, .pills .cur.no { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--green-d); }
+.pills .vl { position: absolute; top: -9px; right: -7px; width: 16px; height: 16px; color: var(--amber, #e08600); filter: drop-shadow(0 0 1.5px #fff); }
+.pills .vl svg, .af-vlag svg { width: 100%; height: 100%; display: block; }
+.ex-acties { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.ex-knop { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; border: 2px solid var(--line); border-bottom-width: 4px; background: var(--bg); font: inherit; font-weight: 800; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.ex-knop svg { width: 16px; height: 16px; }
+.ex-knop:hover { border-color: var(--ink-3, #b9bfcc); }
+.ex-knop.aan { background: var(--amber-soft); border-color: #f3cf96; color: var(--amber-ink); }
+.ex-knop:focus-visible { outline: 3px solid var(--blue, #2563eb); outline-offset: 2px; }
+.af-groep { display: flex; flex-direction: column; gap: 10px; }
+.af-groep .pills { margin-top: 4px; }
+.af-vlag { display: inline-block; width: 20px; height: 20px; margin-right: 8px; vertical-align: -3px; color: var(--amber, #e08600); }
 .pills .ok { background: var(--green); border-color: var(--green-d); color: #fff; animation: pop .45s var(--spring); }
 .pills .half { background: var(--amber-soft); border-color: #f3cf96; color: var(--amber-ink); }
 .pills .no { background: var(--red-soft); border-color: var(--red-line); color: var(--red-ink); }
@@ -742,7 +757,7 @@ dialog::backdrop { background: rgba(20, 22, 40, .35); }
 .ns-warn { padding: var(--space-md) var(--space-lg); border-radius: 20px; background: var(--amber-soft); }
 .ns-warn h2, .ns-warn li { color: var(--amber-ink) !important; }
 .ns-soon { padding: 12px 16px; border-radius: 12px; background: var(--soft); }
-.ns-act { display: flex; }
+.ns-act { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (max-width: 900px) {
   .naslag { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
   .ns-side { position: static; max-height: none; overflow: visible; }
@@ -1244,3 +1259,44 @@ body.tentamen-bezig .nav-link { display: none; }
 .tabs { scroll-margin-top: 84px; }
 .les-regel-uitleg { margin: 0 0 4px; font-family: var(--body, inherit); font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--ink-2); }
 .les-regels li, .ns-lines li { padding-top: 4px; }
+
+/* ---------- verbeteringen 28 november ---------- */
+/* homepagina: de opmerking onder "Zo werkt het" over de hele breedte, met ruimte boven */
+.how + .note { margin-top: 16px; max-width: none; }
+/* les: "Zo herken je het" los onder de tekstkaart, niet ertegenaan */
+.les-tekst + .les-chip, .les-lead + .les-chip { margin-top: 18px; }
+/* oefententamen (bèta): de keuze voor de werkwijze past altijd in de kaart */
+.resume .settings, .resume .setting { width: 100%; }
+.resume .setting { flex-direction: column; align-items: stretch; gap: 6px; }
+.resume .seg { display: grid; width: 100%; }
+.resume .seg button { white-space: normal; padding-inline: 8px; }
+/* bovenbalk met voortgangsbalk (les, oefenen): op middelgrote schermen alleen de pictogrammen */
+@media (max-width: 1080px) {
+  .top:has(.pbar:not([hidden])) .top-act .lbl { display: none; }
+  .top:has(.pbar:not([hidden])) .top-act > a.btn, .top:has(.pbar:not([hidden])) .top-act > button.btn { width: 44px; padding: 0; justify-content: center; }
+}
+/* tentamenvragen: de algemene aanwijzing (algebraïsch uitwerken) achter een i-knop */
+.info-knop { width: 28px; height: 28px; flex: none; border-radius: 50%; border: 2px solid var(--line-2); background: var(--bg); color: var(--ink-2); font: 800 15px/1 Georgia, 'Times New Roman', serif; font-style: italic; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.info-knop:hover, .info-knop[aria-expanded="true"] { border-color: var(--c, #2563eb); color: var(--c, #2563eb); background: var(--s, #eaf1ff); }
+.info-box { background: #f6f8fc; border: 2px solid var(--line); border-radius: 14px; padding: 12px 16px; font-size: 15px; color: var(--ink-2); }
+.info-box b { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 4px; }
+.info-box p { margin: 4px 0; }
+.tv-ctx > p:first-child { margin-top: 0; } .tv-ctx > p:last-child { margin-bottom: 0; }
+/* Extra oefenen: kies zonder hulp of met hulp */
+.extra-keuze { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 12px 0 16px; }
+@media (max-width: 760px) { .extra-keuze { grid-template-columns: minmax(0, 1fr); } }
+.extra-optie { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 18px; text-decoration: none; color: inherit; }
+.extra-optie b { display: block; font-family: var(--display); font-weight: 600; font-size: 20px; margin-bottom: 4px; }
+.extra-optie > span:nth-child(2) > span { color: var(--ink-2); font-size: 15px; }
+.extra-optie > svg { width: 22px; height: 22px; color: var(--muted); }
+.extra-ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--hs, var(--soft)); color: var(--hc, var(--ink)); }
+.extra-ic svg { width: 24px; height: 24px; }
+/* zonder hulp: de conclusie kiezen */
+.zelf-keuze-v { margin: 10px 0 6px; font-family: var(--display); font-weight: 600; font-size: 17px; color: var(--ink); }
+.opt.gekozen { border-color: #2563eb; background: #eaf1ff; }
+/* les "Alles op een rij": ruimte tussen het stappenplan en "Hier gaat het vaak mis" */
+.les-stappen + .les-warn { margin-top: 18px; }
+/* oefententamen: de i-knop naast de titel van de opgave, en een opgave zonder verhaal (opgave 1) */
+.ctx summary b .info-knop { display: inline-grid; width: 24px; height: 24px; font-size: 13px; margin-left: 10px; vertical-align: 2px; }
+.ctx > .info-box { margin: 0 18px 14px; background: var(--bg); }
+.ctx.zonder-verhaal summary { cursor: default; }

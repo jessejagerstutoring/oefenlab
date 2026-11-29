@@ -25,7 +25,7 @@
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
   const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
   const LEVELS = [['1', 'Basis'], ['2', 'Tentamen'], ['3', 'Pittig']];
-  const MODES = [['step', 'Stap voor stap'], ['self', 'Helemaal zelf']];
+  const MODES = [['step', 'Met hulp'], ['self', 'Zonder hulp']];
   /* Feedback in docententaal (zie STIJLGIDS.md, hoofdstuk 8): geen losse lofwoorden. De kop is kort en neutraal; de zin
    * eronder zegt wát er goed of fout was. Warme zinnen alleen op vaste momenten (zie kopGoed). */
   const KOP = {
@@ -57,6 +57,8 @@
     eye: svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>', 2.2),
     flame: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg>',
     redo: svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
+    flag: svg('<path d="M5 21V4"/><path d="M5 4h12l-2.5 4 2.5 4H5"/>', 2.2),
+    vlag: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2h2.5v20H4z"/><path d="M6.5 3H19l-3 4.5 3 4.5H6.5z"/></svg>',
   };
   const MIX = { id: 'mix', title: 'Alles door elkaar', blurb: 'Een mix, net als op het tentamen', color: C.color || '#1f9d55', soft: '#e8f8ef', art: 'mix' };
   const artFor = t => { const f = ILLUSTRATIE[t.art] || ILLUSTRATIE[t.id]; return f ? f(t.color) : `<span class="sym" style="color:${t.color}">${t.sym || '?'}</span>`; };
@@ -169,7 +171,7 @@
         <div class="hero-t"><h1>Oefententamen</h1><p>Alle onderdelen achter elkaar, zoals op het echte tentamen: ${O.vragen} vragen, ongeveer ${O.punten} punten. Elke keer andere verhalen en getallen.</p></div>
         <div class="card resume" style="--i:1">
           <span class="eyebrow">Zo werkt het</span>
-          <ol class="steps3"><li><i>1</i>Kies Helemaal zelf als je het echt als tentamen wilt doen</li><li><i>2</i>Werk de opgaven op papier uit en vul je antwoorden in</li><li><i>3</i>Aan het eind zie je je punten en je cijfer, zoals de CCVX het berekent</li></ol>
+          <ol class="steps3"><li><i>1</i>Kies Zonder hulp als je het echt als tentamen wilt doen</li><li><i>2</i>Werk de opgaven op papier uit en vul je antwoorden in</li><li><i>3</i>Aan het eind zie je je punten en je cijfer, zoals de CCVX het berekent</li></ol>
           <div class="settings" style="margin:4px 0 12px"><span class="setting"><span class="lab">Werkwijze</span>${seg(MODES, st.mode, 'mode')}</span></div>
           <button class="btn primary big" id="b-tent">Start het oefententamen ${ICON.arrow}</button>
           ${best ? `<span style="color:var(--muted);font-weight:700">Je beste score tot nu toe: ${best.best} van ${best.tot} punten</span>` : ''}
@@ -191,7 +193,7 @@
       </section>
       <section>
         <div class="section-h"><h2>Vaardigheden</h2>
-          <div class="settings"><span class="setting"><span class="lab" title="Stap voor stap: we helpen je per stap. Helemaal zelf: je werkt de som zelf uit en vult het antwoord in.">Werkwijze</span>${seg(MODES, st.mode, 'mode')}</span><span class="setting"><span class="lab" title="Basis is makkelijker dan het tentamen, Pittig is iets moeilijker.">Niveau</span>${seg(LEVELS, st.level, 'level')}</span></div>
+          <div class="settings"><span class="setting"><span class="lab" title="Met hulp: we lossen de som stap voor stap samen op. Zonder hulp: je werkt de som zelf uit en vult je eindantwoord in.">Werkwijze</span>${seg(MODES, st.mode, 'mode')}</span><span class="setting"><span class="lab" title="Basis is makkelijker dan het tentamen, Pittig is iets moeilijker.">Niveau</span>${seg(LEVELS, st.level, 'level')}</span></div>
         </div>
         <div class="topics">${[MIX, ...C.topics].map(topicCard).join('')}</div>
       </section>
@@ -339,11 +341,13 @@
   function resumeFrom(r) {
     Object.assign(st, { source: r.source, topic: r.topic, level: r.level, mode: r.mode });
     setView('practice');
-    if (r.exam && r.exam.opg && OPG[r.exam.opg]) { const b = C.maakOpgave(r.exam.opg, r.exam.params); st.exam = { opg: r.exam.opg, params: b.params, built: b, items: b.delen.map(d => ({ pt: d.pt })), idx: r.exam.idx, res: r.exam.res }; }
+    if (r.exam && r.exam.opg && OPG[r.exam.opg]) st.exam = nieuwExam(r.exam.opg, C.maakOpgave(r.exam.opg, r.exam.params), r.exam.idx, r.exam.res, r.exam.vlag);
     else st.exam = null;
-    if (!r.key && st.exam && st.exam.res[st.exam.idx]) return nextPart(); // deze deelvraag was al af
     if (!r.key) return st.exam ? loadPart() : newProblem();
-    st.prob = C.makeProblem(r.key, r.params, r.src);
+    // bij een tentamen komt de vraag uit dezelfde opgave (zelfde getallen); losse sommen bouwen we opnieuw op
+    if (st.exam && st.exam.built.delen[st.exam.idx].key === r.key) st.prob = st.exam.built.delen[st.exam.idx];
+    else if (st.exam) return loadPart();
+    else st.prob = C.makeProblem(r.key, r.params, r.src);
     resetProblem(false);
     if (st.mode === 'step') {
       st.si = Math.min(r.si, st.prob.steps.length - 1); st.helped = new Set(r.helped);
@@ -353,10 +357,11 @@
   }
   function saveResume() {
     const p = st.prob;
+    if (st.exam && st.exam.klaar) return;
     V.setResume({
       source: st.source, topic: st.topic, level: st.level, mode: st.mode,
       key: st.finished ? null : p.key, params: st.finished ? null : p.params, src: p.src, si: st.si, helped: [...st.helped],
-      exam: st.exam ? { opg: st.exam.opg, params: st.exam.params, idx: st.exam.idx, res: st.exam.res } : null,
+      exam: st.exam ? { opg: st.exam.opg, params: st.exam.params, idx: st.exam.idx, res: st.exam.res, vlag: st.exam.vlag } : null,
     });
   }
   function newProblem() {
@@ -382,15 +387,71 @@
     if (save) saveResume();
   }
 
-  /* ---------- tentamen ---------- */
+  /* ---------- tentamen ----------
+   * Je springt vrij tussen de vragen (de knopjes bovenaan) en zet een vlaggetje bij een vraag waar je later nog op
+   * terug wilt komen. Per vraag onthouden we hoe ver je was: kom je terug, dan ga je verder waar je bleef. */
+  const nieuwExam = (key, b, idx = 0, res = [], vlag = []) => ({ opg: key, params: b.params, built: b, items: b.delen.map(d => ({ pt: d.pt })), idx, res, vlag: vlag || [], staat: [] });
+  const regelsVan = p => p.steps.flatMap((s, i) => (s.write || []).map(tex => ({ n: i + 1, tex })));
   function loadPart() {
-    st.prob = st.exam.built.delen[st.exam.idx];
-    resetProblem();
+    const ex = st.exam, p = st.prob = ex.built.delen[ex.idx], r = ex.res[ex.idx];
+    let z = ex.staat[ex.idx];
+    if (z && z.mode !== st.mode) z = null;
+    if (!z && !r) return resetProblem();
+    // al gemaakt (bijvoorbeeld na het verdergaan op een later moment): dan tonen we de vraag afgerond, met de uitwerking
+    if (!z) {
+      const n = p.steps.length, zelf = Math.round(r.earned / r.pts * n);
+      z = { si: n, tries: 0, helped: new Set(p.steps.map((_, i) => i).slice(zelf)), lines: regelsVan(p), finished: true, gaveUp: r.earned === 0, recorded: true, keuze: null, waarden: [] };
+    }
+    Object.assign(st, { si: z.si, tries: z.tries, helped: new Set(z.helped), lines: z.lines.slice(), finished: z.finished, gaveUp: z.gaveUp, recorded: z.recorded, panel: null });
+    p.steps.forEach((s, i) => { if (i < st.si) s.done = true; });
+    hideBar();
+    render();
+    if (st.mode === 'self') {
+      z.waarden.forEach((v, i) => { if ($('fin' + i)) $('fin' + i).value = v; });
+      const b = z.keuze != null && document.querySelector(`#zelf-keuze [data-k="${z.keuze}"]`);
+      if (b) { st.keuze = z.keuze; b.classList.add('gekozen'); b.setAttribute('aria-pressed', 'true'); }
+      if (st.finished) {
+        document.querySelectorAll('#work input, #work button').forEach(x => x.disabled = true);
+        showBar(st.gaveUp ? 'bad' : 'ok', st.gaveUp ? 'Deze vraag had je nog niet goed' : 'Deze vraag had je goed', 'Bij <b>Jouw uitwerking</b> zie je hoe het moet.', partLabel(), nextPart);
+      }
+    }
+    replay($('v-practice'), 'view-in');
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    saveResume();
+  }
+  // onthoud hoe ver je bij deze vraag was, voordat je naar een andere vraag gaat
+  function bewaarDeel() {
+    const ex = st.exam, p = st.prob;
+    if (!ex || !p || ex.overzicht) return;
+    // stap goed, maar nog niet doorgeklikt: dan telt die stap als gedaan
+    if (st.mode === 'step' && !st.finished && p.steps[st.si] && p.steps[st.si].done) {
+      st.si++;
+      if (st.si >= p.steps.length) { st.finished = true; V.finish(p.topic, !st.helped.size); recordPart(); }
+    }
+    ex.staat[ex.idx] = {
+      mode: st.mode, si: st.si, tries: st.tries, helped: new Set(st.helped), finished: st.finished, gaveUp: st.gaveUp, recorded: st.recorded,
+      // zonder hulp: de uitwerking hoort alleen bij een afgeronde vraag (ook niet als je halverwege het zelf nakijken wegging)
+      lines: st.mode === 'step' || st.finished ? st.lines.slice() : [],
+      keuze: st.keuze, waarden: [...document.querySelectorAll('#work input[id^="fin"]')].map(i => i.value),
+    };
+  }
+  function gaNaarDeel(i) {
+    const ex = st.exam;
+    if (!ex || ex.klaar || i < 0 || i >= ex.items.length || (i === ex.idx && !ex.overzicht)) return;
+    bewaarDeel();
+    ex.overzicht = false; ex.idx = i;
+    loadPart();
+  }
+  function toggleVlag() {
+    const ex = st.exam, i = ex.idx;
+    ex.vlag = ex.vlag.includes(i) ? ex.vlag.filter(x => x !== i) : [...ex.vlag, i];
+    saveResume(); renderExamStrip();
+    const b = $('b-vlag'); if (b) b.focus({ preventScroll: true });
   }
   // een tentamenopgave: één verhaal met deelvragen a, b, c, …; de getallen zijn elke keer anders
   function startOpgave(key, params) {
     const b = C.maakOpgave(key, params || null, +st.level);
-    st.exam = { opg: key, params: b.params, built: b, items: b.delen.map(d => ({ pt: d.pt })), idx: 0, res: [] };
+    st.exam = nieuwExam(key, b);
     st.ctxOpen = true;
     loadPart();
   }
@@ -403,26 +464,68 @@
     renderExamStrip();
   }
   function renderExamStrip() {
-    const el = $('exstrip');
-    if (!st.exam) { el.hidden = true; return; }
+    const el = $('exstrip'), ex = st.exam;
+    if (!ex) { el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = `<span>${st.exam.built.titel}</span><span class="pills">${st.exam.items.map((it, i) => {
-      const r = st.exam.res[i];
-      const cls = r ? (r.earned === r.pts ? 'ok' : r.earned > 0 ? 'half' : 'no') : i === st.exam.idx ? 'cur' : '';
-      return `<span class="${cls}" title="Vraag ${it.pt}">${it.pt}</span>`;
-    }).join('')}</span>`;
+    const nav = !ex.klaar, hier = !ex.overzicht && !ex.klaar, vl = ex.vlag.includes(ex.idx);
+    const tent = !!ex.built.tentamen;
+    el.innerHTML = `<span>${ex.built.titel}</span><span class="pills"${nav ? ' role="group" aria-label="Kies een vraag"' : ''}>${ex.items.map((it, i) => {
+      const r = ex.res[i], cur = hier && i === ex.idx, v = ex.vlag.includes(i);
+      const cls = [r ? (r.earned === r.pts ? 'ok' : r.earned > 0 ? 'half' : 'no') : '', cur ? 'cur' : '', v ? 'vlag' : ''].filter(Boolean).join(' ');
+      const stand = r ? (r.earned === r.pts ? 'goed' : r.earned > 0 ? 'deels goed' : 'nog niet goed') : 'nog open';
+      const inhoud = `${it.pt}${v ? `<i class="vl">${ICON.vlag}</i>` : ''}`;
+      return nav ? `<button type="button" class="${cls}" data-deel="${i}" aria-label="Vraag ${it.pt}, ${stand}${v ? ', met vlaggetje' : ''}"${cur ? ' aria-current="step"' : ''}>${inhoud}</button>`
+        : `<span class="${cls}" title="Vraag ${it.pt}">${inhoud}</span>`;
+    }).join('')}</span>${nav ? `<span class="ex-acties">${hier ? `<button type="button" class="ex-knop${vl ? ' aan' : ''}" id="b-vlag" aria-pressed="${vl}">${ICON.flag}${vl ? 'Vlaggetje weghalen' : 'Vlaggetje zetten'}</button>` : ''}<button type="button" class="ex-knop" id="b-inlever">${tent ? 'Tentamen afronden' : 'Opgave afronden'}</button></span>` : ''}`;
   }
+  $('exstrip').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || !st.exam) return;
+    if (b.dataset.deel != null) gaNaarDeel(+b.dataset.deel);
+    else if (b.id === 'b-vlag') toggleVlag();
+    else if (b.id === 'b-inlever') afronden();
+  });
   function nextPart() {
-    if (st.exam.idx === st.exam.items.length - 1) return renderExamSummary();
-    st.exam.idx++; loadPart();
+    const ex = st.exam;
+    if (ex.idx === ex.items.length - 1) return afronden();
+    gaNaarDeel(ex.idx + 1);
   }
-  function partLabel() { const last = st.exam.idx === st.exam.items.length - 1; return last ? 'Bekijk je score' : `Naar vraag ${st.exam.items[st.exam.idx + 1].pt}`; }
+  function partLabel() { const ex = st.exam, last = ex.idx === ex.items.length - 1; return last ? (ex.built.tentamen ? 'Tentamen afronden' : 'Opgave afronden') : `Naar vraag ${ex.items[ex.idx + 1].pt}`; }
+  // voor het nakijken: laat zien welke vragen nog open staan of een vlaggetje hebben
+  function afronden() {
+    const ex = st.exam;
+    bewaarDeel();
+    const open = ex.items.map((_, i) => i).filter(i => !ex.res[i]), vlag = ex.vlag.slice().sort((a, b) => a - b);
+    if (!open.length && !vlag.length) return renderExamSummary();
+    ex.overzicht = true;
+    hideBar(); renderExamStrip();
+    $('qpill').textContent = ex.built.titel; renderContext(true); $('pq').textContent = 'Klaar om af te ronden?'; $('tools').innerHTML = ''; $('panel').hidden = true;
+    $('side-sub').textContent = ''; $('sheet').innerHTML = '<p class="empty">Kies een vraag om verder te gaan, of rond af en kijk je score.</p>';
+    const knopjes = l => `<span class="pills">${l.map(i => { const r = ex.res[i]; return `<button type="button" class="${r ? (r.earned === r.pts ? 'ok' : r.earned > 0 ? 'half' : 'no') : ''}" data-naar="${i}" aria-label="Naar vraag ${ex.items[i].pt}">${ex.items[i].pt}</button>`; }).join('')}</span>`;
+    const eerste = open.length ? open[0] : vlag[0];
+    const w = $('work');
+    w.className = 'stepcard';
+    w.innerHTML = `
+      ${open.length ? `<div class="af-groep"><p class="ask">${open.length === 1 ? 'Deze vraag heb je nog niet gemaakt' : `Deze ${open.length} vragen heb je nog niet gemaakt`}</p><p class="help" style="margin:0">Rond je nu af, dan krijg je daar 0 punten voor.</p>${knopjes(open)}</div>` : ''}
+      ${vlag.length ? `<div class="af-groep"><p class="ask"><span class="af-vlag">${ICON.vlag}</span>${vlag.length === 1 ? 'Bij deze vraag staat een vlaggetje' : 'Bij deze vragen staat een vlaggetje'}</p><p class="help" style="margin:0">Je wilde hier nog even naar kijken.</p>${knopjes(vlag)}</div>` : ''}
+      <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary big" id="b-score">Toch afronden en nakijken ${ICON.arrow}</button><button class="btn big" id="b-naar">Naar vraag ${ex.items[eerste].pt}</button></div>`;
+    w.querySelectorAll('[data-naar]').forEach(b => b.onclick = () => gaNaarDeel(+b.dataset.naar));
+    $('b-naar').onclick = () => gaNaarDeel(eerste);
+    $('b-score').onclick = renderExamSummary;
+    replay(w, 'enter');
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  }
   function renderExamSummary() {
-    const ex = st.exam, tot = ex.res.reduce((s, r) => s + r.pts, 0), got = ex.res.reduce((s, r) => s + r.earned, 0);
+    const ex = st.exam;
+    bewaarDeel();
+    ex.overzicht = true; ex.klaar = true;
+    // een vraag die je niet maakte, telt mee met 0 punten
+    const rows = ex.items.map((it, i) => ex.res[i] || { pt: it.pt, pts: ex.built.delen[i].pts, earned: 0, open: true });
+    const tot = rows.reduce((s, r) => s + r.pts, 0), got = rows.reduce((s, r) => s + r.earned, 0);
     const cijfer = Math.max(1, Math.min(10, 9 * got / tot + 1)), tent = !!ex.built.tentamen;
     V.examDone(ex.opg, got, tot);
     V.setResume(null);
-    hideBar();
+    hideBar(); renderExamStrip();
     $('qpill').textContent = ex.built.titel; renderContext(true); $('pq').textContent = 'Je score'; $('tools').innerHTML = ''; $('panel').hidden = true;
     $('h-bar').style.setProperty('--w', '100%');
     const w = $('work');
@@ -432,8 +535,8 @@
       <div class="bigscore">${got} <small>van ${tot} punten</small></div>
       ${tent ? `<p class="cijfer">Cijfer <b>${dec(cijfer, 1)}</b> <small>${cijfer >= 5.5 ? 'geslaagd' : 'nog niet geslaagd'} · zoals de CCVX rekent: punten / ${dec(tot / 9, 1)} + 1</small></p>` : ''}
       <h2>${got === tot ? 'Alles goed. Dit heb je onder de knie!' : got >= tot * 0.6 ? 'Mooi resultaat. Je bent goed op weg.' : 'Goed dat je het geoefend hebt. Kijk welke vragen nog lastig waren.'}</h2>
-      <table class="score">${ex.res.map((r, i) => `<tr><td>Vraag ${r.pt}${tent ? ` <small>${(topicOf(ex.built.delen[i].topic) || {}).title || ''}</small>` : ''}</td><td>${r.earned} / ${r.pts}</td></tr>`).join('')}<tr><td>Totaal</td><td>${got} / ${tot}</td></tr></table>
-      <p class="note">${st.mode === 'step' ? 'Bij stap voor stap tellen alleen de stappen die je zonder hulp deed.' : 'Bij een goed eindantwoord krijg je alle punten, net als bij een goede uitwerking.'}</p>
+      <table class="score">${rows.map((r, i) => `<tr><td>Vraag ${r.pt}${tent ? ` <small>${(topicOf(ex.built.delen[i].topic) || {}).title || ''}</small>` : ''}${r.open ? ' <small>niet gemaakt</small>' : ''}</td><td>${r.earned} / ${r.pts}</td></tr>`).join('')}<tr><td>Totaal</td><td>${got} / ${tot}</td></tr></table>
+      <p class="note">${st.mode === 'step' ? 'Met hulp tellen alleen de stappen die je zelf deed.' : 'Bij een goed eindantwoord krijg je alle punten, net als bij een goede uitwerking.'}</p>
       <div class="row"><button class="btn primary big" id="b-nextex">${tent ? 'Nieuw oefententamen' : 'Volgende opgave'} ${ICON.arrow}</button><button class="btn big" id="b-again">${ICON.redo}${tent ? 'Zelfde tentamen, nieuwe getallen' : 'Zelfde opgave, nieuwe getallen'}</button></div>`;
     if (got === tot) w.insertAdjacentHTML('afterbegin', confetti());
     const keys = Object.keys(OPG);
@@ -461,10 +564,27 @@
     if (hide || !ex || !ex.opg) { el.hidden = true; return; }
     const cur = ex.built.delen[ex.idx], b = ex.built.opgaven ? ex.built.opgaven[cur.opgIdx] : ex.built;
     const delen = ex.built.delen.slice(0, ex.idx + 1).filter(d => d.opgIdx === cur.opgIdx);
-    el.hidden = false; el.open = st.ctxOpen !== false;
-    el.innerHTML = `<summary><span class="eyebrow">${ex.built.opgaven ? `Opgave ${cur.opgIdx + 1}${/^opgave/i.test(b.soort) ? '' : ` · ${b.soort}`}` : b.soort}</span><b>${b.titel}</b><span class="ctx-toggle">${el.open ? 'Verberg' : 'Toon'} het verhaal</span></summary>
-      <div class="ctx-body">${b.intro}${figHtml(b.figuur)}${delen.map(d => (d.info ? `<div class="ctx-info">${d.info}${figHtml(d.infoFig)}</div>` : '')).join('')}</div>`;
-    el.querySelector('summary').onclick = () => setTimeout(() => { el.querySelector('.ctx-toggle').textContent = `${el.open ? 'Verberg' : 'Toon'} het verhaal`; });
+    const body = `${b.intro || ''}${figHtml(b.figuur)}${delen.map(d => (d.info ? `<div class="ctx-info">${d.info}${figHtml(d.infoFig)}</div>` : '')).join('')}`;
+    // geen verhaal (opgave 1): dan alleen de kop, zonder tonen/verbergen
+    const leeg = !body.replace(/<[^>]*>/g, '').trim() && !/<(svg|img|figure)/.test(body);
+    el.hidden = false; el.open = leeg || st.ctxOpen !== false;
+    el.classList.toggle('zonder-verhaal', leeg);
+    const info = b.instructie ? `<button type="button" class="info-knop" id="ctx-info-knop" aria-expanded="false" aria-controls="ctx-info" aria-label="Algemene aanwijzing">i</button>` : '';
+    el.innerHTML = `<summary${leeg ? ' tabindex="-1"' : ''}><span class="eyebrow">${ex.built.opgaven ? `Opgave ${cur.opgIdx + 1}${/^opgave/i.test(b.soort) ? '' : ` · ${b.soort}`}` : b.soort}</span><b>${b.titel}${info}</b>${leeg ? '' : `<span class="ctx-toggle">${el.open ? 'Verberg' : 'Toon'} het verhaal</span>`}</summary>
+      ${b.instructie ? `<div class="info-box" id="ctx-info" hidden><b>Algemene aanwijzing</b>${b.instructie}</div>` : ''}
+      ${leeg ? '' : `<div class="ctx-body">${body}</div>`}`;
+    el.querySelector('summary').onclick = e => {
+      const k = e.target.closest('#ctx-info-knop');
+      if (k) {
+        e.preventDefault();
+        const box = $('ctx-info'), aan = box.hidden;
+        box.hidden = !aan; k.setAttribute('aria-expanded', aan);
+        if (aan && !el.open) el.open = true;
+        return;
+      }
+      if (leeg) { e.preventDefault(); return; }
+      setTimeout(() => { el.querySelector('.ctx-toggle').textContent = `${el.open ? 'Verberg' : 'Toon'} het verhaal`; });
+    };
     typeset(el);
   }
   function renderMeta() {
@@ -518,7 +638,8 @@
     const b = [];
     if (s && s.hint && !s.done) b.push(`<button class="btn" data-panel="tip" aria-pressed="${st.panel === 'tip'}"><span class="ic-tip">${ICON.bulb}</span>Tip</button>`);
     if (th) b.push(`<button class="btn" data-panel="th" aria-pressed="${st.panel === 'th'}"><span class="ic-th">${ICON.book}</span>Hoe zat het?</button>`);
-    if (p.plot) b.push(`<button class="btn" data-panel="graph" aria-pressed="${st.panel === 'graph'}"><span class="ic-gr">${ICON.chart}</span>Grafiek</button>`);
+    // zonder hulp pas na afloop: de grafiek verraadt anders het antwoord (bijvoorbeeld de evenwichtsstand a)
+    if (p.plot && (st.mode === 'step' || st.finished)) b.push(`<button class="btn" data-panel="graph" aria-pressed="${st.panel === 'graph'}"><span class="ic-gr">${ICON.chart}</span>Grafiek</button>`);
     if (s && !s.done) b.push(`<button class="btn" id="b-show"><span class="ic-eye">${ICON.eye}</span>Laat het antwoord zien</button>`);
     $('tools').innerHTML = b.join('');
     $('tools').querySelectorAll('[data-panel]').forEach(x => x.onclick = () => {
@@ -660,7 +781,7 @@
     w.className = 'stepcard done';
     w.innerHTML = `${all ? confetti() : ''}
       <span class="badge${all ? '' : ' half'}">${ICON.check}</span>
-      <h2>${all ? 'Helemaal zelf gedaan!' : 'Som af!'}</h2>
+      <h2>${all ? 'Alles zelf gedaan!' : 'Som af!'}</h2>
       <div class="chips">${chips}</div>
       <p class="ask">${all ? 'Elke stap in één keer goed. Dit soort som snap je.' : 'Bij de stappen waar je hulp gebruikte, valt nog wat te winnen. Let daar bij de volgende som extra op.'}${p.plot ? ' Bekijk ook de grafiek: daar zie je je antwoord terug.' : ''}</p>
       <div class="row">${st.exam ? `<button class="btn primary big" id="b-part">${partLabel()} ${ICON.arrow}</button>`
@@ -673,49 +794,105 @@
     $('b-new').focus({ preventScroll: true });
   }
 
-  /* helemaal zelf */
+  /* zonder hulp
+   * Je werkt de som zelf uit en vult je eindantwoord in. Eindigt de som met een conclusie (meerkeuze), dan kies je die ook.
+   * Bij "Toon aan", "Laat zien" en "Formuleer" is er niets in te vullen: je bekijkt de uitwerking en kijkt jezelf na. */
+  const isZelfNakijken = p => /\b(toon\b[^.]*\baan|laat (met een berekening )?zien|formuleer)\b/i.test(p.prompt.replace(/<[^>]+>/g, ' '));
+  const keuzeVan = p => { const s = p.steps[p.steps.length - 1]; return s && s.kind === 'mc' ? s : null; };
   function renderSelf() {
     const p = st.prob, w = $('work');
     const labelHelp = { helling: 'de helling', min: 'de minimale waarde', som: 'de som' };
     w.className = 'stepcard';
+    if (isZelfNakijken(p)) {
+      w.innerHTML = `
+        <div class="stephead"><span class="eyebrow">Zonder hulp · zelf nakijken</span></div>
+        <p class="ask">Pak pen en papier en schrijf de hele berekening op, net als op je tentamen. Klaar? Bekijk dan de uitwerking en kijk jezelf na.</p>
+        <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary big" id="b-uitw">Bekijk de uitwerking</button></div>`;
+      $('b-uitw').onclick = toonVoorNakijken;
+      renderTools(); typeset(w);
+      return;
+    }
+    const k = keuzeVan(p);
+    st.keuze = null;
     w.innerHTML = `
-      <div class="stephead"><span class="eyebrow">Helemaal zelf</span></div>
-      <p class="ask">Pak pen en papier en werk de som uit, net als op je tentamen. Vul daarna je eindantwoord in.</p>
+      <div class="stephead"><span class="eyebrow">Zonder hulp</span></div>
+      <p class="ask">Pak pen en papier en werk de som uit, net als op je tentamen. Vul daarna je ${p.final.length ? 'eindantwoord' : 'conclusie'} in.</p>
       ${p.final.map((f, i) => `<div class="field"><label for="fin${i}">${f.label} =</label><input id="fin${i}" autocomplete="off" aria-label="${labelHelp[f.label] || f.label}" placeholder="${p.final.length > 1 || f.answers.length === 1 ? 'bijv. 2/3 of 1,683' : 'bijv. 0 ; 1/3 ; -2'}"></div>`).join('')}
-      <p class="help" style="margin-top:0">Meer antwoorden? Zet er een puntkomma tussen. Breuken mogen als 2/3, decimalen met een komma.</p>
-      <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary big" id="b-fin">Controleer</button><button class="btn big" id="b-give">Ik kom er niet uit</button></div>`;
+      ${p.final.length ? '<p class="help" style="margin-top:0">Meer antwoorden? Zet er een puntkomma tussen. Breuken mogen als 2/3, decimalen met een komma.</p>' : ''}
+      ${k ? `<p class="zelf-keuze-v">${k.label}</p><div class="opts" id="zelf-keuze">${k.options.map((o, i) => `<button type="button" class="opt" data-k="${i}" aria-pressed="false"><span class="k">${'ABCDEF'[i]}</span><span class="t">${o.h}</span></button>`).join('')}</div>` : ''}
+      <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><button class="btn primary big" id="b-fin">Controleer</button><button class="btn big" id="b-give">Ik kom er niet uit</button></div>`;
     $('b-fin').onclick = checkFinal;
     $('b-give').onclick = () => showSolution(false);
     p.final.forEach((_, i) => $('fin' + i).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); checkFinal(); } }));
+    if (k) w.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+      if (st.finished) return;
+      st.keuze = +b.dataset.k;
+      w.querySelectorAll('[data-k]').forEach(x => { x.setAttribute('aria-pressed', x === b); x.classList.toggle('gekozen', x === b); x.classList.remove('wrong'); });
+      if ($('fbar').classList.contains('bad')) hideBar();
+    });
     renderTools();
     typeset(w);
   }
   function checkFinal() {
-    const p = st.prob;
+    const p = st.prob, k = keuzeVan(p);
     if (st.finished) return;
     const res = p.final.map((f, i) => C.checkAns(f.answers, $('fin' + i).value, f.dp || 3));
-    if (res.some(r => r.msg === 'Vul eerst een antwoord in.')) return showBar('bad', 'Even je antwoord nog', 'Vul eerst alle vakjes in.', 'Terug naar de som', hideBar);
-    if (res.every(r => r.ok)) {
+    if (res.some(r => r.msg === 'Vul eerst een antwoord in.') || (k && st.keuze == null)) return showBar('bad', 'Even je antwoord nog', k && p.final.length ? 'Vul eerst alle vakjes in en kies een antwoord.' : k ? 'Kies eerst een antwoord.' : 'Vul eerst alle vakjes in.', 'Terug naar de som', hideBar);
+    const keuzeOk = !k || k.options[st.keuze].ok;
+    if (res.every(r => r.ok) && keuzeOk) {
       p.final.forEach((_, i) => $('fin' + i).classList.add('good'));
+      if (k) document.querySelector(`#zelf-keuze [data-k="${st.keuze}"]`).classList.add('right');
       return showSolution(true);
     }
     st.tries++;
     res.forEach((r, i) => { if (!r.ok) replay($('fin' + i), 'shake'); });
-    showBar('bad', KOP.fout, res.map((r, i) => r.ok ? '' : `<b>${p.final[i].label}:</b> ${r.msg}`).filter(Boolean).join(' '), 'Probeer opnieuw', hideBar);
+    if (!keuzeOk) { const b = document.querySelector(`#zelf-keuze [data-k="${st.keuze}"]`); b.classList.add('wrong'); replay(b, 'shake'); }
+    const msgs = res.map((r, i) => r.ok ? '' : `<b>${p.final[i].label}:</b> ${r.msg}`).filter(Boolean);
+    if (!keuzeOk) msgs.push(`<b>${k.label}:</b> dat klopt nog niet. Kijk nog eens naar je berekening.`);
+    showBar('bad', KOP.fout, msgs.join(' '), 'Probeer opnieuw', hideBar);
+  }
+  function vulUitwerking() {
+    const p = st.prob;
+    st.lines = []; p.steps.forEach((s, i) => (s.write || []).forEach(tex => st.lines.push({ n: i + 1, tex })));
   }
   function showSolution(won) {
-    const p = st.prob;
+    const p = st.prob, k = keuzeVan(p);
     st.finished = true; st.gaveUp = !won;
     V.finish(p.topic, won && !st.tries);
-    st.lines = []; p.steps.forEach((s, i) => (s.write || []).forEach(tex => st.lines.push({ n: i + 1, tex })));
+    vulUitwerking();
     recordPart(); saveResume();
     document.querySelectorAll('#work input, #work button').forEach(i => i.disabled = true);
     renderSheet(0); renderStats(true); renderMeta(); renderTools();
     const next = st.exam ? [partLabel(), nextPart] : ['Volgende som', newProblem];
-    const ans = p.final.map(f => `${f.label} = ${C.ansText(f.answers, f.dp || 3)}`).join(', ');
+    const ans = [...p.final.map(f => `${f.label} = ${C.ansText(f.answers, f.dp || 3)}`), ...(k ? [`${k.label.toLowerCase()}: ${k.options.find(o => o.ok).h}`] : [])].join(', ');
     if (won) showBar('ok', st.tries ? 'Gelukt, goed dat je doorzette' : 'Goed in één keer', `Vergelijk je eigen uitwerking nog even met <b>Jouw uitwerking</b>. Staat elke stap erin?`, next[0], next[1]);
     else showBar('bad', 'Geen probleem, zo zit het', `Het antwoord is ${ans}. Lees de uitwerking rustig door. Daarna lukt de volgende vast.`, next[0], next[1]);
-    if (innerWidth < 1180) $('v-practice').querySelector('.side').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    naarUitwerking();
+  }
+  const naarUitwerking = () => { if (innerWidth < 1180) $('v-practice').querySelector('.side').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); };
+  // zelf nakijken: eerst de uitwerking laten zien, dan zeg je zelf of je het goed had
+  function toonVoorNakijken() {
+    const w = $('work');
+    vulUitwerking();
+    st.finished = true; renderSheet(0); st.finished = false;
+    w.innerHTML = `
+      <div class="stephead"><span class="eyebrow">Zonder hulp · zelf nakijken</span></div>
+      <p class="ask">Leg je eigen uitwerking naast de uitwerking bij <b>Jouw uitwerking</b>. Staat elke stap erin, en kom je op hetzelfde uit?</p>
+      <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary big" id="b-ja">${ICON.check}Ja, ik had het goed</button><button class="btn big" id="b-nee">Nee, nog niet helemaal</button></div>`;
+    $('b-ja').onclick = () => klaarNakijken(true);
+    $('b-nee').onclick = () => klaarNakijken(false);
+    naarUitwerking();
+  }
+  function klaarNakijken(goed) {
+    const p = st.prob;
+    st.finished = true; st.gaveUp = !goed;
+    V.finish(p.topic, goed);
+    recordPart(); saveResume();
+    document.querySelectorAll('#work button').forEach(b => b.disabled = true);
+    renderStats(true); renderMeta(); renderTools();
+    const next = st.exam ? [partLabel(), nextPart] : ['Volgende som', newProblem];
+    if (goed) showBar('ok', 'Mooi zo', 'Dit soort som kun je zelf opschrijven. Op naar de volgende.', next[0], next[1]);
+    else showBar('bad', 'Goed dat je eerlijk nakijkt', 'Kijk bij welke stap het anders ging en lees die nog eens rustig door. Bij de volgende som let je daar extra op.', next[0], next[1]);
   }
 
   /* ---------- feedbackbalk onderin ---------- */
@@ -740,7 +917,7 @@
     if (e.metaKey || e.ctrlKey || e.altKey || $('plans').open || st.view !== 'practice') return;
     if (e.key === 'Enter') {
       if ($('fbar').classList.contains('on') && barAction && document.activeElement !== $('fbar-btn')) { e.preventDefault(); barAction(); return; }
-      const nx = ['b-new', 'b-part', 'b-nextex'].map($).find(b => b && !b.disabled);
+      const nx = ['b-new', 'b-part', 'b-nextex', 'b-score'].map($).find(b => b && !b.disabled);
       if (nx && document.activeElement !== nx && !/INPUT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); nx.click(); }
       return;
     }
@@ -820,10 +997,12 @@
   /* ---------- start ---------- */
   // na inloggen of uitloggen kan de voortgang veranderen: menu en tellers opnieuw tonen
   Voortgang.onChange(() => {
-    st.level = V.prefs.level || st.level; st.mode = V.prefs.mode || st.mode;
+    st.level = V.prefs.level || st.level; if (!TERUG) st.mode = V.prefs.mode || st.mode;
     if (st.view === 'home') renderHome(); else if (st.prob) renderStats();
   });
-  const deep = (location.hash || '').match(/^#(leer|oefen|reeks)-([\w-]+)$/);
+  const deep = (location.hash || '').match(/^#(leer|oefen|zelf|reeks)-([\w-]+)$/);
+  // Extra oefenen kiest de werkwijze met de link: #oefen- is met hulp, #zelf- is zonder hulp (niet onthouden als voorkeur)
+  if (deep && (deep[1] === 'oefen' || deep[1] === 'zelf')) st.mode = deep[1] === 'zelf' ? 'self' : 'step';
   // zonder onderwerp hoort deze pagina niet meer bij de site (het oude menu per onderdeel): naar Oefenen per onderwerp
   if (!C.tentamen && !deep) { location.replace('onderwerpen.html'); return; }
   TERUG = deep && !C.tentamen ? `onderwerp.html?v=${deep[2]}&tab=extra` : null;

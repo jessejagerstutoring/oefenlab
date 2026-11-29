@@ -131,7 +131,7 @@ function buildVergelijking({ vorm, w, A, B, c, f }) {
         ], { keepOrder: true }),
         num('Antwoord', `Wat is het kleinste hele aantal ${ctx.wat} met winst?`, [lo], { dp: 0, hint: 'Rond de linkergrens naar boven af: je wilt echt boven 0 zitten.', write: [`W > 0 \\text{ voor } ${lo} \\le q \\le ${hi}`] }),
       ],
-      final: [{ label: 'q', answers: [lo], dp: 0 }],
+      final: [{ label: 'kleinste aantal', answers: [lo], dp: 0 }, { label: 'grootste aantal', answers: [hi], dp: 0 }],
       plot: { curves: [{ f: W, tex: T.W }, { f: () => 0, tex: 'y = 0' }], keys: r, marks: r.map(x => ({ x, y: 0, lab: `q ≈ ${dec(x, 1)}` })), before: 'Waar ligt de grafiek boven de x-as?', after: 'Tussen de twee snijpunten is de winst positief.' },
       verify: () => W(lo) > 1e-9 && W(lo - 1) <= 1e-6 && W(hi) > 1e-9 && W(hi + 1) <= 1e-6,
     };
@@ -186,7 +186,7 @@ function buildHelling({ A, B, t0, c, poly: isPoly, a, b }) {
   if (isPoly) {
     const f = t => -a * t ** 3 + b * t * t, d = t => -3 * a * t * t + 2 * b * t, v = d(t0);
     if (near(v, 0)) return buildHelling({ A, B, t0: t0 + 1, c, poly: true, a, b });
-    const tex = `N(t) = -${td(a)}t^3 + ${b}t^2`;
+    const tex = `N(t) = -${a === 1 ? '' : td(a)}t^3 + ${b}t^2`;
     return {
       type: 'opt', pts: 4, prompt: `Het aantal gebruikers (in duizenden) is \\(${tex}\\), met \\(t\\) in maanden. Gebruik de afgeleide om te onderzoeken of het aantal op \\(t = ${t0}\\) toeneemt of afneemt.`,
       steps: [
