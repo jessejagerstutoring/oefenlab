@@ -23,7 +23,16 @@
   const nogNiet = TW.index().filter(t => !t.beschikbaar && t.deelvragen.some(d => d[4] === id)).length;
   let tab = new URLSearchParams(location.search).get('tab') || (vragen.length ? 'tentamen' : 'extra');
 
-  document.title = `${v.titel.replace(/­/g, '')} · Oefenen · ${VAK.titel}`;
+  document.title = `${v.titel.replace(/­/g, '')} · CCVX ${VAK.titel} oefenen · Oefenlab`;
+  { // vast adres en beschrijving voor zoekmachines en bij delen
+    const zet = (tag, sleutel, naam, attr, w) => { let e = document.head.querySelector(`${tag}[${sleutel}="${naam}"]`); if (!e) { e = document.createElement(tag); e.setAttribute(sleutel, naam); document.head.appendChild(e); } e.setAttribute(attr, w); };
+    const url = location.origin + location.pathname + '?v=' + encodeURIComponent(id), besch = `${v.titel.replace(/\u00AD/g, '')}: ${v.kort} Oefen met tentamenvragen en extra sommen voor het CCVX-tentamen ${VAK.titel}.`;
+    zet('link', 'rel', 'canonical', 'href', url);
+    zet('meta', 'name', 'description', 'content', besch);
+    zet('meta', 'property', 'og:url', 'content', url);
+    zet('meta', 'property', 'og:title', 'content', document.title);
+    zet('meta', 'property', 'og:description', 'content', besch);
+  }
   document.documentElement.style.setProperty('--hc', h.kleur); document.documentElement.style.setProperty('--hs', h.zacht);
 
   main.innerHTML = `

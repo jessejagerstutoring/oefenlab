@@ -208,7 +208,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.0
 .exam b { font-family: var(--display); font-weight: 600; font-size: 19px; }
 .exam span { font-size: 14px; color: var(--muted); font-weight: 700; }
 .exam .score { align-self: flex-start; margin-top: 4px; font-size: 13px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--green-soft); color: var(--green-ink); }
-.backlink { align-self: flex-start; }
+.backlink { align-self: flex-start; margin-left: -18px; }  /* tekst lijnt uit met de rest van de pagina */
 
 /* =====================================================================
    Trainer: oefenen
@@ -616,6 +616,8 @@ dialog::backdrop { background: rgba(20, 22, 40, .35); }
 .site-nav a { padding: 8px 12px; border-radius: 10px; font-weight: 800; color: var(--ink-2); text-decoration: none; transition: background-color .2s, color .2s; }
 .site-nav a:hover { background: var(--soft); color: var(--ink); }
 .site-nav a[aria-current="page"] { color: var(--green-d); background: var(--green-soft); }
+.nav-link[aria-current="page"] { color: var(--green-d); background: var(--green-soft); border-color: var(--green-line); }  /* waar je nu bent */
+body:has(#les-top:not([hidden])) .foot { display: none; }  /* geen voettekst onder een open les */
 .nav-toggle { display: none; }
 .lang { position: relative; }
 .lang-btn { min-height: 40px; padding: 6px 10px; font-size: 14px; }
@@ -986,7 +988,7 @@ body.les-modus .les-wrap { min-height: calc(100svh - 64px); padding-top: clamp(2
 .onderdeel .od-art svg { width: 100%; height: 100%; }
 .onderdeel .od-art .od-sym { background: none; }
 .onderdeel { justify-content: flex-start; min-height: 0; }
-.les-wrap { max-width: 1100px; }
+.les-wrap { max-width: 1120px; }  /* even breed als de bovenbalk */
 body.les-modus .les-wrap { max-width: 720px; }
 body.les-modus .les-wrap:has(.les-speel) { max-width: 1040px; }
 .les-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
@@ -1178,10 +1180,10 @@ dialog .bron { padding: 0 20px 18px; }
 .tk-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 4px; }
 .tk-go { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--green-d); }
 .tk-go svg { width: 18px; height: 18px; }
-.tk-later { cursor: default; background: var(--soft); border-style: dashed; }
+.tk-later { cursor: default; background: var(--soft); border-style: dashed; border-bottom-width: 2px; }
 .tk-later:hover { transform: none; border-color: var(--line); }
 .tk-later .tk-datum { color: var(--muted); }
-.beta-card { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; border-style: dashed; }
+.beta-card { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
 .beta-card > span { display: grid; gap: 6px; }
 .beta-card > span > b { font-family: var(--display); font-size: 20px; font-weight: 600; }
 .beta-card > span > span:last-child { color: var(--ink-2); }

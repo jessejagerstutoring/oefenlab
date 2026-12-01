@@ -138,13 +138,13 @@
         <div><span class="eyebrow">Route 2</span><h1 class="vg-h">Oefenen per onderwerp</h1>
           <p class="hub-sub">Kies een onderwerp. Je oefent met vragen die echt op het tentamen zijn gevraagd, en met extra oefensommen als je verder wilt.</p></div>
         ${zoekveld('zoek-vg', 'Zoek een onderwerp')}
-        <div class="legend-st">${['kan', 'bijna', 'lastig', 'nieuw'].map(k => `<span class="st st-${k}">${S[k].teken} ${S[k].label}</span>`).join('')}</div>
+        <div class="legend-st">${['kan', 'bijna', 'lastig', 'nieuw'].map(k => `<span class="st st-${k}">${S[k].teken} ${S[k].kort}</span>`).join('')}</div>
       </section>
       <p class="zr-leeg" id="vg-leeg" hidden></p>
       ${VAK.hoofdstukken.map((h, hi) => {
         const ids = h.groepen.flatMap(gr => gr.ids), kan = ids.filter(x => stOf(x) === 'kan').length;
         return `<section class="vg-block" data-h="${h.id}" style="--c:${h.kleur};--s:${h.zacht}">
-          <div class="vg-head"><b><span class="hs-nr">${hi + 1}</span>${h.titel}</b><span>${kan} / ${ids.length} onder de knie</span></div>
+          <div class="vg-head"><b><span class="hs-nr">${hi + 1}</span>${h.titel}</b><span>${kan} van ${ids.length} onder de knie</span></div>
           ${h.groepen.map(gr => `${gr.titel ? `<h3 class="hs-groep" data-groep>${gr.titel}</h3>` : ''}<ul class="vg-list">${gr.ids.map(id => {
             const r = rec(id), st = stOf(id), tv = tvVoor(id), af = tv.filter(x => g[x]).length;
             return `<li data-zoek="${esc(zoektekst(id))}"><span class="st st-${st}">${S[st].teken} ${S[st].kort}</span>${r.n ? dots(r.r) : ''}

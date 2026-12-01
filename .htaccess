@@ -1,0 +1,18 @@
+# Oefenlab op oefenlab.com (STRATO, Apache).
+
+RewriteEngine On
+
+# Eindexamens Oefenen stond eerst op oefenlab.com/eindexamen/ en is verhuisd naar een eigen domein.
+# Oude links komen op dezelfde pagina uit.
+RewriteRule ^eindexamen(?:-proef)?/(.*)$ https://eindexamens-oefenen.nl/$1 [R=301,L]
+
+# Eén vast adres: www.oefenlab.com en andere adressen naar https://oefenlab.com/
+RewriteCond %{HTTP_HOST} !^oefenlab\.com$ [NC]
+RewriteRule ^(.*)$ https://oefenlab.com/$1 [R=301,L]
+
+# Pagina's en gegevens steeds even laten controleren op een nieuwe versie (css en js hebben al ?v=).
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|xml|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

@@ -57,7 +57,7 @@
   const tijd = sec => { const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), ss = sec % 60; return `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`; };
 
   function kop(titel, sub) {
-    $('h-titel').textContent = titel; $('h-sub').textContent = sub;
+    $('h-sub').textContent = `${VAK.titel} · ${titel}`;
   }
 
   function renderKies() {
