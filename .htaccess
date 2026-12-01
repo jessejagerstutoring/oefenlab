@@ -4,7 +4,8 @@ RewriteEngine On
 
 # Eindexamens Oefenen stond eerst op oefenlab.com/eindexamen/ en is verhuisd naar een eigen domein.
 # Oude links komen op dezelfde pagina uit.
-RewriteRule ^eindexamen(?:-proef)?/(.*)$ https://eindexamens-oefenen.nl/$1 [R=301,L]
+# tijdelijk http: eindexamens-oefenen.nl heeft nog geen SSL-certificaat. Met certificaat: weer https en R=301.
+RewriteRule ^eindexamen(?:-proef)?/(.*)$ http://eindexamens-oefenen.nl/$1 [R=302,L]
 
 # Eén vast adres: www.oefenlab.com en andere adressen naar https://oefenlab.com/
 RewriteCond %{HTTP_HOST} !^oefenlab\.com$ [NC]
