@@ -136,7 +136,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.0
 .vak p { margin: 0; color: var(--ink-2); }
 .vak ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .vak li { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--soft); color: var(--ink-2); }
-.vak.soon { cursor: default; background: var(--soft); border-style: dashed; border-bottom-width: 2px; }
+.vak.soon { cursor: default; background: var(--soft); border-color: var(--line); border-bottom-width: 2px; box-shadow: none; }
 .vak.soon:hover { transform: none; border-color: var(--line); }
 .vak.soon .tag { background: #e9eaf0; color: var(--muted); }
 .how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: how; }
@@ -1180,7 +1180,7 @@ dialog .bron { padding: 0 20px 18px; }
 .tk-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 4px; }
 .tk-go { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--green-d); }
 .tk-go svg { width: 18px; height: 18px; }
-.tk-later { cursor: default; background: var(--soft); border-style: dashed; border-bottom-width: 2px; }
+.tk-later { cursor: default; background: var(--soft); border-color: var(--line); border-bottom-width: 2px; box-shadow: none; }
 .tk-later:hover { transform: none; border-color: var(--line); }
 .tk-later .tk-datum { color: var(--muted); }
 .beta-card { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
@@ -1302,3 +1302,6 @@ body.tentamen-bezig .nav-link { display: none; }
 .ctx summary b .info-knop { display: inline-grid; width: 24px; height: 24px; font-size: 13px; margin-left: 10px; vertical-align: 2px; }
 .ctx > .info-box { margin: 0 18px 14px; background: var(--bg); }
 .ctx.zonder-verhaal summary { cursor: default; }
+
+/* Taalkeuze verborgen tot er een Engelse versie is (dan deze regel weghalen). */
+.lang, .lang-note { display: none !important; }
