@@ -33,11 +33,11 @@
     el.innerHTML = `
       <section class="vg-top">
         <div><span class="eyebrow">Route 3</span><h1 class="vg-h">Tentamens oefenen</h1>
-          <p class="hub-sub">Maak een heel voorbeeldtentamen van de CCVX. Kies daarna of je het <b>met hulp</b> doet, of <b>voor het echt</b> met een timer. Aan het eind kijk je jezelf na met de officiële uitwerking.</p></div>
+          <p class="hub-sub">Maak een heel voorbeeldtentamen van de CCVX. Kies daarna of je het <b>met hulp</b> doet, of <b>voor het echt</b> met een timer. Aan het eind kijk je jezelf na met de uitwerking van de CCVX.</p></div>
       </section>
       <section class="tk-grid">${lijst.map(kaart).join('')}</section>
       <a class="card beta-card" href="oefenen.html?o=tentamen" style="--i:3">
-        <span><span class="pill paars">Bèta</span><b>Laat een nieuw tentamen maken</b><span>Een oefententamen met nieuwe opgaven uit al het materiaal, elke keer anders. Deze functie is nog in ontwikkeling.</span></span>${arrow}</a>
+        <span><span class="pill paars">Bèta</span><b>Laat een nieuw tentamen maken</b><span>Een oefententamen met nieuwe opgaven die Oefenlab zelf maakt, in de stijl van het tentamen en elke keer anders. Deze functie is nog in ontwikkeling.</span></span>${arrow}</a>
       ${TW.bron('Voorbeeldtentamens en uitwerkingen: CCVX')}`;
   }
 
@@ -78,7 +78,7 @@
           <span class="btn primary">Start met hulp ${arrow}</span></button>
         <button class="card modus" type="button" data-modus="echt" style="--c:#1b1d2a;--s:#eceef4">
           <span class="eyebrow">Zoals op de dag zelf</span><b>Voor het echt</b>
-          <ul><li>Een timer van ${uren(T.duur)}</li><li>Geen tips en geen uitwerkingen</li><li>Daarna kijk je jezelf na met de officiële uitwerking en zie je je cijfer</li></ul>
+          <ul><li>Een timer van ${uren(T.duur)}</li><li>Geen tips en geen uitwerkingen</li><li>Daarna kijk je jezelf na met de uitwerking van de CCVX en zie je je cijfer</li></ul>
           <span class="btn primary">Start voor het echt ${arrow}</span></button>
       </section>
       <p class="note">Werk je antwoorden uit op papier, zoals op het tentamen. In de antwoordvakjes zet je je eindantwoord of een korte aantekening. Een gewone wetenschappelijke rekenmachine en de <button class="linkbtn" type="button" data-formulelijst>formulelijst</button> mag je gebruiken.</p>

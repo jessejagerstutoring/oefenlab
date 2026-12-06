@@ -165,8 +165,8 @@ Object.assign(NASLAG, {
       <p>Je differentieert om de beurt één stuk en laat het andere staan. Op het tentamen is het tweede stuk vaak een e-macht of een wortel.</p>`,
     stappen: ['Kijk of er iets met x keer iets met x staat.', 'Schrijf f, f′, g en g′ apart op.', 'Vul in: f′ · g + f · g′.', 'Vereenvoudig: haal een gemeenschappelijke factor buiten haakjes.'],
     voorbeelden: [
-      { vraag: 'Bepaal de afgeleide van \\(f(x) = x^2 \\cdot (3x - 1)\\).', regels: ["f = x^2,\; f' = 2x,\; g = 3x - 1,\; g' = 3", "f'(x) = 2x(3x - 1) + x^2 \\cdot 3", "f'(x) = 9x^2 - 2x"] },
-      { vraag: 'Bepaal de afgeleide van \\(N = 5t \\cdot e^{-0{,}2t}\\).', regels: ["f = 5t,\; f' = 5,\; g = e^{-0{,}2t},\; g' = -0{,}2e^{-0{,}2t}", "N' = 5e^{-0{,}2t} - t e^{-0{,}2t}", "N' = (5 - t)e^{-0{,}2t}"] },
+      { vraag: 'Bepaal de afgeleide van \\(f(x) = x^2 \\cdot (3x - 1)\\).', regels: ["f = x^2,\\; f' = 2x,\\; g = 3x - 1,\\; g' = 3", "f'(x) = 2x(3x - 1) + x^2 \\cdot 3", "f'(x) = 9x^2 - 2x"] },
+      { vraag: 'Bepaal de afgeleide van \\(N = 5t \\cdot e^{-0{,}2t}\\).', regels: ["f = 5t,\\; f' = 5,\\; g = e^{-0{,}2t},\\; g' = -0{,}2e^{-0{,}2t}", "N' = 5e^{-0{,}2t} - t e^{-0{,}2t}", "N' = (5 - t)e^{-0{,}2t}"] },
     ],
     fouten: ['De twee afgeleiden met elkaar vermenigvuldigen: \\(f\' \\cdot g\'\\) is niet de afgeleide.', 'Alleen het eerste deel opschrijven en de tweede term \\(f \\cdot g\'\\) vergeten.', 'Een min in plaats van een plus zetten (dat is de quotiëntregel).'],
     tentamen: '"Toon aan dat de afgeleide gelijk is aan …" bij een formule als t · e^(−0,4t) of x² · √(x + 5), en daarna "bereken het maximum".',
@@ -177,8 +177,8 @@ Object.assign(NASLAG, {
       <p>Hier staat \\(t\\) voor de teller en \\(n\\) voor de noemer. Bij "toon aan dat de afgeleide … is" werk je de teller netjes uit tot de gegeven vorm.</p>`,
     stappen: ['Kijk of er een breuk met x (of t) in de noemer staat.', 'Schrijf t, t′, n en n′ apart op.', 'Vul in: (t′ · n − t · n′) / n². Zet haakjes om stukken met meer termen.', 'Werk alleen de teller uit, laat de noemer als kwadraat staan.'],
     voorbeelden: [
-      { vraag: 'Bereken de afgeleide van \\(W = \\dfrac{q^2 - 4}{q + 4}\\).', regels: ["t = q^2 - 4,\; t' = 2q,\; n = q + 4,\; n' = 1", "W' = \\dfrac{2q(q + 4) - (q^2 - 4)}{(q + 4)^2}", "W' = \\dfrac{q^2 + 8q + 4}{(q + 4)^2}"] },
-      { vraag: 'Bereken de afgeleide van \\(P = \\dfrac{30t}{t^2 + 36}\\).', regels: ["t = 30t,\; t' = 30,\; n = t^2 + 36,\; n' = 2t", "P' = \\dfrac{30(t^2 + 36) - 30t \\cdot 2t}{(t^2 + 36)^2}", "P' = \\dfrac{1080 - 30t^2}{(t^2 + 36)^2}"] },
+      { vraag: 'Bereken de afgeleide van \\(W = \\dfrac{q^2 - 4}{q + 4}\\).', regels: ["t = q^2 - 4,\\; t' = 2q,\\; n = q + 4,\\; n' = 1", "W' = \\dfrac{2q(q + 4) - (q^2 - 4)}{(q + 4)^2}", "W' = \\dfrac{q^2 + 8q + 4}{(q + 4)^2}"] },
+      { vraag: 'Bereken de afgeleide van \\(P = \\dfrac{30t}{t^2 + 36}\\).', regels: ["\\text{teller} = 30t,\\; \\text{teller}' = 30,\\; \\text{noemer} = t^2 + 36,\\; \\text{noemer}' = 2t", "P' = \\dfrac{30(t^2 + 36) - 30t \\cdot 2t}{(t^2 + 36)^2}", "P' = \\dfrac{1080 - 30t^2}{(t^2 + 36)^2}"] },
     ],
     fouten: ['Teller en noemer los differentiëren: \\(\\dfrac{t\'}{n\'}\\) is niet de afgeleide.', 'De volgorde in de teller omdraaien (dan klopt het teken niet).', 'De noemer in het kwadraat vergeten.'],
     tentamen: 'In bijna elk tentamen: een winst, aantal of percentage dat een breuk is, zoals 40t / (t² + 4). Eerst "toon aan dat de afgeleide … is", daarna "bereken het maximum".',
@@ -189,7 +189,7 @@ Object.assign(NASLAG, {
       <p>En voor een macht: \\(\\left(u^n\\right)' = n \\cdot u^{n-1} \\cdot u'\\).</p>`,
     stappen: ['Kijk of er iets met x ín een wortel of een macht staat.', 'Schrijf de binnenkant u en de afgeleide u′ op.', 'Wortel: u′ / (2√u). Macht: n · uⁿ⁻¹ · u′.', 'Vereenvoudig en vul in.'],
     voorbeelden: [
-      { vraag: 'Bereken \\(f\'(2)\\) voor \\(f(x) = \\sqrt{4x^2 + 9}\\).', regels: ["u = 4x^2 + 9,\; u' = 8x", "f'(x) = \\dfrac{8x}{2\\sqrt{4x^2 + 9}} = \\dfrac{4x}{\\sqrt{4x^2 + 9}}", "f'(2) = \\dfrac{8}{\\sqrt{25}} = 1{,}6"] },
+      { vraag: 'Bereken \\(f\'(2)\\) voor \\(f(x) = \\sqrt{4x^2 + 9}\\).', regels: ["u = 4x^2 + 9,\\; u' = 8x", "f'(x) = \\dfrac{8x}{2\\sqrt{4x^2 + 9}} = \\dfrac{4x}{\\sqrt{4x^2 + 9}}", "f'(2) = \\dfrac{8}{\\sqrt{25}} = 1{,}6"] },
       { vraag: 'Bepaal de afgeleide van \\(W = \\dfrac{64}{3Q + 2}\\).', regels: ['W = 64(3Q + 2)^{-1}', "W' = -64(3Q + 2)^{-2} \\cdot 3", "W' = -\\dfrac{192}{(3Q + 2)^2}"] },
     ],
     fouten: ['De afgeleide van de binnenkant vergeten: \\(\\left(\\sqrt{4x^2 + 9}\\right)\'\\) is niet \\(\\dfrac{1}{2\\sqrt{4x^2 + 9}}\\).', 'De 2 in de noemer vergeten.', 'De wortel weglaten in de noemer.'],
@@ -204,7 +204,7 @@ Object.assign(NASLAG, {
     stappen: ['Kijk of er een e-macht met de variabele in de exponent staat.', 'Staat er iets met t vóór de e-macht? Dan eerst de productregel.', 'Differentieer de e-macht: de e-macht blijft staan, keer de afgeleide van de exponent.', 'Vereenvoudig: haal de e-macht buiten haakjes, en vul in als dat gevraagd wordt.'],
     voorbeelden: [
       { vraag: 'Bereken de groeisnelheid op \\(t = 2\\) voor \\(N(t) = 500 - 400e^{-0{,}5t}\\).', regels: ["N'(t) = -400 \\cdot -0{,}5 \\cdot e^{-0{,}5t}", "N'(t) = 200e^{-0{,}5t}", "N'(2) = 200e^{-1} \\approx 73{,}6"] },
-      { vraag: 'Bepaal de afgeleide van \\(W = 3Q \\cdot e^{-0{,}4Q}\\).', regels: ["f = 3Q,\; f' = 3,\; g = e^{-0{,}4Q},\; g' = -0{,}4e^{-0{,}4Q}", "W' = 3e^{-0{,}4Q} + 3Q \\cdot -0{,}4e^{-0{,}4Q}", "W' = (3 - 1{,}2Q)e^{-0{,}4Q}"] },
+      { vraag: 'Bepaal de afgeleide van \\(W = 3Q \\cdot e^{-0{,}4Q}\\).', regels: ["f = 3Q,\\; f' = 3,\\; g = e^{-0{,}4Q},\\; g' = -0{,}4e^{-0{,}4Q}", "W' = 3e^{-0{,}4Q} + 3Q \\cdot -0{,}4e^{-0{,}4Q}", "W' = (3 - 1{,}2Q)e^{-0{,}4Q}"] },
     ],
     fouten: ['De factor van de exponent vergeten: \\(\\left(e^{-0{,}5t}\\right)\'\\) is \\(-0{,}5e^{-0{,}5t}\\), niet \\(e^{-0{,}5t}\\).', 'De machtsregel gebruiken: de exponent naar voren halen en één lager maken. Dat geldt niet voor e-machten.', 'Proberen \\(e^{\\ldots} = 0\\) op te lossen. Een e-macht is nooit 0.'],
     tentamen: 'In 21 van de 24 voorbeeldtentamens: "bereken de groeisnelheid op t = 4", "toon aan dat de afgeleide gelijk is aan (3 − 1,2Q) · e^(−0,4Q)", "bereken het maximum" of "neemt het op t = 5 nog toe?".',

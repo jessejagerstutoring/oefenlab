@@ -21,6 +21,7 @@ PAGINAS = {
     'faq.html': ('Veelgestelde vragen · Oefenlab',
                  'Antwoorden op veelgestelde vragen over Oefenlab en het CCVX-tentamen Wiskunde A.', True, True),
     'privacy.html': ('Privacy · Oefenlab', 'Hoe Oefenlab met je gegevens omgaat: je voortgang blijft in je eigen browser.', True, True),
+    '404.html': ('Pagina niet gevonden · Oefenlab', 'Deze pagina bestaat niet (meer).', False, False),
     'blog.html': ('Blog · Oefenlab', 'Tips en uitleg voor je CCVX-tentamen.', False, True),
     'login.html': ('Inloggen · Oefenlab', 'Log in om te oefenen.', False, True),
     'begeleider.html': ('Leerlingen · Oefenlab', 'Overzicht voor begeleiders.', False, True),

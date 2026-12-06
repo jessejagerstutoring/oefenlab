@@ -1,5 +1,7 @@
 # Oefenlab op oefenlab.com (STRATO, Apache).
 
+ErrorDocument 404 /404.html
+
 RewriteEngine On
 
 # Eindexamens Oefenen stond eerst op oefenlab.com/eindexamen/ en is verhuisd naar een eigen domein.

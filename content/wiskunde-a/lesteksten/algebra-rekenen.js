@@ -74,7 +74,7 @@ Object.assign(LESTEKST, {
     voorbeeldUitleg: [
       String.raw`Rechts staat al \(0\), en in elke term zit een \(x\). Die haal je buiten haakjes.`,
       String.raw`Nu staat er iets keer iets is nul. Dus de factor \(x\) is nul, of het stuk tussen haakjes is nul.`,
-      String.raw`Het stuk tussen haakjes los je op met de abc-formule. Met \(a = 1\), \(b = -5\) en \(c = 6\) is de discriminant \(25 - 24 = 1\).`,
+      String.raw`Het stuk tussen haakjes los je op met de abc-formule. Met \(a = 1\), \(b = -5\) en \(c = 6\) bereken je eerst de discriminant \(D = b^2 - 4ac\).`,
       String.raw`Vul in: \(x = \tfrac{-b \pm \sqrt{D}}{2a}\). Dat geeft \(\tfrac{5 + 1}{2} = 3\) en \(\tfrac{5 - 1}{2} = 2\).`,
       String.raw`Vergeet \(x = 0\) uit de eerste factor niet. Samen zijn het drie oplossingen.`,
     ],

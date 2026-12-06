@@ -747,7 +747,8 @@ body:has(#les-top:not([hidden])) .foot { display: none; }  /* geen voettekst ond
 .ns-article ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
 .ns-article .nb { padding: 14px 18px; border-radius: 14px; background: var(--green-soft); color: var(--green-ink); font-weight: 700; }
 .ns-steps { margin: 0; padding: 0; list-style: none; counter-reset: st; display: flex; flex-direction: column; gap: 10px; }
-.ns-steps li { counter-increment: st; display: flex; gap: 12px; align-items: baseline; }
+.ns-steps li { counter-increment: st; position: relative; padding-left: 40px; min-height: 28px; line-height: 1.7; }
+.ns-steps li::before { position: absolute; left: 0; top: -1px; transform: none !important; }
 .ns-steps li::before { content: counter(st); flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--ink); color: #fff; font-family: var(--display); font-weight: 700; font-size: 15px; transform: translateY(4px); }
 .ns-ex { position: relative; border: 2px solid var(--line); border-radius: 20px; padding: 18px 20px 18px 62px; display: flex; flex-direction: column; gap: 10px; }
 .ns-ex-n { position: absolute; left: 18px; top: 18px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); font-weight: 800; }
