@@ -1,6 +1,7 @@
 /*
  * Oefenen per onderwerp: de pagina van één onderwerp (wiskunde-a/onderwerp.html?v=<id>).
- * Twee tabbladen: Tentamenvragen (deelvragen uit de voorbeeldtentamens met dit onderwerp als hoofdvaardigheid, met het
+ * Twee tabbladen: Tentamenvragen (deelvragen uit de voorbeeldtentamens met dit onderwerp als hoofdvaardigheid, daarna die met
+ * dit onderwerp als nevenvaardigheid ('komt ook voor'), met het
  * verhaal van de opgave, de uitwerking en de algemene aanwijzing achter een i-knop) en Extra oefenen (de oefensommen van de bouwers, in de trainer: zonder hulp #zelf- of met hulp #oefen-).
  */
 (() => {
@@ -18,9 +19,11 @@
   const rec = Voortgang.cursus(`${VAK.id}-${od.id}`).topic(id), st = Voortgang.status(rec);
   const S = Voortgang.STATUS;
   // nieuwste tentamen eerst; alleen tentamens die al in onze stijl op de site staan
-  const vragen = TW.index().filter(t => t.beschikbaar).sort((a, b) => b.nr - a.nr)
-    .flatMap(t => t.deelvragen.filter(d => d[4] === id).map(d => ({ nr: t.nr, datum: t.datum, opg: d[1], deel: d[2], punten: d[3], key: `T${t.nr}-${d[0]}` })));
-  const nogNiet = TW.index().filter(t => !t.beschikbaar && t.deelvragen.some(d => d[4] === id)).length;
+  const lijst = neven => TW.index().filter(t => t.beschikbaar).sort((a, b) => b.nr - a.nr)
+    .flatMap(t => t.deelvragen.filter(d => (neven ? (d[5] || []).includes(id) : d[4] === id))
+      .map(d => ({ nr: t.nr, datum: t.datum, opg: d[1], deel: d[2], punten: d[3], key: `T${t.nr}-${d[0]}`, neven })));
+  const vragen = [...lijst(false), ...lijst(true)], nHoofd = vragen.filter(q => !q.neven).length, nNeven = vragen.length - nHoofd;
+  const nogNiet = TW.index().filter(t => !t.beschikbaar && t.deelvragen.some(d => d[4] === id || (d[5] || []).includes(id))).length;
   let tab = new URLSearchParams(location.search).get('tab') || (vragen.length ? 'tentamen' : 'extra');
 
   document.title = `${v.titel.replace(/­/g, '')} · CCVX ${VAK.titel} oefenen · Oefenlab`;
@@ -86,10 +89,10 @@
     // de algemene aanwijzing staat bij opgave 1, maar geldt voor het hele tentamen
     const instructie = TT[`T${q.nr}`].opgaven[0].instructie || '';
     $('paneel-tentamen').innerHTML = `
-      <p class="note tv-intro">${vragen.length === 1 ? 'Deze vraag is' : `Deze ${vragen.length} vragen zijn`} echt op een CCVX-tentamen gevraagd, de nieuwste eerst. Maak de vraag eerst zelf op papier. Kijk daarna naar de uitwerking.</p>
+      <p class="note tv-intro">${vragen.length === 1 ? 'Deze vraag is' : `Deze ${vragen.length} vragen zijn`} echt op een CCVX-tentamen gevraagd, de nieuwste eerst.${nNeven ? ` ${nHoofd ? `Bij de eerste ${nHoofd === 1 ? 'vraag' : nHoofd} gaat het vooral om dit onderwerp. ` : ''}Bij ${nHoofd ? 'de andere ' : ''}${nNeven === 1 ? 'één vraag' : `${nNeven} vragen`} heb je het onderweg nodig, bijvoorbeeld om eerst de afgeleide te bepalen.` : ''} Maak de vraag eerst zelf op papier. Kijk daarna naar de uitwerking.</p>
       ${vragen.length > 1 ? `<nav class="tv-pager" aria-label="Kies een vraag">${vragen.map((x, i) => `<button type="button" data-ga="${i}" class="${g[x.key] ? 'af' : ''}" aria-current="${i === cur ? 'true' : 'false'}" aria-label="Vraag ${i + 1}${g[x.key] ? ', gemaakt' : ''}">${i + 1}</button>`).join('')}<span class="tv-telling">${af} van ${vragen.length} gemaakt</span></nav>` : ''}
       <article class="card tv" id="${q.key}">
-        <header class="tv-kop"><span class="tv-bron">Vraag ${cur + 1} van ${vragen.length} · ${TW.Hoofd(TW.kortDatum(q.datum))}, opgave ${q.opg}${q.deel}</span><span class="pill">${q.punten} ${q.punten === 1 ? 'punt' : 'punten'}</span>
+        <header class="tv-kop"><span class="tv-bron">Vraag ${cur + 1} van ${vragen.length} · ${TW.Hoofd(TW.kortDatum(q.datum))}, opgave ${q.opg}${q.deel}</span>${q.neven ? '<span class="pill">Komt ook voor</span>' : ''}<span class="pill">${q.punten} ${q.punten === 1 ? 'punt' : 'punten'}</span>
           ${instructie ? `<button type="button" class="info-knop" data-info="${q.key}" aria-expanded="false" aria-controls="info-${q.key}" title="Wat betekent algebraïsch uitwerken?" aria-label="Algemene aanwijzing: wat betekent algebraïsch uitwerken?">i</button>` : ''}
           <button type="button" class="gemaakt${g[q.key] ? ' aan' : ''}" data-gemaakt="${q.key}" aria-pressed="${!!g[q.key]}">${check}<span>${g[q.key] ? 'Gemaakt' : 'Markeer als gemaakt'}</span></button></header>
         ${instructie ? `<div class="info-box tt" id="info-${q.key}" hidden><b>Algemene aanwijzing van de CCVX</b>${instructie}</div>` : ''}

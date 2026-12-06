@@ -10,6 +10,7 @@ const EXAMENANALYSE = {
    "tentamens": 14,
    "punten": 68,
    "neven": 28,
+   "tentamensMetNeven": 24,
    "refs": [
     "T1·1a",
     "T1·1b",
@@ -26,6 +27,7 @@ const EXAMENANALYSE = {
    "tentamens": 11,
    "punten": 54,
    "neven": 0,
+   "tentamensMetNeven": 11,
    "refs": [
     "T1·1c",
     "T1·1d",
@@ -42,6 +44,7 @@ const EXAMENANALYSE = {
    "tentamens": 4,
    "punten": 18,
    "neven": 19,
+   "tentamensMetNeven": 22,
    "refs": [
     "T1·1e",
     "T3·1d",
@@ -54,6 +57,7 @@ const EXAMENANALYSE = {
    "tentamens": 2,
    "punten": 10,
    "neven": 23,
+   "tentamensMetNeven": 18,
    "refs": [
     "T4·1b",
     "T5·1b"
@@ -64,6 +68,7 @@ const EXAMENANALYSE = {
    "tentamens": 8,
    "punten": 35,
    "neven": 0,
+   "tentamensMetNeven": 8,
    "refs": [
     "T1·2a",
     "T2·2c",
@@ -80,6 +85,7 @@ const EXAMENANALYSE = {
    "tentamens": 23,
    "punten": 211,
    "neven": 0,
+   "tentamensMetNeven": 23,
    "refs": [
     "T1·2b",
     "T1·2c",
@@ -91,15 +97,22 @@ const EXAMENANALYSE = {
     "T4·3d"
    ]
   },
+  "afg-macht": {
+   "deelvragen": 0,
+   "tentamens": 0,
+   "punten": 0,
+   "neven": 18,
+   "tentamensMetNeven": 16,
+   "refs": []
+  },
   "opt-afgeleide": {
-   "deelvragen": 3,
-   "tentamens": 3,
-   "punten": 13,
-   "neven": 34,
+   "deelvragen": 1,
+   "tentamens": 1,
+   "punten": 4,
+   "neven": 22,
+   "tentamensMetNeven": 22,
    "refs": [
-    "T8·2b",
-    "T18·2c",
-    "T19·2c"
+    "T8·2b"
    ]
   },
   "nv-figuur": {
@@ -107,6 +120,7 @@ const EXAMENANALYSE = {
    "tentamens": 15,
    "punten": 59,
    "neven": 7,
+   "tentamensMetNeven": 19,
    "refs": [
     "T1·3a",
     "T4·5a",
@@ -123,6 +137,7 @@ const EXAMENANALYSE = {
    "tentamens": 14,
    "punten": 66,
    "neven": 14,
+   "tentamensMetNeven": 19,
    "refs": [
     "T1·6a",
     "T3·4b",
@@ -139,6 +154,7 @@ const EXAMENANALYSE = {
    "tentamens": 15,
    "punten": 69,
    "neven": 12,
+   "tentamensMetNeven": 20,
    "refs": [
     "T1·3b",
     "T2·3a",
@@ -155,6 +171,7 @@ const EXAMENANALYSE = {
    "tentamens": 24,
    "punten": 48,
    "neven": 0,
+   "tentamensMetNeven": 24,
    "refs": [
     "T1·3c",
     "T1·3f",
@@ -171,6 +188,7 @@ const EXAMENANALYSE = {
    "tentamens": 17,
    "punten": 99,
    "neven": 15,
+   "tentamensMetNeven": 21,
    "refs": [
     "T1·3d",
     "T2·6a",
@@ -187,6 +205,7 @@ const EXAMENANALYSE = {
    "tentamens": 23,
    "punten": 92,
    "neven": 0,
+   "tentamensMetNeven": 23,
    "refs": [
     "T1·3e",
     "T1·3g",
@@ -203,6 +222,7 @@ const EXAMENANALYSE = {
    "tentamens": 20,
    "punten": 95,
    "neven": 0,
+   "tentamensMetNeven": 20,
    "refs": [
     "T1·4a",
     "T1·4b",
@@ -219,6 +239,7 @@ const EXAMENANALYSE = {
    "tentamens": 10,
    "punten": 33,
    "neven": 19,
+   "tentamensMetNeven": 24,
    "refs": [
     "T3·2a",
     "T3·2b",
@@ -235,6 +256,7 @@ const EXAMENANALYSE = {
    "tentamens": 12,
    "punten": 47,
    "neven": 0,
+   "tentamensMetNeven": 12,
    "refs": [
     "T1·4c",
     "T2·4b",
@@ -251,6 +273,7 @@ const EXAMENANALYSE = {
    "tentamens": 6,
    "punten": 28,
    "neven": 0,
+   "tentamensMetNeven": 6,
    "refs": [
     "T1·5a",
     "T4·6a",
@@ -265,6 +288,7 @@ const EXAMENANALYSE = {
    "tentamens": 6,
    "punten": 20,
    "neven": 11,
+   "tentamensMetNeven": 16,
    "refs": [
     "T3·5a",
     "T5·5c",
@@ -279,6 +303,7 @@ const EXAMENANALYSE = {
    "tentamens": 4,
    "punten": 26,
    "neven": 0,
+   "tentamensMetNeven": 4,
    "refs": [
     "T1·5b",
     "T3·5b",
@@ -294,6 +319,7 @@ const EXAMENANALYSE = {
    "tentamens": 13,
    "punten": 30,
    "neven": 0,
+   "tentamensMetNeven": 13,
    "refs": [
     "T1·5c",
     "T2·5e",
@@ -306,33 +332,29 @@ const EXAMENANALYSE = {
    ]
   },
   "groei-snelheid": {
-   "deelvragen": 6,
-   "tentamens": 6,
-   "punten": 25,
+   "deelvragen": 7,
+   "tentamens": 7,
+   "punten": 30,
    "neven": 0,
+   "tentamensMetNeven": 7,
    "refs": [
     "T1·5d",
     "T2·5c",
     "T11·5b",
     "T12·2b",
+    "T13·6c",
     "T15·6b",
     "T19·6c"
    ]
   },
-  "afgeleide": {
-   "deelvragen": 33,
-   "tentamens": 23,
-   "punten": 180,
-   "neven": 14,
+  "afg-emacht": {
+   "deelvragen": 1,
+   "tentamens": 1,
+   "punten": 5,
+   "neven": 21,
+   "tentamensMetNeven": 21,
    "refs": [
-    "T1·1f",
-    "T2·1c",
-    "T3·1c",
-    "T5·1c",
-    "T6·1b",
-    "T6·1c",
-    "T7·1b",
-    "T7·1c"
+    "T18·2c"
    ]
   },
   "formules": {
@@ -340,6 +362,7 @@ const EXAMENANALYSE = {
    "tentamens": 7,
    "punten": 30,
    "neven": 0,
+   "tentamensMetNeven": 7,
    "refs": [
     "T1·5e",
     "T10·1c",
@@ -355,6 +378,7 @@ const EXAMENANALYSE = {
    "tentamens": 18,
    "punten": 107,
    "neven": 1,
+   "tentamensMetNeven": 19,
    "refs": [
     "T2·5d",
     "T3·5c",
@@ -371,6 +395,7 @@ const EXAMENANALYSE = {
    "tentamens": 14,
    "punten": 90,
    "neven": 3,
+   "tentamensMetNeven": 16,
    "refs": [
     "T6·4a",
     "T6·4b",
@@ -387,6 +412,7 @@ const EXAMENANALYSE = {
    "tentamens": 11,
    "punten": 55,
    "neven": 2,
+   "tentamensMetNeven": 12,
    "refs": [
     "T1·6b",
     "T2·6c",
@@ -398,11 +424,37 @@ const EXAMENANALYSE = {
     "T5·4b"
    ]
   },
+  "afgeleide": {
+   "deelvragen": 33,
+   "tentamens": 23,
+   "punten": 180,
+   "neven": 0,
+   "tentamensMetNeven": 23,
+   "refs": [
+    "T1·1f",
+    "T2·1c",
+    "T3·1c",
+    "T5·1c",
+    "T6·1b",
+    "T6·1c",
+    "T7·1b",
+    "T7·1c"
+   ]
+  },
+  "afg-ketting": {
+   "deelvragen": 0,
+   "tentamens": 0,
+   "punten": 0,
+   "neven": 23,
+   "tentamensMetNeven": 22,
+   "refs": []
+  },
   "toets-param": {
    "deelvragen": 6,
    "tentamens": 6,
    "punten": 21,
    "neven": 13,
+   "tentamensMetNeven": 19,
    "refs": [
     "T2·3c",
     "T3·6c",
@@ -417,6 +469,7 @@ const EXAMENANALYSE = {
    "tentamens": 3,
    "punten": 15,
    "neven": 15,
+   "tentamensMetNeven": 18,
    "refs": [
     "T2·1d",
     "T3·3a",
@@ -428,6 +481,7 @@ const EXAMENANALYSE = {
    "tentamens": 13,
    "punten": 65,
    "neven": 0,
+   "tentamensMetNeven": 13,
    "refs": [
     "T2·2b",
     "T5·2a",
@@ -444,6 +498,7 @@ const EXAMENANALYSE = {
    "tentamens": 12,
    "punten": 53,
    "neven": 1,
+   "tentamensMetNeven": 13,
    "refs": [
     "T2·5a",
     "T2·5b",
@@ -460,6 +515,7 @@ const EXAMENANALYSE = {
    "tentamens": 7,
    "punten": 27,
    "neven": 3,
+   "tentamensMetNeven": 8,
    "refs": [
     "T3·3c",
     "T11·2a",
@@ -470,11 +526,22 @@ const EXAMENANALYSE = {
     "T23·2b"
    ]
   },
+  "afg-product": {
+   "deelvragen": 1,
+   "tentamens": 1,
+   "punten": 4,
+   "neven": 17,
+   "tentamensMetNeven": 18,
+   "refs": [
+    "T19·2c"
+   ]
+  },
   "nv-vuistregels": {
    "deelvragen": 7,
    "tentamens": 7,
    "punten": 32,
    "neven": 0,
+   "tentamensMetNeven": 7,
    "refs": [
     "T3·6a",
     "T7·4c",
@@ -490,6 +557,7 @@ const EXAMENANALYSE = {
    "tentamens": 8,
    "punten": 34,
    "neven": 0,
+   "tentamensMetNeven": 8,
    "refs": [
     "T4·2c",
     "T15·5c",
@@ -502,16 +570,16 @@ const EXAMENANALYSE = {
    ]
   },
   "opt-helling": {
-   "deelvragen": 7,
-   "tentamens": 7,
-   "punten": 29,
+   "deelvragen": 6,
+   "tentamens": 6,
+   "punten": 24,
    "neven": 0,
+   "tentamensMetNeven": 6,
    "refs": [
     "T4·3c",
     "T5·2c",
     "T8·2c",
     "T10·2c",
-    "T13·6c",
     "T18·2d",
     "T23·2c"
    ]
@@ -521,6 +589,7 @@ const EXAMENANALYSE = {
    "tentamens": 3,
    "punten": 17,
    "neven": 0,
+   "tentamensMetNeven": 3,
    "refs": [
     "T4·4c",
     "T9·3a",
@@ -533,6 +602,7 @@ const EXAMENANALYSE = {
    "tentamens": 4,
    "punten": 14,
    "neven": 0,
+   "tentamensMetNeven": 4,
    "refs": [
     "T4·5b",
     "T5·4d",
@@ -545,6 +615,7 @@ const EXAMENANALYSE = {
    "tentamens": 4,
    "punten": 19,
    "neven": 0,
+   "tentamensMetNeven": 4,
    "refs": [
     "T5·4c",
     "T7·4d",
@@ -557,6 +628,7 @@ const EXAMENANALYSE = {
    "tentamens": 1,
    "punten": 6,
    "neven": 0,
+   "tentamensMetNeven": 1,
    "refs": [
     "T6·5a",
     "T6·5b"
@@ -567,6 +639,7 @@ const EXAMENANALYSE = {
    "tentamens": 2,
    "punten": 12,
    "neven": 1,
+   "tentamensMetNeven": 3,
    "refs": [
     "T9·5c",
     "T13·6a",
@@ -578,6 +651,7 @@ const EXAMENANALYSE = {
    "tentamens": 3,
    "punten": 13,
    "neven": 0,
+   "tentamensMetNeven": 3,
    "refs": [
     "T12·1c",
     "T22·1c",
@@ -589,6 +663,7 @@ const EXAMENANALYSE = {
    "tentamens": 2,
    "punten": 5,
    "neven": 0,
+   "tentamensMetNeven": 2,
    "refs": [
     "T16·2a",
     "T20·2a"
@@ -676,7 +751,7 @@ const EXAMENANALYSE = {
      "opt-extreem": 0.95,
      "opt-vergelijking": 0.53,
      "opt-formule": 0.32,
-     "opt-helling": 0.32
+     "opt-helling": 0.26
     }
    },
    "kans": {

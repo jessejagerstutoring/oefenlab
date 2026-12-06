@@ -135,7 +135,7 @@
       <button type="button" class="topic-go" data-topic="${t.id}" aria-label="Oefen ${t.title}">
         <span class="art" style="--s:${t.soft}">${artFor(t)}</span>
         <b>${t.title}</b><span class="meta">${meta}</span></button>${learn}
-      <span class="reveal" aria-hidden="true"><span>${tekst}</span>${info ? `<small>In ${info.tentamens} van de ${EA.tentamens} tentamens</small>` : ''}</span></div>`;
+      <span class="reveal" aria-hidden="true"><span>${tekst}</span>${info ? `<small>In ${info.tentamensMetNeven || info.tentamens} van de ${EA.tentamens} tentamens</small>` : ''}</span></div>`;
   }
   function nextTopic() { return C.topics.find(t => Voortgang.status(V.topic(t.id)) !== 'kan') || null; }
   function heroCard() {

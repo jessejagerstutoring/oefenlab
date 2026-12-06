@@ -14,7 +14,7 @@
   const TV = () => Voortgang.cursus(`${VAK.id}-tentamens`);
   const gemaakt = () => Voortgang.cursus(`${VAK.id}-tentamenvragen`).prefs.gemaakt || {};
   const INDEX = (window.TENTAMENINDEX || {})[VAK.id] || [];
-  const tvVoor = id => INDEX.filter(t => t.beschikbaar).flatMap(t => t.deelvragen.filter(d => d[4] === id).map(d => `T${t.nr}-${d[0]}`));
+  const tvVoor = id => INDEX.filter(t => t.beschikbaar).flatMap(t => t.deelvragen.filter(d => d[4] === id || (d[5] || []).includes(id)).map(d => `T${t.nr}-${d[0]}`));
   const dots = r => `<span class="dots" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<i class="${r && i < r.length ? (r[i] ? 'g' : 'f') : ''}"></i>`).join('')}</span>`;
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const loep = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
@@ -23,8 +23,12 @@
 
   /* ---------- zoeken ---------- */
   const ZOEKWOORDEN = {
-    'afgeleide': 'afgeleide differentieren hellingsfunctie',
-    'opt-afgeleide': 'afgeleide kettingregel productregel quotientregel',
+    'afgeleide': 'afgeleide differentieren helling raaklijn evenwijdig horizontaal hellingsfunctie',
+    'opt-afgeleide': 'afgeleide differentieren quotientregel breuk noemer teller',
+    'afg-macht': 'afgeleide differentieren machtsregel macht veelterm',
+    'afg-product': 'afgeleide differentieren productregel product keer',
+    'afg-ketting': 'afgeleide differentieren kettingregel wortel binnenkant buitenkant',
+    'afg-emacht': 'afgeleide differentieren e-macht e macht exponent ln euler getal e e^x groeisnelheid',
     'opt-extreem': 'maximum minimum maximaal minimaal top extreme afgeleide nul',
     'opt-helling': 'stijgend dalend helling afgeleide',
     'veelterm': 'abc-formule abc kwadratisch tweedegraads ontbinden',

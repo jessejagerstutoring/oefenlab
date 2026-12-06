@@ -48,7 +48,7 @@
           <ol class="ns-lines">${e.regels ? e.regels.map((r, j) => `<li>${e.uitleg && e.uitleg[j] ? `<p class="les-regel-uitleg">${e.uitleg[j]}</p>` : ''}\\(\\displaystyle ${r}\\)</li>`).join('') : e.tekst.map(r => `<li>${r}</li>`).join('')}</ol></div>`).join('')}
       </section>
       <section class="ns-warn"><h2>Veelgemaakte fouten</h2><ul>${(n ? n.fouten : [v.valkuil]).map(f => `<li>${f}</li>`).join('')}</ul></section>
-      <section><h2>Op het tentamen</h2><p>${n ? n.tentamen : v.herken}</p>${x ? `<p class="note">Kwam voor in ${x.tentamens} van de ${EXAMENANALYSE.tentamens} voorbeeldtentamens.</p>` : ''}</section>
+      <section><h2>Op het tentamen</h2><p>${n ? n.tentamen : v.herken}</p>${x ? `<p class="note">Kwam voor in ${x.tentamensMetNeven || x.tentamens} van de ${EXAMENANALYSE.tentamens} voorbeeldtentamens.</p>` : ''}</section>
       ${n ? '' : '<p class="note ns-soon">De uitgebreide uitleg van dit onderwerp volgt nog. Hierboven staat de korte versie.</p>'}
       <div class="ns-act"><a class="btn primary big" href="onderwerp.html?v=${id}">Oefen dit onderwerp ${arrow}</a><a class="btn big" href="leren.html?v=${id}">Volg de les</a></div>`;
     typeset($('ns-article'));

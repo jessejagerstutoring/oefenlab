@@ -70,6 +70,23 @@ const ILLUSTRATIE = (() => {
     // f(x) = 8x/(x + 1), raaklijn in x = 1 met helling f′(1) = 2
     'opt-afgeleide': c => { const F = frame([-0.3, 6.3], [-0.6, 8]), f = x => 8 * x / (x + 1);
       return svg(F.axes() + dashed(F.seg(-0.2, 4 + 2 * -1.2, 2.6, 4 + 2 * 1.6), AC, 3) + line(F.curve(f, 0, 6.3), c) + dot(F.X(1), F.Y(4), c)); },
+    // machtsregel: f(x) = ⅓x³ − x (doorgetrokken) en f′(x) = x² − 1 (gestreept): de macht wordt één lager; f′ = 0 waar f een top heeft
+    'afg-macht': c => { const F = frame([-2.1, 2.1], [-1.5, 1.9]), f = x => x ** 3 / 3 - x, d = x => x * x - 1;
+      return svg(F.axes() + dashed(F.curve(d, -1.7, 1.7), AC, 2.5) + line(F.curve(f), c) + dot(F.X(-1), F.Y(0), AC, true) + dot(F.X(1), F.Y(0), AC, true)
+        + label(F.X(-0.75), F.Y(1.05), 'f', c, 11) + label(F.X(1.45), F.Y(1.75), 'f′', AC, 11)); },
+    // productregel als rechthoek: f · g (vlak), met de stroken f′ · g (rechts) en f · g′ (boven) als de toename
+    'afg-product': c => svg(`<rect x="22" y="22" width="62" height="40" rx="2" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="2"/>`
+      + `<rect x="84" y="22" width="14" height="40" fill="${AC}" fill-opacity=".85"/><rect x="22" y="10" width="62" height="12" fill="${AC}" fill-opacity=".55"/>`
+      + label(53, 47, 'f · g', c, 12) + label(53, 70, 'f', c, 10) + label(13, 46, 'g', c, 10)),
+    // kettingregel: x gaat eerst door de binnenkant u = x² + 1 en dan door de buitenkant √u
+    'afg-ketting': c => svg(`<rect x="34" y="22" width="34" height="28" rx="6" fill="${AC}" fill-opacity=".18" stroke="${AC}" stroke-width="2"/>`
+      + `<rect x="80" y="22" width="34" height="28" rx="6" fill="${c}" fill-opacity=".16" stroke="${c}" stroke-width="2"/>`
+      + line('M12 36H30M68 36H76', AX.replace('.22', '.55'), 2) + `<path d="M30 32l4 4-4 4M76 32l4 4-4 4" fill="none" stroke="rgba(27,29,42,.55)" stroke-width="2"/>`
+      + label(8, 40, 'x', c, 12) + label(51, 40, 'u', AC, 13) + label(97, 41, '√u', c, 13) + label(51, 64, 'binnen', AC, 9) + label(97, 64, 'buiten', c, 9)),
+    // y = eˣ: in x = 1 is de helling e, even groot als de hoogte (hellingsdriehoek met Δx = 1 en Δy = e)
+    'afg-emacht': c => { const F = frame([-2.3, 2.1], [-0.4, 7.6]), e = Math.E;
+      return svg(F.axes() + line(F.seg(1, e, 2, e) + F.seg(2, e, 2, 2 * e), AC, 2) + line(F.seg(-0.15, -0.15 * e, 2.1, 2.1 * e), AC, 2.5)
+        + line(F.curve(Math.exp, -2.3, 2.02), c) + dot(F.X(1), F.Y(e), c) + label(F.X(1.55), F.Y(e) + 12, '1', AC, 10) + label(F.X(2) + 6, F.Y(1.5 * e) + 4, 'e', AC, 11)); },
     // f(x) = 20x/(x² + 4): maximum 5 bij x = 2
     'opt-extreem': c => { const F = frame([-0.3, 9], [-0.6, 6.2]), f = x => 20 * x / (x * x + 4);
       return svg(F.axes() + dashed(F.seg(2, 0, 2, 5), c + '88', 2) + dashed(F.seg(0.8, 5, 3.2, 5), AC, 3) + line(F.curve(f, 0, 9), c) + dot(F.X(2), F.Y(5), c)); },

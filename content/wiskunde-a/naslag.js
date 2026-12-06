@@ -147,17 +147,67 @@ Object.assign(NASLAG, {
     fouten: ['De haakjes om de kosten vergeten, zodat er + 30 blijft staan.', 'Bij "toon aan" de gegeven eindformule als begin gebruiken.', 'De eenheid vergeten: W in duizenden euro\'s.'],
     tentamen: 'Meestal deelvraag a van de optimaliseeropgave: "Laat zien hoe de formule voor W volgt uit de formules voor R en C" (2-3 punten), of een formule invullen.',
   },
-  'opt-afgeleide': {
-    idee: `<p>In contextopgaven zijn de formules vaak een product, een quotiënt of hebben ze een wortel of e-macht. Dan heb je de rekenregels nodig:</p>
-      <ul><li><b>productregel:</b> \\((f \\cdot g)' = f' \\cdot g + f \\cdot g'\\)</li><li><b>quotiëntregel:</b> \\(\\left(\\dfrac{t}{n}\\right)' = \\dfrac{t' n - t n'}{n^2}\\)</li><li><b>kettingregel:</b> afgeleide buiten keer afgeleide binnen</li></ul>
-      <p>Bij "toon aan dat de afgeleide … is" werk je de regel netjes uit en vereenvoudig je tot de gegeven vorm.</p>`,
-    stappen: ['Kijk naar de vorm: product, quotiënt, iets ín een wortel of e-macht?', 'Kies de regel en schrijf de losse stukken en hun afgeleiden op.', 'Vul in in de regel.', 'Vereenvoudig: haakjes uitwerken, gelijke termen samen, e-macht buiten haakjes.'],
+  'afg-macht': {
+    idee: `<p>Staan er alleen losse machten van \\(x\\) in de formule? Dan heb je genoeg aan de <b>machtsregel</b>:</p>
+      <p class="nb">\\((a \\cdot x^n)' = n \\cdot a \\cdot x^{n-1}\\)</p>
+      <p>De macht komt naar voren en wordt één lager. Een los getal valt weg. Een breuk als \\(\\dfrac{4}{x}\\) of een wortel als \\(\\sqrt{x}\\) schrijf je eerst als macht: \\(4x^{-1}\\) en \\(x^{\\frac{1}{2}}\\).</p>`,
+    stappen: ['Kijk of er alleen losse machten van x staan.', 'Schrijf breuken en wortels eerst als macht.', 'Differentieer elke term apart: de macht naar voren, de macht één lager.', 'Een los getal valt weg. Vul daarna in als dat gevraagd wordt.'],
     voorbeelden: [
-      { vraag: 'Bereken de afgeleide van \\(W = \\dfrac{q^2 - 4}{q + 4}\\).', regels: ["t = q^2 - 4,\\; t' = 2q,\\; n = q + 4,\\; n' = 1", "W' = \\dfrac{2q(q + 4) - (q^2 - 4)}{(q + 4)^2}", "W' = \\dfrac{q^2 + 8q + 4}{(q + 4)^2}"] },
-      { vraag: 'Bereken de afgeleide van \\(N = 5t \\cdot e^{-0{,}2t}\\).', regels: ["f = 5t,\\; f' = 5,\\; g = e^{-0{,}2t},\\; g' = -0{,}2e^{-0{,}2t}", "N' = 5e^{-0{,}2t} - t e^{-0{,}2t}", "N' = (5 - t)e^{-0{,}2t}"] },
+      { vraag: 'Bereken \\(f\'(2)\\) voor \\(f(x) = 2x^3 - 5x + 7\\).', regels: ["f'(x) = 3 \\cdot 2x^2 - 5", "f'(x) = 6x^2 - 5", "f'(2) = 6 \\cdot 4 - 5 = 19"] },
+      { vraag: 'Bepaal de afgeleide van \\(g(x) = \\dfrac{16}{x} + 6\\sqrt{x}\\).', regels: ['g(x) = 16x^{-1} + 6x^{\\frac{1}{2}}', "g'(x) = -16x^{-2} + 3x^{-\\frac{1}{2}}", "g'(x) = -\\dfrac{16}{x^2} + \\dfrac{3}{\\sqrt{x}}"] },
     ],
-    fouten: ['In de quotiëntregel de volgorde in de teller omdraaien (dan klopt het teken niet).', 'Bij de e-macht de factor van de exponent vergeten (kettingregel).', 'De noemer in het kwadraat vergeten.'],
-    tentamen: '"Toon algebraïsch aan dat de afgeleide gegeven wordt door …" (4 punten) of "toon aan dat de helling op t = 5 gelijk is aan …". Daarna gebruik je die afgeleide in de volgende deelvraag.',
+    fouten: ['De macht niet verlagen: \\(2x^3\\) wordt \\(6x^2\\), niet \\(6x^3\\).', 'Een los getal laten staan. Het valt weg, want het maakt de grafiek niet steiler.', 'Bij \\(x^{-1}\\) de macht verhogen naar \\(x^0\\) in plaats van verlagen naar \\(x^{-2}\\).'],
+    tentamen: 'In bijna elk tentamen, vooral in opgave 1: "Bereken algebraïsch de minimale waarde van f(x)" of "waar loopt de raaklijn evenwijdig aan …". Het differentiëren zelf is dan de eerste stap.',
+  },
+  'afg-product': {
+    idee: `<p>Worden twee stukken die allebei de variabele bevatten met elkaar vermenigvuldigd? Dan gebruik je de <b>productregel</b>:</p>
+      <p class="nb">\\((f \\cdot g)' = f' \\cdot g + f \\cdot g'\\)</p>
+      <p>Je differentieert om de beurt één stuk en laat het andere staan. Op het tentamen is het tweede stuk vaak een e-macht of een wortel.</p>`,
+    stappen: ['Kijk of er iets met x keer iets met x staat.', 'Schrijf f, f′, g en g′ apart op.', 'Vul in: f′ · g + f · g′.', 'Vereenvoudig: haal een gemeenschappelijke factor buiten haakjes.'],
+    voorbeelden: [
+      { vraag: 'Bepaal de afgeleide van \\(f(x) = x^2 \\cdot (3x - 1)\\).', regels: ["f = x^2,\; f' = 2x,\; g = 3x - 1,\; g' = 3", "f'(x) = 2x(3x - 1) + x^2 \\cdot 3", "f'(x) = 9x^2 - 2x"] },
+      { vraag: 'Bepaal de afgeleide van \\(N = 5t \\cdot e^{-0{,}2t}\\).', regels: ["f = 5t,\; f' = 5,\; g = e^{-0{,}2t},\; g' = -0{,}2e^{-0{,}2t}", "N' = 5e^{-0{,}2t} - t e^{-0{,}2t}", "N' = (5 - t)e^{-0{,}2t}"] },
+    ],
+    fouten: ['De twee afgeleiden met elkaar vermenigvuldigen: \\(f\' \\cdot g\'\\) is niet de afgeleide.', 'Alleen het eerste deel opschrijven en de tweede term \\(f \\cdot g\'\\) vergeten.', 'Een min in plaats van een plus zetten (dat is de quotiëntregel).'],
+    tentamen: '"Toon aan dat de afgeleide gelijk is aan …" bij een formule als t · e^(−0,4t) of x² · √(x + 5), en daarna "bereken het maximum".',
+  },
+  'opt-afgeleide': {
+    idee: `<p>Staat er een breuk met de variabele in de noemer? Dan gebruik je de <b>quotiëntregel</b>:</p>
+      <p class="nb">\\(\\left(\\dfrac{t}{n}\\right)' = \\dfrac{t' \\cdot n - t \\cdot n'}{n^2}\\)</p>
+      <p>Hier staat \\(t\\) voor de teller en \\(n\\) voor de noemer. Bij "toon aan dat de afgeleide … is" werk je de teller netjes uit tot de gegeven vorm.</p>`,
+    stappen: ['Kijk of er een breuk met x (of t) in de noemer staat.', 'Schrijf t, t′, n en n′ apart op.', 'Vul in: (t′ · n − t · n′) / n². Zet haakjes om stukken met meer termen.', 'Werk alleen de teller uit, laat de noemer als kwadraat staan.'],
+    voorbeelden: [
+      { vraag: 'Bereken de afgeleide van \\(W = \\dfrac{q^2 - 4}{q + 4}\\).', regels: ["t = q^2 - 4,\; t' = 2q,\; n = q + 4,\; n' = 1", "W' = \\dfrac{2q(q + 4) - (q^2 - 4)}{(q + 4)^2}", "W' = \\dfrac{q^2 + 8q + 4}{(q + 4)^2}"] },
+      { vraag: 'Bereken de afgeleide van \\(P = \\dfrac{30t}{t^2 + 36}\\).', regels: ["t = 30t,\; t' = 30,\; n = t^2 + 36,\; n' = 2t", "P' = \\dfrac{30(t^2 + 36) - 30t \\cdot 2t}{(t^2 + 36)^2}", "P' = \\dfrac{1080 - 30t^2}{(t^2 + 36)^2}"] },
+    ],
+    fouten: ['Teller en noemer los differentiëren: \\(\\dfrac{t\'}{n\'}\\) is niet de afgeleide.', 'De volgorde in de teller omdraaien (dan klopt het teken niet).', 'De noemer in het kwadraat vergeten.'],
+    tentamen: 'In bijna elk tentamen: een winst, aantal of percentage dat een breuk is, zoals 40t / (t² + 4). Eerst "toon aan dat de afgeleide … is", daarna "bereken het maximum".',
+  },
+  'afg-ketting': {
+    idee: `<p>Staat er iets met \\(x\\) <b>ín</b> een wortel of een macht? Dan gebruik je de <b>kettingregel</b>: de afgeleide van de buitenkant keer de afgeleide van de binnenkant. Voor een wortel geeft dat:</p>
+      <p class="nb">\\(\\left(\\sqrt{u}\\right)' = \\dfrac{u'}{2\\sqrt{u}}\\)</p>
+      <p>En voor een macht: \\(\\left(u^n\\right)' = n \\cdot u^{n-1} \\cdot u'\\).</p>`,
+    stappen: ['Kijk of er iets met x ín een wortel of een macht staat.', 'Schrijf de binnenkant u en de afgeleide u′ op.', 'Wortel: u′ / (2√u). Macht: n · uⁿ⁻¹ · u′.', 'Vereenvoudig en vul in.'],
+    voorbeelden: [
+      { vraag: 'Bereken \\(f\'(2)\\) voor \\(f(x) = \\sqrt{4x^2 + 9}\\).', regels: ["u = 4x^2 + 9,\; u' = 8x", "f'(x) = \\dfrac{8x}{2\\sqrt{4x^2 + 9}} = \\dfrac{4x}{\\sqrt{4x^2 + 9}}", "f'(2) = \\dfrac{8}{\\sqrt{25}} = 1{,}6"] },
+      { vraag: 'Bepaal de afgeleide van \\(W = \\dfrac{64}{3Q + 2}\\).', regels: ['W = 64(3Q + 2)^{-1}', "W' = -64(3Q + 2)^{-2} \\cdot 3", "W' = -\\dfrac{192}{(3Q + 2)^2}"] },
+    ],
+    fouten: ['De afgeleide van de binnenkant vergeten: \\(\\left(\\sqrt{4x^2 + 9}\\right)\'\\) is niet \\(\\dfrac{1}{2\\sqrt{4x^2 + 9}}\\).', 'De 2 in de noemer vergeten.', 'De wortel weglaten in de noemer.'],
+    tentamen: 'Vaak in opgave 1: "Bereken algebraïsch de waarde van a waarvoor de raaklijn evenwijdig is aan …" bij een wortelfunctie, en in contextopgaven met een wortel in de kosten of winst.',
+  },
+  'afg-emacht': {
+    idee: `<p>Bij een e-macht blijft de e-macht zelf staan. Daar komt de afgeleide van de exponent als factor bij:</p>
+      <p class="nb">\\(\\left(e^{kt}\\right)' = k \\cdot e^{kt} \\qquad \\left(e^{u}\\right)' = u' \\cdot e^{u}\\)</p>
+      <ul><li>Staat er een getal voor: \\(\\left(400e^{-0{,}5t}\\right)' = 400 \\cdot -0{,}5 \\cdot e^{-0{,}5t} = -200e^{-0{,}5t}\\).</li>
+        <li>Staat er iets met \\(t\\) voor, zoals \\(3t \\cdot e^{-0{,}4t}\\)? Dan eerst de productregel.</li>
+        <li>Een e-macht is altijd positief en nooit 0. Bij \\(N' = (1 - 0{,}25t)e^{\\ldots} = 0\\) kijk je dus alleen naar \\(1 - 0{,}25t\\).</li></ul>`,
+    stappen: ['Kijk of er een e-macht met de variabele in de exponent staat.', 'Staat er iets met t vóór de e-macht? Dan eerst de productregel.', 'Differentieer de e-macht: de e-macht blijft staan, keer de afgeleide van de exponent.', 'Vereenvoudig: haal de e-macht buiten haakjes, en vul in als dat gevraagd wordt.'],
+    voorbeelden: [
+      { vraag: 'Bereken de groeisnelheid op \\(t = 2\\) voor \\(N(t) = 500 - 400e^{-0{,}5t}\\).', regels: ["N'(t) = -400 \\cdot -0{,}5 \\cdot e^{-0{,}5t}", "N'(t) = 200e^{-0{,}5t}", "N'(2) = 200e^{-1} \\approx 73{,}6"] },
+      { vraag: 'Bepaal de afgeleide van \\(W = 3Q \\cdot e^{-0{,}4Q}\\).', regels: ["f = 3Q,\; f' = 3,\; g = e^{-0{,}4Q},\; g' = -0{,}4e^{-0{,}4Q}", "W' = 3e^{-0{,}4Q} + 3Q \\cdot -0{,}4e^{-0{,}4Q}", "W' = (3 - 1{,}2Q)e^{-0{,}4Q}"] },
+    ],
+    fouten: ['De factor van de exponent vergeten: \\(\\left(e^{-0{,}5t}\\right)\'\\) is \\(-0{,}5e^{-0{,}5t}\\), niet \\(e^{-0{,}5t}\\).', 'De machtsregel gebruiken: de exponent naar voren halen en één lager maken. Dat geldt niet voor e-machten.', 'Proberen \\(e^{\\ldots} = 0\\) op te lossen. Een e-macht is nooit 0.'],
+    tentamen: 'In 21 van de 24 voorbeeldtentamens: "bereken de groeisnelheid op t = 4", "toon aan dat de afgeleide gelijk is aan (3 − 1,2Q) · e^(−0,4Q)", "bereken het maximum" of "neemt het op t = 5 nog toe?".',
   },
   'opt-extreem': {
     idee: `<p>In een top van een grafiek loopt de raaklijn horizontaal: de helling is daar 0. Daarom vind je een maximum of minimum met</p>

@@ -1,5 +1,6 @@
 /*
- * Lesteksten (route Leren) voor Differentiëren: afgeleide, opt-afgeleide, opt-extreem en groei-snelheid.
+ * Lesteksten (route Leren) voor Differentiëren, wat wordt er gevraagd: afgeleide, opt-extreem en groei-snelheid.
+ * De regels (machts-, product-, quotiënt-, kettingregel en e-machten) staan in differentieren-regels.js.
  * Zelfde opbouw en velden als voorbeeld.js (zie daar en STIJLGIDS.md 8.0). opt-helling staat in voorbeeld.js.
  */
 var LESTEKST = typeof LESTEKST !== 'undefined' ? LESTEKST : {};
@@ -35,35 +36,6 @@ Object.assign(LESTEKST, {
       String.raw`Wordt er naar de \(y\)-coördinaat of de waarde van een top gevraagd? Vul de \(x\) dan in \(f\) in, niet in \(f'\). De afgeleide geeft alleen de helling, en die is in een top altijd \(0\).`,
     ],
     valkuil: String.raw`Je vindt \(x = 2\) en vult dat in \(f'\) in om te zien hoe hoog de top is. Dan krijg je altijd \(0\), want dat was juist de helling. De hoogte van de top vind je in \(f\) zelf: \(f(2) = 8 - 24 + 5 = -11\).`,
-  },
-
-  'opt-afgeleide': {
-    intro: String.raw`<p>In contextopgaven zijn de formules vaak ingewikkelder dan een paar machten van \(x\). Denk aan een winst die een breuk is, of een aantal dat gelijk is aan \(t\) keer een e-macht. Met alleen de machtsregel kom je er dan niet. Op het tentamen staat bijvoorbeeld: "Toon aan dat de afgeleide gelijk is aan …". In de volgende vraag gebruik je die afgeleide dan weer.</p>
-      <p>Voor zulke formules zijn er drie extra regels. Ze staan op de formulelijst. Het gaat er vooral om dat je ziet wanneer je welke nodig hebt:</p>
-      <ul><li><b>Productregel</b>, voor iets keer iets, zoals \(5t \cdot e^{-0{,}2t}\): \((f \cdot g)' = f' \cdot g + f \cdot g'\). Je differentieert om de beurt één van de twee stukken en laat het andere staan.</li>
-        <li><b>Quotiëntregel</b>, voor een breuk met de variabele in de noemer: \(\left(\dfrac{t}{n}\right)' = \dfrac{t' \cdot n - t \cdot n'}{n^2}\). Hier staat \(t\) voor de teller en \(n\) voor de noemer, dus niet voor de tijd.</li>
-        <li><b>Kettingregel</b>, voor iets ín iets, zoals \(\sqrt{x^2 + 9}\) of \(e^{-0{,}2t}\): je neemt de afgeleide van de buitenkant, en doet die keer de afgeleide van de binnenkant.</li></ul>
-      <p>Een klein voorbeeld van de kettingregel: bij \(N = e^{-0{,}2t}\) is de buitenkant de e-macht en de binnenkant \(-0{,}2t\). De e-macht blijft zichzelf, en de binnenkant geeft \(-0{,}2\). Dus \(N' = -0{,}2 \cdot e^{-0{,}2t}\).</p>`,
-    herken: String.raw`Je ziet een formule met een breuk, een product of een e-macht, zoals \(\dfrac{40t}{t^2 + 4}\) of \(5t \cdot e^{-0{,}2t}\). Vaak staat erbij: "Toon aan dat de afgeleide gelijk is aan …".`,
-    idee: String.raw`<p>Het lastigste is niet de regel zelf, maar zien welke regel je nodig hebt. Kijk daarom naar de buitenste vorm: wat zou je als <b>laatste</b> doen als je de formule met een getal uitrekent?</p>
-      <ul><li>Als laatste deel je: de quotiëntregel.</li>
-        <li>Als laatste vermenigvuldig je twee stukken die allebei de variabele bevatten: de productregel.</li>
-        <li>Als laatste neem je een wortel, een macht of een e-macht van iets met de variabele: de kettingregel.</li></ul>
-      <p>Schrijf daarna eerst de losse stukken en hun afgeleiden op. Pas dan vul je ze in de regel in. Zo raak je onderweg niets kwijt.</p>`,
-    voorbeeldVraag: String.raw`Bereken de afgeleide van \(W = \dfrac{q^2 - 4}{q + 4}\).`,
-    voorbeeldUitleg: [
-      String.raw`\(W\) is een breuk met \(q\) in de noemer, dus je gebruikt de quotiëntregel. Schrijf eerst de teller, de noemer en hun afgeleiden apart op.`,
-      String.raw`Vul de vier stukken in de regel in: \(t' \cdot n - t \cdot n'\) boven de streep, en de noemer in het kwadraat eronder. Zet haakjes om \(q^2 - 4\), want het minteken geldt voor dat hele stuk.`,
-      String.raw`Werk alleen de teller uit: \(2q^2 + 8q - q^2 + 4 = q^2 + 8q + 4\). De noemer laat je als kwadraat staan, dat is netter en scheelt werk.`,
-    ],
-    stappen: [
-      String.raw`Kijk naar de vorm: een breuk, een product, of iets ín een wortel of e-macht. De vorm bepaalt welke regel je nodig hebt.`,
-      String.raw`Schrijf de losse stukken op met hun afgeleiden, bijvoorbeeld \(t\), \(t'\), \(n\) en \(n'\). Zo houd je overzicht en maak je minder fouten.`,
-      String.raw`Vul de stukken in de regel in. Zet haakjes om elk stuk dat uit meer termen bestaat, vooral na een minteken.`,
-      String.raw`Vereenvoudig: werk de haakjes in de teller uit, neem gelijke termen samen, of haal een e-macht buiten haakjes. De noemer laat je als kwadraat staan.`,
-      String.raw`Moet je iets aantonen? Werk dan door tot je precies de gegeven vorm hebt, en schrijf elke tussenstap op. Bij "toon aan" telt de weg, niet alleen de uitkomst.`,
-    ],
-    valkuil: String.raw`Teller en noemer los differentiëren. Bij \(\dfrac{q^2 - 4}{q + 4}\) geeft dat \(\dfrac{2q}{1} = 2q\), en dat is niet de afgeleide. Een breuk vraagt altijd om de hele quotiëntregel.`,
   },
 
   'opt-extreem': {
