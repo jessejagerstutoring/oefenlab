@@ -222,13 +222,13 @@
 <text x="404.0" y="220" font-size="13" fill="#4b4f63" text-anchor="middle" font-style="italic">μ + 2σ</text>
 <text x="224.0" y="244" font-size="13" fill="#4b4f63" text-anchor="middle" font-style="italic">μ − ½σ</text>
 <text x="296.0" y="244" font-size="13" fill="#4b4f63" text-anchor="middle" font-style="italic">μ + ½σ</text>
-<text x="58.4" y="188" font-size="13" fill="#4b4f63" text-anchor="middle">0,023</text>
-<text x="152.0" y="176" font-size="13" fill="#4b4f63" text-anchor="middle">0,136</text>
-<text x="206.0" y="164" font-size="13" fill="#4b4f63" text-anchor="middle">0,150</text>
-<text x="242.0" y="144" font-size="13" fill="#4b4f63" text-anchor="middle">0,191</text>
-<text x="278.0" y="144" font-size="13" fill="#4b4f63" text-anchor="middle">0,191</text>
-<text x="368.0" y="176" font-size="13" fill="#4b4f63" text-anchor="middle">0,136</text>
-<text x="461.6" y="188" font-size="13" fill="#4b4f63" text-anchor="middle">0,023</text>
+<text x="58.4" y="188" fill="#4b4f63" text-anchor="middle" font-size="11.5" font-weight="600">0,023</text>
+<text x="152.0" y="176" fill="#4b4f63" text-anchor="middle" font-size="11.5" font-weight="600">0,136</text>
+<text x="206.0" y="164" fill="#4b4f63" text-anchor="middle" font-size="11.5" font-weight="600">0,150</text>
+<text x="242.0" y="144" fill="#4b4f63" text-anchor="middle" font-size="11.5" font-weight="600">0,191</text>
+<text x="278.0" y="144" fill="#4b4f63" text-anchor="middle" font-size="11.5" font-weight="600">0,191</text>
+<text x="368.0" y="176" fill="#4b4f63" text-anchor="middle" font-size="11.5" font-weight="600">0,136</text>
+<text x="461.6" y="188" fill="#4b4f63" text-anchor="middle" font-size="11.5" font-weight="600">0,023</text>
 <path d="M15.2 199.5 L18.8 199.4 L22.4 199.3 L26.0 199.2 L29.6 199.0 L33.2 198.9 L36.8 198.7 L40.4 198.5 L44.0 198.2 L47.6 197.9 L51.2 197.6 L54.8 197.2 L58.4 196.8 L62.0 196.4 L65.6 195.8 L69.2 195.2 L72.8 194.6 L76.4 193.8 L80.0 193.0 L83.6 192.0 L87.2 191.0 L90.8 189.9 L94.4 188.6 L98.0 187.3 L101.6 185.8 L105.2 184.1 L108.8 182.4 L112.4 180.4 L116.0 178.3 L119.6 176.1 L123.2 173.7 L126.8 171.1 L130.4 168.3 L134.0 165.4 L137.6 162.3 L141.2 159.0 L144.8 155.5 L148.4 151.9 L152.0 148.1 L155.6 144.1 L159.2 140.0 L162.8 135.7 L166.4 131.3 L170.0 126.7 L173.6 122.1 L177.2 117.4 L180.8 112.6 L184.4 107.8 L188.0 103.0 L191.6 98.1 L195.2 93.3 L198.8 88.5 L202.4 83.8 L206.0 79.2 L209.6 74.8 L213.2 70.5 L216.8 66.4 L220.4 62.5 L224.0 58.8 L227.6 55.4 L231.2 52.3 L234.8 49.5 L238.4 47.0 L242.0 44.9 L245.6 43.2 L249.2 41.8 L252.8 40.8 L256.4 40.2 L260.0 40.0 L263.6 40.2 L267.2 40.8 L270.8 41.8 L274.4 43.2 L278.0 44.9 L281.6 47.0 L285.2 49.5 L288.8 52.3 L292.4 55.4 L296.0 58.8 L299.6 62.5 L303.2 66.4 L306.8 70.5 L310.4 74.8 L314.0 79.2 L317.6 83.8 L321.2 88.5 L324.8 93.3 L328.4 98.1 L332.0 103.0 L335.6 107.8 L339.2 112.6 L342.8 117.4 L346.4 122.1 L350.0 126.7 L353.6 131.3 L357.2 135.7 L360.8 140.0 L364.4 144.1 L368.0 148.1 L371.6 151.9 L375.2 155.5 L378.8 159.0 L382.4 162.3 L386.0 165.4 L389.6 168.3 L393.2 171.1 L396.8 173.7 L400.4 176.1 L404.0 178.3 L407.6 180.4 L411.2 182.4 L414.8 184.1 L418.4 185.8 L422.0 187.3 L425.6 188.6 L429.2 189.9 L432.8 191.0 L436.4 192.0 L440.0 193.0 L443.6 193.8 L447.2 194.6 L450.8 195.2 L454.4 195.8 L458.0 196.4 L461.6 196.8 L465.2 197.2 L468.8 197.6 L472.4 197.9 L476.0 198.2 L479.6 198.5 L483.2 198.7 L486.8 198.9 L490.4 199.0 L494.0 199.2 L497.6 199.3 L501.2 199.4 L504.8 199.5" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>
 <figcaption>Een normale kansverdeling \(X\). De oppervlakte van het gekleurde vlakdeel komt overeen met \(P\left(\mu + \tfrac{1}{2}\sigma &lt; X &lt; \mu + \sigma\right) = 0{,}150\).</figcaption></figure>`,
