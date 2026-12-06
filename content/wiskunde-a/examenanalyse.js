@@ -9,7 +9,7 @@ const EXAMENANALYSE = {
    "deelvragen": 15,
    "tentamens": 14,
    "punten": 68,
-   "neven": 28,
+   "neven": 43,
    "tentamensMetNeven": 24,
    "refs": [
     "T1·1a",
@@ -26,8 +26,8 @@ const EXAMENANALYSE = {
    "deelvragen": 12,
    "tentamens": 11,
    "punten": 54,
-   "neven": 0,
-   "tentamensMetNeven": 11,
+   "neven": 1,
+   "tentamensMetNeven": 12,
    "refs": [
     "T1·1c",
     "T1·1d",

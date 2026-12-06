@@ -14,7 +14,7 @@ Object.assign(LESTEKST, {
         <li>De nieuwe macht is één lager: \(n - 1\).</li>
         <li>Een term met alleen \(x\) wordt een getal: \((5x)' = 5\).</li>
         <li>Een los getal, zoals \(-7\), wordt \(0\). Het schuift de grafiek alleen omhoog of omlaag, en maakt hem niet steiler.</li></ul>
-      <p>Een voorbeeld: bij \(f(x) = 2x^3 + 5x - 7\) hoort \(f'(x) = 6x^2 + 5\). De helling in \(x = 1\) is dan \(f'(1) = 6 + 5 = 11\). Voor breuken, producten en "iets ín iets" zijn er extra regels. Die leer je bij de rekenregels voor differentiëren.</p>`,
+      <p>Een voorbeeld: bij \(f(x) = 2x^3 + 5x - 7\) hoort \(f'(x) = 6x^2 + 5\). De helling in \(x = 1\) is dan \(f'(1) = 6 + 5 = 11\). Voor producten, breuken, "iets ín iets" en e-machten zijn er extra regels. Die leer je in de lessen Productregel, Quotiëntregel, Kettingregel en Differentiëren met e-machten.</p>`,
     herken: String.raw`Je ziet een formule met \(x\) en een vraag over de helling, de raaklijn of een top. Bijvoorbeeld: "Waar loopt de raaklijn horizontaal?" of "Bereken de \(x\)-coördinaten van de toppen."`,
     idee: String.raw`<p>Op het tentamen staat bijna nooit "bereken de afgeleide". Er staat een woord dat je eerst vertaalt. De afgeleide is de helling, dus:</p>
       <ul><li>"de helling in \(x = 4\)": reken \(f'(4)\) uit.</li>
