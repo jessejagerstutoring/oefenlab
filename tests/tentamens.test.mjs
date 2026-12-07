@@ -49,6 +49,7 @@ for (const [k, r] of Object.entries(CX)) {
     if (l === 'intro') { if (!o.intro) meld('context.js', `${k}: opgave heeft geen intro`); continue; }
     const d = o.deelvragen.find(x => x.deel === l); if (!d || l >= m[3] || !d.voor) meld('context.js', `${k}: deelvraag ${l} is geen eerdere deelvraag met tekst`);
   }
+  for (const l of r.eerder || []) if ((r.weg || []).includes(l)) meld('context.js', `${k}: ${l} staat zowel bij eerder als bij weg`);
   for (const l of r.eerder || []) if (!o.deelvragen.some(x => x.deel === l) || l >= m[3]) meld('context.js', `${k}: eerder ${l} is geen eerdere deelvraag`);
 }
 if (fout) process.exit(1);

@@ -101,7 +101,7 @@
           <button type="button" class="gemaakt${g[q.key] ? ' aan' : ''}" data-gemaakt="${q.key}" aria-pressed="${!!g[q.key]}">${check}<span>${g[q.key] ? 'Gemaakt' : 'Markeer als gemaakt'}</span></button></header>
         ${instructie ? `<div class="info-box tt" id="info-${q.key}" hidden><b>Algemene aanwijzing van de CCVX</b>${instructie}</div>` : ''}
         ${ctx || verberg.length ? `<div class="tv-ctx tt" id="ctx-${q.key}"${ctx ? '' : ' hidden'}>${ctx}</div>` : ''}
-        ${verberg.length ? `<p class="tv-meer"><button type="button" class="linkknop" data-heel="${q.key}">Toon de hele opgave</button> <span>Een deel van het verhaal heb je bij deze vraag niet nodig.</span></p>` : ''}
+        ${verberg.length ? `<p class="tv-meer"><button type="button" class="linkknop" data-heel="${q.key}">Toon de hele opgave</button> <span>Een deel van de opgave heb je bij deze vraag niet nodig.</span></p>` : ''}
         ${eerder.length ? `<div class="tv-eerder tt"><p class="tv-eerder-kop">Eerder in deze opgave</p>${eerder.map(e => `<div class="tv-vraag"><span class="tv-nr">${e.deel}</span><div>${e.tekst}<details><summary>Antwoord van vraag ${e.deel}</summary>${e.uitwerking}</details></div></div>`).join('')}</div>` : ''}
         <div class="tv-vraag tt"><span class="tv-nr">${q.deel}</span><div>${d.tekst}</div></div>
         <div class="tv-act"><button class="btn" type="button" data-uitw="${q.key}">Bekijk de uitwerking</button><a class="btn ghost" href="tentamen.html?t=${q.nr}">Dit hele tentamen maken</a></div>
