@@ -30,10 +30,10 @@ const TW = (() => {
   const Hoofd = s => s.charAt(0).toUpperCase() + s.slice(1);
 
   // het verhaal van een opgave tot en met een deelvraag: intro + alle 'voor'-teksten,
-  // behalve de 'voor'-teksten van eerdere deelvragen in 'verberg' (zie content/<vak>/tentamens/context.js)
+  // behalve de intro of de 'voor'-teksten van eerdere deelvragen in 'verberg' (zie content/<vak>/tentamens/context.js)
   function context(opg, deel, verberg = []) {
     const i = opg.deelvragen.findIndex(d => d.deel === deel);
-    return [opg.intro || '', ...opg.deelvragen.slice(0, i + 1).map(d => (d.deel !== deel && verberg.includes(d.deel) ? '' : d.voor || ''))].filter(Boolean).join('');
+    return [verberg.includes('intro') ? '' : opg.intro || '', ...opg.deelvragen.slice(0, i + 1).map(d => (d.deel !== deel && verberg.includes(d.deel) ? '' : d.voor || ''))].filter(Boolean).join('');
   }
 
   // cijfer volgens de formule van het voorblad, tussen 1 en 10, op één decimaal

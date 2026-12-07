@@ -41,11 +41,15 @@ for (const f of files) {
 // context.js: welke gegevens een losse vraag niet toont (analyse/bouw_context.mjs); alleen eerdere deelvragen met tekst
 vm.runInContext(readFileSync(new URL('context.js', dir), 'utf8'), ctx);
 const CX = ctx.window.TENTAMENCONTEXT || {};
-for (const [k, weg] of Object.entries(CX)) {
+for (const [k, r] of Object.entries(CX)) {
   const m = k.match(/^T(\d+)-(\d+)([a-z])$/), T = m && ctx.window.TENTAMENS[`T${m[1]}`];
   const o = T && T.opgaven.find(x => x.nr === +m[2]);
   if (!o || !o.deelvragen.some(d => d.deel === m[3])) { meld('context.js', `${k} bestaat niet`); continue; }
-  for (const l of weg) { const d = o.deelvragen.find(x => x.deel === l); if (!d || l >= m[3] || !d.voor) meld('context.js', `${k}: deelvraag ${l} is geen eerdere deelvraag met tekst`); }
+  for (const l of r.weg || []) {
+    if (l === 'intro') { if (!o.intro) meld('context.js', `${k}: opgave heeft geen intro`); continue; }
+    const d = o.deelvragen.find(x => x.deel === l); if (!d || l >= m[3] || !d.voor) meld('context.js', `${k}: deelvraag ${l} is geen eerdere deelvraag met tekst`);
+  }
+  for (const l of r.eerder || []) if (!o.deelvragen.some(x => x.deel === l) || l >= m[3]) meld('context.js', `${k}: eerder ${l} is geen eerdere deelvraag`);
 }
 if (fout) process.exit(1);
-console.log(`tentamens: ${files.length} gecontroleerd (${files.join(', ').replace(/\.js/g, '')}); ${Object.keys(CX).length} losse vragen met minder gegevens`);
+console.log(`tentamens: ${files.length} gecontroleerd (${files.join(', ').replace(/\.js/g, '')}); ${Object.values(CX).filter(r => r.weg).length} losse vragen met minder verhaal, ${Object.values(CX).filter(r => r.eerder).length} met eerdere deelvragen`);

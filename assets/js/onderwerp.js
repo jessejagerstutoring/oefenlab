@@ -86,8 +86,10 @@
     const g = gemaakt(), af = vragen.filter(q => g[q.key]).length, q = vragen[cur];
     const opg = TT[`T${q.nr}`].opgaven.find(o => o.nr === q.opg), d = opg.deelvragen.find(x => x.deel === q.deel);
     // alleen de gegevens die bij deze deelvraag horen; de hele opgave kan de leerling openklappen
-    const verberg = (window.TENTAMENCONTEXT || {})[q.key] || [];
+    const cx = (window.TENTAMENCONTEXT || {})[q.key] || {}, verberg = cx.weg || [];
     const ctx = TW.context(opg, q.deel, verberg);
+    // eerdere deelvragen waarop deze vraag voortbouwt: de vraag, en het antwoord om open te klappen
+    const eerder = (cx.eerder || []).map(l => opg.deelvragen.find(x => x.deel === l)).filter(Boolean);
     // de algemene aanwijzing staat bij opgave 1, maar geldt voor het hele tentamen
     const instructie = TT[`T${q.nr}`].opgaven[0].instructie || '';
     $('paneel-tentamen').innerHTML = `
@@ -99,7 +101,8 @@
           <button type="button" class="gemaakt${g[q.key] ? ' aan' : ''}" data-gemaakt="${q.key}" aria-pressed="${!!g[q.key]}">${check}<span>${g[q.key] ? 'Gemaakt' : 'Markeer als gemaakt'}</span></button></header>
         ${instructie ? `<div class="info-box tt" id="info-${q.key}" hidden><b>Algemene aanwijzing van de CCVX</b>${instructie}</div>` : ''}
         ${ctx || verberg.length ? `<div class="tv-ctx tt" id="ctx-${q.key}"${ctx ? '' : ' hidden'}>${ctx}</div>` : ''}
-        ${verberg.length ? `<p class="tv-meer"><button type="button" class="linkknop" data-heel="${q.key}">Toon de hele opgave</button> <span>De gegevens bij ${verberg.length === 1 ? `deelvraag ${verberg[0]}` : `de deelvragen ${verberg.slice(0, -1).join(', ')} en ${verberg[verberg.length - 1]}`} heb je hier niet nodig.</span></p>` : ''}
+        ${verberg.length ? `<p class="tv-meer"><button type="button" class="linkknop" data-heel="${q.key}">Toon de hele opgave</button> <span>Een deel van het verhaal heb je bij deze vraag niet nodig.</span></p>` : ''}
+        ${eerder.length ? `<div class="tv-eerder tt"><p class="tv-eerder-kop">Eerder in deze opgave</p>${eerder.map(e => `<div class="tv-vraag"><span class="tv-nr">${e.deel}</span><div>${e.tekst}<details><summary>Antwoord van vraag ${e.deel}</summary>${e.uitwerking}</details></div></div>`).join('')}</div>` : ''}
         <div class="tv-vraag tt"><span class="tv-nr">${q.deel}</span><div>${d.tekst}</div></div>
         <div class="tv-act"><button class="btn" type="button" data-uitw="${q.key}">Bekijk de uitwerking</button><a class="btn ghost" href="tentamen.html?t=${q.nr}">Dit hele tentamen maken</a></div>
         <div class="tv-uitw tt" id="u-${q.key}" hidden><h3>Uitwerking</h3>${d.uitwerking}</div>
