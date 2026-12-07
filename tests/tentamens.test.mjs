@@ -38,5 +38,14 @@ for (const f of files) {
   if (site !== inv) meld(key, `deelvragen wijken af van de inventarisatie\n   site: ${site}\n   inv:  ${inv}`);
   if (I && !I.beschikbaar) meld(key, 'staat niet als beschikbaar in index.js: draai python3 analyse/bouw_tentamenindex.py');
 }
+// context.js: welke gegevens een losse vraag niet toont (analyse/bouw_context.mjs); alleen eerdere deelvragen met tekst
+vm.runInContext(readFileSync(new URL('context.js', dir), 'utf8'), ctx);
+const CX = ctx.window.TENTAMENCONTEXT || {};
+for (const [k, weg] of Object.entries(CX)) {
+  const m = k.match(/^T(\d+)-(\d+)([a-z])$/), T = m && ctx.window.TENTAMENS[`T${m[1]}`];
+  const o = T && T.opgaven.find(x => x.nr === +m[2]);
+  if (!o || !o.deelvragen.some(d => d.deel === m[3])) { meld('context.js', `${k} bestaat niet`); continue; }
+  for (const l of weg) { const d = o.deelvragen.find(x => x.deel === l); if (!d || l >= m[3] || !d.voor) meld('context.js', `${k}: deelvraag ${l} is geen eerdere deelvraag met tekst`); }
+}
 if (fout) process.exit(1);
-console.log(`tentamens: ${files.length} gecontroleerd (${files.join(', ').replace(/\.js/g, '')})`);
+console.log(`tentamens: ${files.length} gecontroleerd (${files.join(', ').replace(/\.js/g, '')}); ${Object.keys(CX).length} losse vragen met minder gegevens`);

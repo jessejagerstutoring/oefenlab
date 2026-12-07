@@ -85,7 +85,9 @@
     TT = T || TT;
     const g = gemaakt(), af = vragen.filter(q => g[q.key]).length, q = vragen[cur];
     const opg = TT[`T${q.nr}`].opgaven.find(o => o.nr === q.opg), d = opg.deelvragen.find(x => x.deel === q.deel);
-    const ctx = TW.context(opg, q.deel);
+    // alleen de gegevens die bij deze deelvraag horen; de hele opgave kan de leerling openklappen
+    const verberg = (window.TENTAMENCONTEXT || {})[q.key] || [];
+    const ctx = TW.context(opg, q.deel, verberg);
     // de algemene aanwijzing staat bij opgave 1, maar geldt voor het hele tentamen
     const instructie = TT[`T${q.nr}`].opgaven[0].instructie || '';
     $('paneel-tentamen').innerHTML = `
@@ -96,7 +98,8 @@
           ${instructie ? `<button type="button" class="info-knop" data-info="${q.key}" aria-expanded="false" aria-controls="info-${q.key}" title="Wat betekent algebraïsch uitwerken?" aria-label="Algemene aanwijzing: wat betekent algebraïsch uitwerken?">i</button>` : ''}
           <button type="button" class="gemaakt${g[q.key] ? ' aan' : ''}" data-gemaakt="${q.key}" aria-pressed="${!!g[q.key]}">${check}<span>${g[q.key] ? 'Gemaakt' : 'Markeer als gemaakt'}</span></button></header>
         ${instructie ? `<div class="info-box tt" id="info-${q.key}" hidden><b>Algemene aanwijzing van de CCVX</b>${instructie}</div>` : ''}
-        ${ctx ? `<div class="tv-ctx tt">${ctx}</div>` : ''}
+        ${ctx || verberg.length ? `<div class="tv-ctx tt" id="ctx-${q.key}"${ctx ? '' : ' hidden'}>${ctx}</div>` : ''}
+        ${verberg.length ? `<p class="tv-meer"><button type="button" class="linkknop" data-heel="${q.key}">Toon de hele opgave</button> <span>De gegevens bij ${verberg.length === 1 ? `deelvraag ${verberg[0]}` : `de deelvragen ${verberg.slice(0, -1).join(', ')} en ${verberg[verberg.length - 1]}`} heb je hier niet nodig.</span></p>` : ''}
         <div class="tv-vraag tt"><span class="tv-nr">${q.deel}</span><div>${d.tekst}</div></div>
         <div class="tv-act"><button class="btn" type="button" data-uitw="${q.key}">Bekijk de uitwerking</button><a class="btn ghost" href="tentamen.html?t=${q.nr}">Dit hele tentamen maken</a></div>
         <div class="tv-uitw tt" id="u-${q.key}" hidden><h3>Uitwerking</h3>${d.uitwerking}</div>
@@ -124,6 +127,12 @@
     if (nt) { $(`tab-${nt.dataset.tab}`).click(); return; }
     const inf = e.target.closest('[data-info]');
     if (inf) { const box = $(`info-${inf.dataset.info}`), open = box.hidden; box.hidden = !open; inf.setAttribute('aria-expanded', open); return; }
+    const heel = e.target.closest('[data-heel]');
+    if (heel) {
+      const q = vragen[cur], opg = TT[`T${q.nr}`].opgaven.find(o => o.nr === q.opg), box = $(`ctx-${q.key}`);
+      box.innerHTML = TW.context(opg, q.deel); box.hidden = false; heel.parentElement.remove();
+      TW.bronFiguren(box); Wiskunde.zet(box); return;
+    }
     const u = e.target.closest('[data-uitw]');
     if (u) { const box = $(`u-${u.dataset.uitw}`); box.hidden = !box.hidden; u.textContent = box.hidden ? 'Bekijk de uitwerking' : 'Verberg de uitwerking'; return; }
     const g = e.target.closest('[data-gemaakt]');
